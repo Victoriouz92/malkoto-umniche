@@ -117,4 +117,4 @@ for (const [file, content] of toWrite) {
   else writeFileSync(file, content);
 }
 console.table(rows);
-console.log('✓ ' + (toWrite.size - 1) + ' new tasks and ' + rows.reduce((total, row) => total + row.total, 0) + ' total.');
+console.log('✓ ' + (toWrite.size - 1) + ' new tasks and ' + rows.reduce((total, row) => total + row.total, 0) + ' in the base library (additional adventures validated separately).');

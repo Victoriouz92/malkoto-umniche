@@ -1,0 +1,32 @@
+{
+  "id": "adventure-ride-4",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m118",
+  "titleKey": "act.adventure-ride-4",
+  "category": "vehicles",
+  "ageMin": 4,
+  "ageMax": 4,
+  "difficulty": 3,
+  "skills": [
+    "problem-solving"
+  ],
+  "themes": [
+    "vehicles"
+  ],
+  "durationSec": 40,
+  "assets": [
+    "vehicle.truck"
+  ],
+  "params": {
+    "mode": "ride",
+    "level": 3
+  },
+  "parentNoteKey": "note.adventure-ride",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

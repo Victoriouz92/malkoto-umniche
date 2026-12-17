@@ -129,7 +129,6 @@ function ActivityScreen() {
   /** Номерът на кръга, който предстои, докато тече преходът между кръговете. */
   const [pendingRound, setPendingRound] = useState<number | null>(null);
   /** Кое поред минаване е това. Всяко „Играй пак“ дава нови варианти. */
-  const [pass, setPass] = useState(0);
   const accumulated = useRef<ActivityResult>({
     completed: true,
     durationMs: 0,
@@ -145,6 +144,7 @@ function ActivityScreen() {
     // Saving elapsed time must not rebuild a running series or its timers.
     return child ? { ...child, totalMs: 0 } : null;
   }));
+  const [pass, setPass] = useState(() => activity ? profile?.completed[activity.id] ?? 0 : 0);
   const filter = useApp((st) => st.settings.filter);
   const updateSettings = useApp((st) => st.updateSettings);
   const recordCompletion = useApp((st) => st.recordCompletion);
@@ -293,7 +293,7 @@ function ActivityScreen() {
       setProgress(1);
 
       // Art and open experiments earn discoveries without a skill rating.
-      const assessedSkills = ['coloring', 'drawing', 'garden'].includes(activity.engine) ? [] : activity.skills;
+      const assessedSkills = ['coloring', 'drawing', 'garden'].includes(activity.engine) || activity.params.mode === 'bloom' ? [] : activity.skills;
       recordCompletion(activity.id, assessedSkills, scoreFromResult(r));
 
       /**

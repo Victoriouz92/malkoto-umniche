@@ -1,0 +1,32 @@
+{
+  "id": "adventure-ride-2",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m118",
+  "titleKey": "act.adventure-ride-2",
+  "category": "vehicles",
+  "ageMin": 2,
+  "ageMax": 2,
+  "difficulty": 1,
+  "skills": [
+    "problem-solving"
+  ],
+  "themes": [
+    "vehicles"
+  ],
+  "durationSec": 20,
+  "assets": [
+    "vehicle.car"
+  ],
+  "params": {
+    "mode": "ride",
+    "level": 1
+  },
+  "parentNoteKey": "note.adventure-ride",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

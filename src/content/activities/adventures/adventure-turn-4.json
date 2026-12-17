@@ -1,0 +1,37 @@
+{
+  "id": "adventure-turn-4",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m111",
+  "titleKey": "act.adventure-turn-4",
+  "category": "puzzles",
+  "ageMin": 4,
+  "ageMax": 4,
+  "difficulty": 3,
+  "skills": [
+    "spatial-reasoning"
+  ],
+  "themes": [
+    "toys"
+  ],
+  "durationSec": 40,
+  "assets": [
+    "animal.owl",
+    "animal.rabbit",
+    "animal.fox",
+    "animal.cow",
+    "animal.pig",
+    "animal.bear"
+  ],
+  "params": {
+    "mode": "turn",
+    "level": 3
+  },
+  "parentNoteKey": "note.adventure-turn",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

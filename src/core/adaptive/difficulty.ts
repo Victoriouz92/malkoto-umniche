@@ -74,8 +74,8 @@ export type PickOptions = {
  *
  * Ред на предпочитание:
  *   1. подходяща по възраст и филтри
- *   2. трудност близо до целевата
- *   3. по-рядко играна
+ *   2. най-рядко играна, по възможност от друг свят и тип
+ *   3. трудност близо до целевата
  *   4. случайност, за да не е всеки ден един и същ ред
  */
 export function pickNext(
@@ -93,7 +93,12 @@ export function pickNext(
   );
   if (eligible.length === 0) return null;
 
-  const scored = eligible.map((activity) => {
+  // Cycle through all eligible games before recommending a repeat.
+  const minimum = Math.min(...eligible.map(a => profile.completed[a.id] ?? 0));
+  const fresh = eligible.filter(a => (profile.completed[a.id] ?? 0) === minimum);
+  const previous = activities.find(a => exclude.includes(a.id));
+  const different = fresh.filter(a => a.category !== previous?.category && a.engine !== previous?.engine);
+  const scored = (different.length ? different : fresh).map((activity) => {
     const skills = preferSkills.length > 0 ? preferSkills : activity.skills;
     const target = targetFor(profile, skills);
 
@@ -101,8 +106,6 @@ export function pickNext(
     const distance = Math.abs(activity.difficulty - target);
     const fit = Math.max(0, 3 - distance) / 3;
 
-    const played = profile.completed[activity.id] ?? 0;
-    const freshness = 1 / (1 + played);
 
     const overlap =
       preferSkills.length === 0
@@ -112,7 +115,7 @@ export function pickNext(
 
     const jitter = Math.random() * 0.15;
 
-    return { activity, weight: fit * 0.5 + freshness * 0.25 + overlap * 0.2 + jitter };
+    return { activity, weight: fit * 0.5 + overlap * 0.2 + jitter };
   });
 
   scored.sort((a, b) => b.weight - a.weight);

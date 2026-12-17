@@ -1,0 +1,32 @@
+{
+  "id": "adventure-balance-2",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m113",
+  "titleKey": "act.adventure-balance-2",
+  "category": "numbers",
+  "ageMin": 2,
+  "ageMax": 2,
+  "difficulty": 1,
+  "skills": [
+    "number-sense"
+  ],
+  "themes": [
+    "garden"
+  ],
+  "durationSec": 20,
+  "assets": [
+    "nature.sun"
+  ],
+  "params": {
+    "mode": "balance",
+    "level": 1
+  },
+  "parentNoteKey": "note.adventure-balance",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

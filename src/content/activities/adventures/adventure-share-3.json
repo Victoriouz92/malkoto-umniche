@@ -1,0 +1,32 @@
+{
+  "id": "adventure-share-3",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m119",
+  "titleKey": "act.adventure-share-3",
+  "category": "food",
+  "ageMin": 3,
+  "ageMax": 3,
+  "difficulty": 2,
+  "skills": [
+    "counting"
+  ],
+  "themes": [
+    "food"
+  ],
+  "durationSec": 30,
+  "assets": [
+    "food.strawberry"
+  ],
+  "params": {
+    "mode": "share",
+    "level": 2
+  },
+  "parentNoteKey": "note.adventure-share",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

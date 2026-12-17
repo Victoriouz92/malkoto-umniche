@@ -1,0 +1,32 @@
+{
+  "id": "adventure-ride-3",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m118",
+  "titleKey": "act.adventure-ride-3",
+  "category": "vehicles",
+  "ageMin": 3,
+  "ageMax": 3,
+  "difficulty": 2,
+  "skills": [
+    "problem-solving"
+  ],
+  "themes": [
+    "vehicles"
+  ],
+  "durationSec": 30,
+  "assets": [
+    "vehicle.bus"
+  ],
+  "params": {
+    "mode": "ride",
+    "level": 2
+  },
+  "parentNoteKey": "note.adventure-ride",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}
