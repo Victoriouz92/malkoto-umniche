@@ -7,6 +7,7 @@
  * Множествено число: двойка ключове `…#one` / `…#other`, четени от tp().
  * Интерполация: `{име}`.
  */
+import { adventures } from './adventures';
 import { generatedActivityBg } from './generatedActivities';
 import { ageActivityBg } from './ageActivities';
 import { libraryActivityBg } from './libraryActivities';
@@ -14,6 +15,7 @@ import { libraryActivityBg } from './libraryActivities';
 export const bg = {
   ...libraryActivityBg,
   ...ageActivityBg,
+  ...adventures,
   ...generatedActivityBg,
   'app.name': 'Малкото Умниче',
   'app.tagline': 'Малки игри. Големи открития.',
@@ -84,6 +86,7 @@ export const bg = {
   'kid.offscreen.road-builder': 'Направете път от ленти хартия. Пуснете количка и поправете мястото, където пътят прекъсва.',
   'kid.offscreen.route-program': 'Единият казва две команди, например „напред, завой“. Другият ги изпълнява. После ги разменете.',
   'kid.offscreen.rhythm': 'Единият пляска кратък ритъм, другият го повтаря. Опитайте и с една пауза.',
+  'kid.offscreen.adventure': 'Покажете с играчки какво направихте в играта. После си сменете ролите.',
   'kid.offscreen.garden': 'Намерете растение и опишете листата му. Погледнете го пак след няколко дни. Какво се е променило?',
   'kid.offscreen.discovery': 'Посочете предмет в стаята. Потърсете още един, който прилича на него, и кажете по какво.',
   'discovery.look': 'Виж кой е тук.',

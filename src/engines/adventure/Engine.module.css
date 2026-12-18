@@ -1,0 +1,370 @@
+.stage {
+  width: min(100%, 36rem);
+  text-align: center;
+  color: var(--activity-ink);
+  font: 800 clamp(18px, 4vw, 23px)/1.25 var(--font-display);
+  padding: 8px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.stage h2,
+.stage p {
+  margin: 0;
+}
+.stage h2 {
+  font-size: 1.55em;
+}
+.stage fieldset {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+.stage fieldset button:not(:global([class])) {
+  color: inherit;
+  background: var(--c-surface);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 5px var(--activity-accent, var(--c-surface-3));
+  font: inherit;
+  min-width: 50px;
+  min-height: 50px;
+  padding: 6px;
+  cursor: pointer;
+}
+.stage button:focus-visible {
+  outline: 4px solid var(--c-ink);
+  outline-offset: 3px;
+}
+.stage button:active:not(:disabled) {
+  scale: 0.94;
+}
+.stage img {
+  display: block;
+  max-width: 100%;
+  object-fit: contain;
+}
+.tools,
+.wheel,
+.post,
+.meadow,
+.picnic,
+.basket {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px;
+}
+.wheel {
+  border-radius: 50%;
+  background: radial-gradient(var(--cat-shapes-bg), transparent 72%);
+}
+.wheel span {
+  display: block;
+  transition: transform 0.25s;
+}
+.wheel button:disabled {
+  background: var(--cat-numbers-bg) !important;
+}
+.night {
+  background: radial-gradient(ellipse at top, var(--cat-memory-ink), var(--cat-vehicles-ink));
+  padding: 20px;
+  border-radius: 44% 44% 28px 28px;
+  box-shadow: inset 0 -12px var(--cat-memory-accent);
+}
+.lights,
+.left {
+  display: grid;
+  gap: 6px;
+}
+.stage .lights button:not([class]),
+.left span {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 14vw, 72px);
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 50%;
+  background: var(--cat-memory-bg);
+  color: var(--cat-memory-ink);
+  font-size: 32px;
+  box-shadow: 0 3px var(--cat-memory-accent);
+}
+.night .lights button:disabled {
+  background: var(--crayon-yellow);
+  color: var(--cat-shapes-ink);
+}
+.butterfly {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  background: var(--cat-shapes-ink);
+  border-radius: 50%;
+}
+.left,
+.butterfly .lights {
+  border-radius: 45% 45% 18% 44%;
+  padding: 20px 6px;
+  background: linear-gradient(145deg, var(--crayon-pink), var(--crayon-orange));
+  transform: scaleX(-1);
+}
+.butterfly .lights {
+  transform: none;
+}
+.road {
+  width: calc(100% - 60px);
+  margin: 65px 0 15px;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  background: var(--cat-vehicles-ink);
+  color: var(--cat-vehicles-bg);
+  border-radius: 20px;
+  padding: 10px 0;
+  box-shadow: 0 6px var(--cat-animals-accent);
+}
+.road small {
+  min-width: 1em;
+}
+.road span,
+.road b {
+  position: absolute;
+  bottom: 100%;
+  transform: translateX(-50%);
+  transition: left 0.35s;
+}
+.road b {
+  left: 100%;
+  font-size: 52px;
+  color: var(--c-primary-ink);
+}
+.scale {
+  display: flex;
+  justify-content: space-between;
+  width: 90%;
+  position: relative;
+  border-bottom: 10px solid var(--crayon-brown);
+  margin: 32px 0;
+  transition: transform 0.3s;
+}
+.scale:after {
+  content: '▲';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 38px;
+}
+.scale div {
+  width: 43%;
+  background: var(--cat-numbers-bg);
+  color: var(--cat-numbers-ink);
+  border-radius: 15px 15px 45% 45%;
+  padding: 10px 0;
+  border-bottom: 8px solid var(--cat-numbers-accent);
+}
+.scale span,
+.tools span {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  max-width: 70px;
+  margin: 4px auto;
+  min-height: 14px;
+}
+.scale i,
+.tools i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--crayon-teal);
+  box-shadow: inset 0 -3px var(--cat-numbers-ink);
+}
+.lens {
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: var(--cat-shapes-bg);
+  border: 10px solid var(--cat-animals-ink);
+  box-shadow: 0 6px var(--cat-animals-accent);
+}
+.lens img {
+  filter: brightness(0);
+}
+.meadow {
+  background: linear-gradient(transparent 25%, var(--cat-animals-accent));
+  border-radius: 50% 50% 28px 28px;
+  width: 100%;
+}
+.envelope {
+  font-size: 60px;
+  color: var(--cat-letters-ink);
+  background: linear-gradient(
+    32deg,
+    var(--cat-letters-bg) 49%,
+    var(--cat-letters-accent) 50%,
+    var(--cat-letters-bg) 52%
+  );
+  width: 146px;
+  padding: 12px;
+  border-radius: 12px;
+  transform: rotate(-6deg);
+  box-shadow: 0 6px var(--cat-letters-accent);
+}
+.stage .post button:not([class]) {
+  border-radius: 30px 30px 12px 12px;
+  background: var(--cat-letters-ink);
+  color: var(--cat-letters-bg);
+  font-size: 32px;
+  width: 64px;
+  height: 84px;
+}
+.post button:before {
+  display: block;
+  content: '';
+  margin: 6px;
+  background: currentColor;
+  height: 7px;
+  border-radius: 5px;
+}
+.flower {
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: repeating-conic-gradient(
+    var(--cat-colors-bg) 0deg 15deg,
+    var(--cat-shapes-bg) 15deg 30deg
+  );
+}
+.flower span {
+  position: absolute;
+  top: 0;
+  height: 50%;
+  width: 40px;
+  transform-origin: bottom center;
+}
+.flower i {
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+.flower strong {
+  z-index: 1;
+  background: var(--c-surface);
+  border-radius: 50%;
+  padding: 12px;
+}
+.basket {
+  min-height: 70px;
+  border-radius: 8px 8px 50px 50px;
+  background: var(--cat-food-bg);
+  border-bottom: 10px solid var(--cat-food-accent);
+  gap: 2px;
+  max-width: 245px;
+}
+.picnic {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--cat-colors-bg) 0 14px,
+    var(--cat-food-bg) 14px 28px
+  );
+  border-radius: 23% 18%;
+  gap: 4px;
+}
+.stage .picnic button:not([class]) {
+  display: grid;
+  justify-items: center;
+  width: clamp(65px, 21vw, 98px);
+  border-radius: 45px;
+  padding: 4px;
+}
+.picnic button span {
+  display: grid;
+  grid-template-columns: repeat(2, 26px);
+  min-height: 55px;
+  align-content: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-reduced-motion])) .flower img,
+  :global(html:not([data-reduced-motion])) .picnic i,
+  :global(html:not([data-reduced-motion])) .lens,
+  :global(html:not([data-reduced-motion])) .envelope {
+    animation: appear 0.32s ease-out;
+  }
+}
+@keyframes appear {
+  from {
+    scale: 0.65;
+    opacity: 0.5;
+  }
+  70% {
+    scale: 1.07;
+  }
+}
+
+.signal {
+  display: grid;
+  gap: 6px;
+  border-radius: 32px;
+  background: var(--cat-vehicles-ink);
+  padding: 9px;
+}
+.signal span {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--cat-vehicles-bg);
+  color: var(--c-ink);
+  font-size: 30px;
+}
+.signal span[data-lit='true'] {
+  background: var(--crayon-red);
+}
+.signal span + span[data-lit='true'] {
+  background: var(--crayon-green);
+}
+.drive {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.stage .drive button:not([class]) {
+  border-radius: 20px;
+  padding: 12px;
+}
+.road img {
+  transform: scaleX(-1);
+}
+.road b {
+  z-index: -1;
+}
+.road {
+  isolation: isolate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    transition: none !important;
+  }
+}
+:global([data-reduced-motion]) .stage * {
+  transition: none !important;
+}

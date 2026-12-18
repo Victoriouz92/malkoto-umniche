@@ -213,7 +213,7 @@ test('category filters keep ages separate and reveal more games on demand', asyn
   const cards = page.locator('button[data-activity]');
   await expect(cards).toHaveCount(12);
   await page.getByRole('button', { name: 'Покажи още игри' }).click();
-  await expect(cards).toHaveCount(20);
+  await expect(cards).toHaveCount(catalog.filter(a => a.category === 'letters' && a.ageMin === 2).length);
   await ageSelector.getByRole('button', { name: '6 г.' }).click();
   await expect(cards).toHaveCount(12);
   await page.getByRole('button', { name: 'Първи звук', exact: true }).click();

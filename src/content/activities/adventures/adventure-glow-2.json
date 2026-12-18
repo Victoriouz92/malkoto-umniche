@@ -1,0 +1,32 @@
+{
+  "id": "adventure-glow-2",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m112",
+  "titleKey": "act.adventure-glow-2",
+  "category": "memory",
+  "ageMin": 2,
+  "ageMax": 2,
+  "difficulty": 1,
+  "skills": [
+    "visual-memory"
+  ],
+  "themes": [
+    "forest"
+  ],
+  "durationSec": 20,
+  "assets": [
+    "nature.leaf"
+  ],
+  "params": {
+    "mode": "glow",
+    "level": 1
+  },
+  "parentNoteKey": "note.adventure-glow",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

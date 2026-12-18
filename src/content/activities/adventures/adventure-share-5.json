@@ -1,0 +1,32 @@
+{
+  "id": "adventure-share-5",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m119",
+  "titleKey": "act.adventure-share-5",
+  "category": "food",
+  "ageMin": 5,
+  "ageMax": 5,
+  "difficulty": 4,
+  "skills": [
+    "counting"
+  ],
+  "themes": [
+    "food"
+  ],
+  "durationSec": 50,
+  "assets": [
+    "food.pear"
+  ],
+  "params": {
+    "mode": "share",
+    "level": 4
+  },
+  "parentNoteKey": "note.adventure-share",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

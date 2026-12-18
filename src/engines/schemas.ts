@@ -26,6 +26,7 @@ import { shoppingSchema } from './shopping/schema';
 import { roadBuilderSchema } from './road-builder/schema';
 import { routeProgramSchema } from './route-program/schema';
 import { rhythmSchema } from './rhythm/schema';
+import { adventureSchema } from './adventure/schema';
 import { gardenSchema } from './garden/schema';
 import { discoverySchema } from './discovery/schema';
 
@@ -42,6 +43,7 @@ import { discoverySchema } from './discovery/schema';
 const SCHEMAS: Partial<Record<EngineId, EngineSchema>> = {
   'route-program': routeProgramSchema,
   rhythm: rhythmSchema,
+  adventure: adventureSchema,
   garden: gardenSchema,
   discovery: discoverySchema,
   puzzle: puzzleSchema,

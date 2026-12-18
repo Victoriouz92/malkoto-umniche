@@ -1,0 +1,32 @@
+{
+  "id": "adventure-post-4",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m114",
+  "titleKey": "act.adventure-post-4",
+  "category": "letters",
+  "ageMin": 4,
+  "ageMax": 4,
+  "difficulty": 3,
+  "skills": [
+    "letter-recognition"
+  ],
+  "themes": [
+    "home"
+  ],
+  "durationSec": 40,
+  "assets": [
+    "animal.rabbit"
+  ],
+  "params": {
+    "mode": "post",
+    "level": 3
+  },
+  "parentNoteKey": "note.adventure-post",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

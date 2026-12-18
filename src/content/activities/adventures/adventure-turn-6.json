@@ -1,0 +1,37 @@
+{
+  "id": "adventure-turn-6",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m111",
+  "titleKey": "act.adventure-turn-6",
+  "category": "puzzles",
+  "ageMin": 6,
+  "ageMax": 6,
+  "difficulty": 5,
+  "skills": [
+    "spatial-reasoning"
+  ],
+  "themes": [
+    "toys"
+  ],
+  "durationSec": 60,
+  "assets": [
+    "animal.owl",
+    "animal.rabbit",
+    "animal.fox",
+    "animal.cow",
+    "animal.pig",
+    "animal.bear"
+  ],
+  "params": {
+    "mode": "turn",
+    "level": 5
+  },
+  "parentNoteKey": "note.adventure-turn",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

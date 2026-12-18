@@ -1,0 +1,32 @@
+{
+  "id": "adventure-glow-5",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m112",
+  "titleKey": "act.adventure-glow-5",
+  "category": "memory",
+  "ageMin": 5,
+  "ageMax": 5,
+  "difficulty": 4,
+  "skills": [
+    "visual-memory"
+  ],
+  "themes": [
+    "forest"
+  ],
+  "durationSec": 50,
+  "assets": [
+    "nature.mushroom"
+  ],
+  "params": {
+    "mode": "glow",
+    "level": 4
+  },
+  "parentNoteKey": "note.adventure-glow",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

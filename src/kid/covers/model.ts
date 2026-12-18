@@ -47,6 +47,16 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
         : p.mode === 'group' ? str(first.clue) : 'Открий същата картинка';
       break;
     }
+    case 'adventure': {
+      const level = num(p.level);
+      const marks = ['↻', '✦', '⚖', '✉', '✿', '◀▶', '◉', '⚑', '●●'];
+      const modes = ['turn','glow','balance','post','bloom','mirror','safari','ride','share'];
+      const images = source.assets;
+      put(asset(images[(level-1)%images.length]!), 105, 78, 92);
+      put(text(marks[modes.indexOf(str(p.mode))]!), 207, 78, 57);
+      model.caption = 'Приключение · ' + level;
+      break;
+    }
     case 'garden': {
       put(asset(str(p.crop)), 144, 77, 78);
       put(text('☀'), 230, 47, 44);

@@ -28,6 +28,15 @@ const PLAY_TYPES: Record<string, string> = {
   shopping: 'Пазаруване', 'road-builder': 'Построй път',
   'route-program': 'Програмирай маршрут',
   rhythm: 'Запомни и създай ритъм',
+  'adventure:turn': 'Завърти картината',
+  'adventure:glow': 'Светулки',
+  'adventure:balance': 'Везна',
+  'adventure:post': 'Буквена поща',
+  'adventure:bloom': 'Калейдоскоп',
+  'adventure:mirror': 'Огледало',
+  'adventure:safari': 'Фото сафари',
+  'adventure:ride': 'Точна спирка',
+  'adventure:share': 'Пикник',
   garden: 'Отглеждане',
   'discovery:match': 'Същата картинка',
   'discovery:recall': 'Спомни си картинката',
@@ -42,6 +51,20 @@ function playType(activity: Activity): string {
   const { engine, params } = activity;
   const type = engine + ':' + String(params.mode);
   return Object.hasOwn(PLAY_TYPES, type) ? type : engine;
+}
+
+// Show one of each play style before a second title of the same kind.
+function mixGames(list: Activity[], completed: Record<string, number> = {}) {
+  const turns = new Map<string, number>();
+  return [...list].sort((a,b) => (completed[a.id] ?? 0) - (completed[b.id] ?? 0))
+    .map(activity => {
+      const kind = playType(activity);
+      const turn = turns.get(kind) ?? 0;
+      turns.set(kind, turn + 1);
+      return { activity, turn, played: completed[activity.id] ?? 0 };
+    })
+    .sort((a,b) => a.played - b.played || a.turn - b.turn)
+    .map(item => item.activity);
 }
 
 const PAGE_SIZE = 12;
@@ -72,7 +95,7 @@ function CategoryContent({ category }: { category: Category }) {
     && matchesContentFilter(activity, filter));
   const kinds = [...new Set(fitting.map(playType))];
   const selectedKind = kinds.includes(kind) ? kind : 'all';
-  const visible = fitting.filter(activity => selectedKind === 'all' || playType(activity) === selectedKind);
+  const visible = mixGames(fitting.filter(activity => selectedKind === 'all' || playType(activity) === selectedKind), profile?.completed);
   const completed = fitting.filter(activity => (profile?.completed[activity.id] ?? 0) > 0).length;
   // Stable across age and game-type filters.
   const indices = useMemo(() => new Map(list.map((activity, index) => [activity.id, index])), [list]);

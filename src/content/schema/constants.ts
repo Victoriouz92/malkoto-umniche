@@ -38,6 +38,7 @@ export const ENGINE_IDS = [
   'rhythm',
   'garden',
   'discovery',
+  'adventure',
 ] as const;
 
 export const SKILLS = [

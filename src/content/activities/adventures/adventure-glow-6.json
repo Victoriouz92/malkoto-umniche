@@ -1,0 +1,32 @@
+{
+  "id": "adventure-glow-6",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m112",
+  "titleKey": "act.adventure-glow-6",
+  "category": "memory",
+  "ageMin": 6,
+  "ageMax": 6,
+  "difficulty": 5,
+  "skills": [
+    "visual-memory"
+  ],
+  "themes": [
+    "forest"
+  ],
+  "durationSec": 60,
+  "assets": [
+    "animal.hedgehog"
+  ],
+  "params": {
+    "mode": "glow",
+    "level": 5
+  },
+  "parentNoteKey": "note.adventure-glow",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

@@ -439,6 +439,53 @@ export async function solveGame(page, activity, variant, evidence) {
       }
       break;
     }
+    case 'adventure': {
+      const n = p.level;
+      const assets = activity.assets;
+      if (p.mode === 'turn') {
+        for (let i = 0; i < n; i++) {
+          const tile = game.getByRole('button', { name: new RegExp('^' + label(assets[i]) + ' ·') });
+          for (let j = 0; j < 3 && await tile.isEnabled(); j++) await activate(tile);
+          await expect(tile).toBeDisabled();
+        }
+      } else if (p.mode === 'glow' || p.mode === 'mirror') {
+        const places = await game.locator('[aria-label$=" свети"]').evaluateAll(nodes =>
+          nodes.map(node => node.getAttribute('aria-label').split(' ')[1]));
+        expect(places).toHaveLength(n);
+        if (p.mode === 'glow') await activate(button('Скрий звездите'));
+        for (const place of places) await activate(button('Място ' + place));
+      } else if (p.mode === 'ride') {
+        await wrong(button('Тръгни'));
+        await expect(game.getByText('Виж дланта. Нека спрем.')).toBeVisible();
+        for (let i = 0; i < n; i++) {
+          if (i % 3 !== 1) await activate(button('Спри'));
+          await activate(button('Тръгни'));
+        }
+      } else if (p.mode === 'balance') {
+        if (n === 5) {
+          await activate(button('Добави 4'));
+          await activate(button('Добави 4'));
+          await wrong(button('Добави 2'));
+          await activate(button('Върни ход'));
+          await activate(button('Върни ход'));
+        }
+        for (const step of [[1], [1,2], [2,2], [3,3], [4,2,3]][n-1])
+          await activate(button('Добави ' + step));
+      } else if (p.mode === 'bloom') {
+        for (let i = 0; i < n; i++) await activate(button(label(assets[i])));
+      } else if (p.mode === 'share') {
+        for (let qty = 0; qty < [1,2,2,3,4][n-1]; qty++)
+          for (let i = 1; i <= (n < 3 ? 2 : 3); i++)
+            await activate(button('Чиния ' + i + ' · ' + qty));
+      } else {
+        for (let i = 0; i <= n; i++) {
+          const clue = await game.getByRole('img').getAttribute('aria-label');
+          await activate(button(p.mode === 'post' ? clue.toUpperCase() : clue));
+        }
+      }
+      await activate(button('Готово'));
+      break;
+    }
     case 'garden':
       if (p.mode === 'grow') {
         if (!p.waterAtStart) await activate(button('Без вода'));

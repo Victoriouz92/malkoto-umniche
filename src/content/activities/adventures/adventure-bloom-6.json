@@ -1,0 +1,36 @@
+{
+  "id": "adventure-bloom-6",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m115",
+  "titleKey": "act.adventure-bloom-6",
+  "category": "colors",
+  "ageMin": 6,
+  "ageMax": 6,
+  "difficulty": 5,
+  "skills": [
+    "creativity"
+  ],
+  "themes": [
+    "garden"
+  ],
+  "durationSec": 60,
+  "assets": [
+    "nature.flower",
+    "nature.leaf",
+    "nature.sun",
+    "nature.cloud",
+    "food.strawberry"
+  ],
+  "params": {
+    "mode": "bloom",
+    "level": 5
+  },
+  "parentNoteKey": "note.adventure-bloom",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

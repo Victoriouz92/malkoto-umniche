@@ -1,0 +1,37 @@
+{
+  "id": "adventure-safari-4",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m117",
+  "titleKey": "act.adventure-safari-4",
+  "category": "animals",
+  "ageMin": 4,
+  "ageMax": 4,
+  "difficulty": 3,
+  "skills": [
+    "visual-discrimination"
+  ],
+  "themes": [
+    "forest"
+  ],
+  "durationSec": 40,
+  "assets": [
+    "animal.rabbit",
+    "animal.cat",
+    "animal.cow",
+    "animal.fox",
+    "animal.hedgehog",
+    "animal.squirrel"
+  ],
+  "params": {
+    "mode": "safari",
+    "level": 3
+  },
+  "parentNoteKey": "note.adventure-safari",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

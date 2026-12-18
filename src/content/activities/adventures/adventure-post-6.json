@@ -1,0 +1,32 @@
+{
+  "id": "adventure-post-6",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m114",
+  "titleKey": "act.adventure-post-6",
+  "category": "letters",
+  "ageMin": 6,
+  "ageMax": 6,
+  "difficulty": 5,
+  "skills": [
+    "letter-recognition"
+  ],
+  "themes": [
+    "home"
+  ],
+  "durationSec": 60,
+  "assets": [
+    "animal.owl"
+  ],
+  "params": {
+    "mode": "post",
+    "level": 5
+  },
+  "parentNoteKey": "note.adventure-post",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

@@ -1,0 +1,32 @@
+{
+  "id": "adventure-post-3",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m114",
+  "titleKey": "act.adventure-post-3",
+  "category": "letters",
+  "ageMin": 3,
+  "ageMax": 3,
+  "difficulty": 2,
+  "skills": [
+    "letter-recognition"
+  ],
+  "themes": [
+    "home"
+  ],
+  "durationSec": 30,
+  "assets": [
+    "animal.dog"
+  ],
+  "params": {
+    "mode": "post",
+    "level": 2
+  },
+  "parentNoteKey": "note.adventure-post",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

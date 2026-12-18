@@ -1,0 +1,32 @@
+{
+  "id": "adventure-mirror-6",
+  "schemaVersion": 1,
+  "engine": "adventure",
+  "mechanic": "m116",
+  "titleKey": "act.adventure-mirror-6",
+  "category": "shapes",
+  "ageMin": 6,
+  "ageMax": 6,
+  "difficulty": 5,
+  "skills": [
+    "symmetry"
+  ],
+  "themes": [
+    "shapes"
+  ],
+  "durationSec": 60,
+  "assets": [
+    "nature.cloud"
+  ],
+  "params": {
+    "mode": "mirror",
+    "level": 5
+  },
+  "parentNoteKey": "note.adventure-mirror",
+  "a11y": {
+    "colorIndependent": true,
+    "requiresAudio": false,
+    "requiresPrecision": false
+  },
+  "noFail": true
+}

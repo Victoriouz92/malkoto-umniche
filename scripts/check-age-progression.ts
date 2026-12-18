@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { activitySchema } from '../src/content/schema/activity';
 import { allowedAgeRange, isActivityAllowed } from '../src/content/ageAccess';
-import { levelFor } from '../src/core/adaptive/difficulty';
+import { worlds } from '../src/engines/adventure/schema';
+import { levelFor, pickNext } from '../src/core/adaptive/difficulty';
 import { DEFAULT_SETTINGS } from '../src/core/store/types';
 import type { ChildProfile } from '../src/core/store/types';
 
@@ -14,6 +15,19 @@ const forAge = (age: number) => all.filter(a => isActivityAllowed(a, allowedAgeR
 for (let age = 2; age <= 6; age++) {
   const visible = forAge(age);
   assert(visible.length > 0);
+  const completed: Record<string, number> = {};
+  const player = { ...child(age), completed };
+  for (const [mode, world] of Object.entries(worlds)) {
+    const matches = visible.filter(a => a.engine === 'adventure' && a.params.mode === mode);
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0]?.category, world.category);
+    assert.equal(matches[0]?.params.level, age - 1);
+  }
+  for (let i = 0; i < visible.length; i++) {
+    const next = pickNext(all, player);
+    assert(next && visible.includes(next) && !completed[next.id]);
+    completed[next.id] = 1;
+  }
   if (age > 2) assert(levelFor(child(age), ['working-memory']) > levelFor(child(age - 1), ['working-memory']));
   console.log(`${age} г.: ${visible.length} задачи`);
 }
