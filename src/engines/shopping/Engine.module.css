@@ -271,7 +271,7 @@
 @media (orientation: landscape) and (max-height: 530px) {
   .shop:not([data-studying='true']) {
     display: grid;
-    grid-template-columns: 45% 1fr;
+    grid-template-columns: 41% 1fr;
     align-items: center;
     justify-items: center;
     gap: 4px;

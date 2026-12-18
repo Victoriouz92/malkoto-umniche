@@ -36,6 +36,16 @@ for (const [width, height] of [
       await page
         .locator('[data-activity="' + id + '"] svg[data-world]')
         .waitFor({ state: 'attached' });
+      // Exercise states that add content after the initial render.
+      if (id === 'shopping-party') {
+        const products = page
+          .getByRole('group', { name: 'Продукти на пазара' })
+          .getByRole('button');
+        const count = await products.count();
+        for (let i = 0; i < 18; i++) await products.nth(i % count).tap();
+      } else if (id === 'train-program-6' || id === 'coloring-apple') {
+        await page.locator('.playful-game summary').tap();
+      }
       const overflow = await page.locator('main[data-category]').evaluate(async (main) => {
         await document.fonts.ready;
         return Math.max(
