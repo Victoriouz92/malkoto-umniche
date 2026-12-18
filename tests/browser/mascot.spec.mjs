@@ -311,8 +311,12 @@ test('belly tickles vary between taps', async ({ page }) => {
     await expect.poll(() => stateOf(page), { timeout: 6000 }).toBe('idle');
     const point = await pointOn(page, 100, 185);
     await page.mouse.click(point.x, point.y);
-    await page.waitForTimeout(420);
-    transforms.add(await page.locator('[data-part="leftLeg"]').getAttribute('transform'));
+    await page.waitForFunction(()=> {
+      const pose=window.__mascot.snapshot();
+      return pose.state==='tickle' && pose.phase==='active';
+    });
+    // The arm has a distinct angle in all three poses. Only one pose kicks.
+    transforms.add(await page.locator('[data-part="leftArm"]').getAttribute('transform'));
   }
   expect(transforms.size).toBeGreaterThan(1);
 });
@@ -462,6 +466,8 @@ test('keyboard: Tab reaches the panda, Enter and Space give friendly reactions',
   await expect(panda(page)).toHaveAttribute('role', 'button');
   await expect(panda(page)).toHaveAttribute('aria-label', /панда/);
   await expect(page.locator('[data-mascot-overlay] [aria-live]')).toHaveCount(0);
+  await expect(panda(page)).toHaveAttribute('tabindex','0');
+  await settled(page);
   await panda(page).focus();
   await expect(panda(page)).toBeFocused();
   await page.keyboard.press('Enter');
@@ -471,10 +477,17 @@ test('keyboard: Tab reaches the panda, Enter and Space give friendly reactions',
   await page.keyboard.press(' ');
   await expect.poll(() => stateOf(page)).toBe('tickle');
   expect(await page.evaluate(() => scrollY)).toBe(scroll);
-  // It is reachable with Tab too.
-  await page.evaluate(() => document.activeElement?.blur());
+  // Start at the preceding control. Tabbing through the entire page scrolls
+  // the panda out of its safe zone, where it deliberately becomes unfocusable.
+  await settled(page);
+  await page.evaluate(() => {
+    const panda=document.querySelector('[data-menu-mascot]');
+    const before=[...document.querySelectorAll('button:not(:disabled),a[href],[tabindex="0"]')]
+      .filter(el=>el.getClientRects().length && (el.compareDocumentPosition(panda)&Node.DOCUMENT_POSITION_FOLLOWING));
+    before.at(-1).focus({preventScroll:true});
+  });
   let reached = false;
-  for (let i = 0; i < 40 && !reached; i++) {
+  for (let i = 0; i < 2 && !reached; i++) {
     await page.keyboard.press('Tab');
     reached = await panda(page).evaluate((element) => document.activeElement === element);
   }
