@@ -475,9 +475,11 @@ test('all twenty actual recordings decode and play in the browser', async ({ pag
     .toBe(true);
   const assets = await (await page.request.get('/sw.js')).text();
   const names = [
-    ...new Set([...assets.matchAll(/(?:assets\/)?[a-z]+-[\w-]+\.mp3/g)].map((m) => m[0])),
+    ...new Set([...assets.matchAll(/assets\/[a-z]+-[\w-]+\.mp3/g)].map((m) => m[0])),
   ];
   expect(names).toHaveLength(20);
+  const guides = [...new Set([...assets.matchAll(/guides\/[\w-]+\.mp3/g)].map(m=>m[0]))];
+  expect(guides).toHaveLength(101);
   const decoded = await page.evaluate(async (names) => {
     const context = new AudioContext();
     const result = [];
