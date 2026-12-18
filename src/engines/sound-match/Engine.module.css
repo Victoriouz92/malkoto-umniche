@@ -31,10 +31,14 @@
 @keyframes pulse {
   0%,
   100% {
-    box-shadow: var(--shadow-press), 0 0 0 0 var(--c-secondary-soft);
+    box-shadow:
+      var(--shadow-press),
+      0 0 0 0 var(--c-secondary-soft);
   }
   50% {
-    box-shadow: var(--shadow-press), 0 0 0 16px transparent;
+    box-shadow:
+      var(--shadow-press),
+      0 0 0 16px transparent;
   }
 }
 
@@ -69,7 +73,49 @@
   }
 }
 
-.radio {position:relative;display:flex;align-items:center;justify-content:space-around;gap:.3rem;width:min(100%,27rem);padding:1.2rem .4rem;border-radius:2.8rem 2.8rem 1rem 1rem;background:var(--cat-vehicles-ink);box-shadow:0 .55rem 0 var(--crayon-teal)}
-.radio div {display:grid;justify-items:center;gap:.4rem;background:var(--cat-vehicles-bg);color:var(--cat-vehicles-ink);padding:.5rem;border-radius:1.25rem}
-.radio button {min-width:var(--tap-min);min-height:var(--tap-min);border-radius:50%;background:var(--cat-shapes-bg);color:var(--cat-shapes-ink);font-size:1rem;padding:.5rem;box-shadow:0 .2rem var(--crayon-orange)}
-.radio button:first-child {font-size:2rem}
+.radio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 0.3rem;
+  width: min(100%, 27rem);
+  padding: 1.2rem 0.4rem;
+  border-radius: 2.8rem 2.8rem 1rem 1rem;
+  background: var(--cat-vehicles-ink);
+  box-shadow: 0 0.55rem 0 var(--crayon-teal);
+}
+.radio div {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  background: var(--cat-vehicles-bg);
+  color: var(--cat-vehicles-ink);
+  padding: 0.5rem;
+  border-radius: 1.25rem;
+}
+.radio button {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: 50%;
+  background: var(--cat-shapes-bg);
+  color: var(--cat-shapes-ink);
+  font-size: 1rem;
+  padding: 0.5rem;
+  box-shadow: 0 0.2rem var(--crayon-orange);
+}
+.radio button:first-child {
+  font-size: 2rem;
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  :global(.playful-game) div:has(> .radio) {
+    display: grid;
+    grid-template-columns: 35% 1fr;
+    justify-items: center;
+  }
+  .radio {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+}

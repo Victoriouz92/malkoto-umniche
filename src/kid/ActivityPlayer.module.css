@@ -9,7 +9,11 @@
   padding: calc(var(--safe-t) + var(--sp-3)) calc(var(--safe-r) + var(--sp-4))
     calc(var(--safe-b) + var(--sp-4)) calc(var(--safe-l) + var(--sp-4));
   background:
-    linear-gradient(145deg, color-mix(in srgb, var(--activity-bg) 28%, transparent), transparent 48%),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--activity-bg) 28%, transparent),
+      transparent 48%
+    ),
     radial-gradient(
       circle at 4% 96%,
       var(--activity-bg, transparent) 0 8rem,
@@ -28,7 +32,11 @@
   position: absolute;
   inset: auto 0 0;
   height: 24vh;
-  background: radial-gradient(ellipse, color-mix(in srgb, var(--activity-bg) 72%, transparent), transparent 68%);
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--activity-bg) 72%, transparent),
+    transparent 68%
+  );
   pointer-events: none;
 }
 
@@ -57,7 +65,9 @@
   box-shadow: inset 0 0 0 3px var(--activity-ink);
 }
 
-.music[aria-pressed='false'] span { text-decoration: line-through; }
+.music[aria-pressed='false'] span {
+  text-decoration: line-through;
+}
 
 .bar {
   position: relative;
@@ -81,8 +91,22 @@
   flex: 1;
 }
 
-.titleWrap { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); flex: 1; min-width: 0; }
-.guideMascot { width: 42px; height: 42px; border: 3px solid var(--c-surface); border-radius: 13px; box-shadow: var(--shadow-sm); transform: rotate(-3deg); }
+.titleWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  flex: 1;
+  min-width: 0;
+}
+.guideMascot {
+  width: 42px;
+  height: 42px;
+  border: 3px solid var(--c-surface);
+  border-radius: 13px;
+  box-shadow: var(--shadow-sm);
+  transform: rotate(-3deg);
+}
 
 .title small {
   display: block;
@@ -101,14 +125,27 @@
 }
 
 @media (max-width: 42rem) {
-  .guideMascot { width: 34px; height: 34px; }
+  .guideMascot {
+    width: 34px;
+    height: 34px;
+  }
 }
 
 @media (max-width: 28rem) {
-  .bar { gap: var(--sp-2); }
-  .bar .exit { min-width: var(--tap-min); min-height: var(--tap-min); padding: var(--sp-2); }
-  .guideMascot { display: none; }
-  .title { font-size: clamp(1.2rem, 5.5vw, 1.5rem); }
+  .bar {
+    gap: var(--sp-2);
+  }
+  .bar .exit {
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
+    padding: var(--sp-2);
+  }
+  .guideMascot {
+    display: none;
+  }
+  .title {
+    font-size: clamp(1.2rem, 5.5vw, 1.5rem);
+  }
 }
 
 .roundShell {
@@ -120,7 +157,10 @@
 }
 
 @keyframes reveal-game {
-  from { opacity: .65; translate: 0 .3rem; }
+  from {
+    opacity: 0.65;
+    translate: 0 0.3rem;
+  }
 }
 
 :global([data-reduced-motion]) .roundShell {
@@ -128,7 +168,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .roundShell { animation: none; }
+  .roundShell {
+    animation: none;
+  }
 }
 
 .roundBadge {
@@ -209,7 +251,9 @@
   margin-bottom: var(--sp-1);
 }
 
-.parentNote p + p { margin-top: var(--sp-2); }
+.parentNote p + p {
+  margin-top: var(--sp-2);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .sticker {
@@ -278,13 +322,254 @@
   }
 }
 
-.celebrationRow { display: flex; align-items: center; justify-content: center; gap: .5rem; max-width: 100%; }
+.celebrationRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
 
-.trail {display:flex;align-items:center;justify-content:center;gap:.45rem;width:100%}
-.trail svg {min-width:0}
-.trail .roundBadge {flex:none;font-size:clamp(.95rem,2vw,1.25rem);padding:.45rem .65rem}
-@media (max-height:650px){.trail svg{max-width:13rem}}
+.trail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+}
+.trail svg {
+  min-width: 0;
+}
+.trail .roundBadge {
+  flex: none;
+  font-size: clamp(0.95rem, 2vw, 1.25rem);
+  padding: 0.45rem 0.65rem;
+}
+@media (max-height: 650px) {
+  .trail svg {
+    max-width: 13rem;
+  }
+}
 
-.title:focus-visible {outline:none;border-radius:1.75rem;background:color-mix(in srgb,var(--activity-bg) 55%,transparent)}
-.title small {text-decoration:none}
-.trail[data-engine=rhythm] svg {max-width:15rem}
+.title:focus-visible {
+  outline: none;
+  border-radius: 1.75rem;
+  background: color-mix(in srgb, var(--activity-bg) 55%, transparent);
+}
+.title small {
+  text-decoration: none;
+}
+.trail[data-engine='rhythm'] svg {
+  max-width: 15rem;
+}
+
+/* Reserve space for the actual board, including browser bars and notches. */
+@media (max-width: 48rem), (max-height: 48rem) {
+  .shell {
+    --tap-gap: clamp(8px, 1.4dvh, 14px);
+    --tap: clamp(56px, min(17vw, 9dvh), 80px);
+    --tap-lg: clamp(62px, min(20vw, 10dvh), 92px);
+    --sp-6: clamp(8px, 1.6dvh, 16px);
+    --sp-5: 12px;
+    --sp-4: 10px;
+    --sp-3: 8px;
+    --fs-xl: 1.35rem;
+    --fs-lg: 1.15rem;
+    padding: calc(var(--safe-t) + 6px) calc(var(--safe-r) + 10px) calc(var(--safe-b) + 8px)
+      calc(var(--safe-l) + 10px);
+    gap: 6px;
+    max-height: 100dvh;
+  }
+  .bar {
+    gap: 6px;
+  }
+  .bar .exit {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 4px;
+  }
+  .title {
+    font-size: clamp(1rem, 4.7vw, 1.32rem);
+    line-height: 1.1;
+  }
+  .title small,
+  .guideMascot {
+    display: none;
+  }
+  .tools {
+    display: grid;
+    place-items: center;
+    gap: 0;
+  }
+  .tools > * {
+    grid-area: 1/1;
+  }
+  .tools:has(.music) > div {
+    pointer-events: none;
+    z-index: 1;
+    transform: scale(1.13);
+  }
+  .play,
+  .roundShell {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .roundShell:global(.playful-game) {
+    --game-heading: clamp(1.17rem, 5.4vw, 1.5rem);
+    --game-instruction: clamp(1rem, 4.45vw, 1.2rem);
+    gap: 8px;
+  }
+  .roundShell:global(.playful-game) p {
+    line-height: 1.22;
+  }
+  .trail svg {
+    width: auto;
+    max-width: 100%;
+    height: clamp(38px, 7dvh, 70px);
+  }
+  .trail .roundBadge {
+    font-size: 1rem;
+    padding: 4px 9px;
+  }
+  .done,
+  .break {
+    gap: 10px;
+    max-width: 100%;
+    text-align: center;
+  }
+  .praise,
+  .breakLabel {
+    font-size: 1.6rem;
+  }
+  .sticker {
+    width: 6rem;
+    height: 6rem;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+  .actions button {
+    min-height: 52px;
+    padding: 7px;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  .actions button:last-child {
+    grid-column: 1/-1;
+  }
+  .parentNote {
+    padding: 2px 8px;
+  }
+  .parentNoteLabel {
+    margin: 0;
+  }
+  .done:has(details[open]) .celebrationRow {
+    display: none;
+  }
+}
+@media (max-height: 680px) {
+  .shell {
+    --tap-lg: clamp(54px, 9.7dvh, 64px);
+    --tap: clamp(52px, 9dvh, 60px);
+    --tap-gap: 8px;
+  }
+  .roundShell:global(.playful-game) {
+    --game-heading: 1.16rem;
+    --game-instruction: 1rem;
+    gap: 6px;
+  }
+  .trail svg {
+    height: 35px;
+  }
+  .done [data-panda-dance] {
+    width: 5.75rem;
+    height: 5.75rem;
+  }
+  .done,
+  .break {
+    gap: 6px;
+  }
+}
+
+@media (max-height: 650px) {
+  .roundShell[data-game='route-program'] .trail,
+  .roundShell[data-game='drawing'] .trail,
+  .roundShell[data-game='coloring']:has(details[open]) .trail {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  .shell {
+    gap: 3px;
+    padding-block: calc(var(--safe-t) + 4px) calc(var(--safe-b) + 5px);
+  }
+  .trail svg {
+    display: none;
+  }
+  .trail {
+    position: absolute;
+    top: 0;
+    pointer-events: none;
+  }
+  .roundShell {
+    position: static;
+    animation: none;
+  }
+  .trail .roundBadge {
+    position: fixed;
+    top: 9px;
+    right: calc(65px + var(--safe-r));
+    font-size: 0.92rem;
+  }
+  .shell:has(.roundBadge) .titleWrap {
+    padding-right: 7rem;
+  }
+  .done {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    justify-items: center;
+    max-width: min(100%, 42rem);
+  }
+  .done .praise,
+  .done > span,
+  .done .celebrationRow {
+    grid-column: 1;
+  }
+  .done .actions {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .parentNote {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .done:has(details[open]) {
+    display: flex;
+  }
+  .done:has(details[open]) .praise,
+  .done:has(details[open]) > span {
+    display: none;
+  }
+  .done:has(details[open]) .actions {
+    display: flex;
+  }
+  .break {
+    padding: 8px;
+    gap: 4px;
+  }
+  .break [data-panda-dance] {
+    height: 60px;
+    width: 60px;
+  }
+  .roundShell:global(.playful-game) {
+    gap: 0;
+  }
+  .roundShell:global(.playful-game) > :last-child {
+    max-width: 100%;
+  }
+}

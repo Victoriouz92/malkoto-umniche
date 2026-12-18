@@ -8,7 +8,7 @@
 }
 
 .board {
-  display:block;
+  display: block;
   width: 100%;
   height: 100%;
   touch-action: none;
@@ -38,7 +38,7 @@
   display: grid;
   place-items: center;
   width: var(--cell);
-  aspect-ratio:1;
+  aspect-ratio: 1;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -65,13 +65,27 @@
   }
 }
 
-:global([data-reduced-motion]) .goal {animation:none}
-:global([data-reduced-motion]) .traveller {transition:none}
+:global([data-reduced-motion]) .goal {
+  animation: none;
+}
+:global([data-reduced-motion]) .traveller {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .goal {
     animation: none;
   }
   .traveller {
     transition: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  .frame {
+    width: min(54vw, calc((100dvh - 110px) * 0.8));
+    margin: 3px;
+  }
+  :global(.playful-game) div:has(> .frame) strong {
+    text-align: center;
   }
 }

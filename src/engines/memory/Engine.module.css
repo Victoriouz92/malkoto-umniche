@@ -152,3 +152,25 @@
   background: var(--cat-colors-ink);
   color: var(--cat-colors-bg);
 }
+
+@media (orientation: landscape) and (max-height: 530px) {
+  :global(.playful-game) div:has(> .board) {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    justify-items: center;
+    gap: 6px;
+  }
+  .board {
+    grid-column: 2;
+    grid-row: 1/3;
+    --tap-lg: clamp(48px, 17dvh, 72px);
+    gap: 6px;
+  }
+  .quest {
+    grid-row: 1/3;
+  }
+  .quest img {
+    width: 54px;
+    height: 54px;
+  }
+}

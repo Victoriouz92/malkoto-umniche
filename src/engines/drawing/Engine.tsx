@@ -255,11 +255,26 @@ export function DrawingEngine({
           </button>
         ))}
 
-        <Button variant="quiet" size="sm" onClick={clear} disabled={!dirty}>
-          {t('action.delete')}
+        <Button
+          variant="quiet"
+          size="sm"
+          aria-label={t('action.delete')}
+          onClick={clear}
+          disabled={!dirty}
+        >
+          <span aria-hidden="true">⌫</span>
         </Button>
-        <Button variant="primary" size="sm" onClick={done} disabled={!dirty}>
-          {t('action.done')}
+        <Button
+          variant="primary"
+          size="sm"
+          aria-label={t('action.done')}
+          onClick={done}
+          disabled={!dirty}
+        >
+          <span className={d.doneText}>{t('action.done')}</span>
+          <span className={d.doneIcon} aria-hidden="true">
+            ✓
+          </span>
         </Button>
       </div>
     </div>

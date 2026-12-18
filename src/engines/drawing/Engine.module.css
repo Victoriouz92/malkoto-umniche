@@ -145,3 +145,129 @@
   color: var(--cat-colors-bg);
   background: var(--cat-colors-ink);
 }
+
+@media (max-width: 48rem), (max-height: 48rem) {
+  .tools {
+    gap: 6px;
+    max-width: 100%;
+  }
+  .tools button {
+    padding: 5px;
+    font-size: 1rem;
+    min-height: 48px;
+  }
+  .inspiration {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .inspiration img {
+    width: 44px;
+    height: 44px;
+  }
+  .brushes button {
+    font-size: 1rem;
+    padding: 5px 8px;
+    min-height: 48px;
+  }
+  .paper .canvas {
+    height: clamp(170px, calc(100dvh - 455px), 60dvh);
+  }
+  .paper:not([data-scene]) .canvas {
+    height: clamp(190px, calc(100dvh - 369px), 60dvh);
+  }
+  .paper[data-scene='orchard'] .prop {
+    width: min(72%, 32dvh);
+  }
+}
+
+@media (max-width: 48rem), (max-height: 48rem) {
+  .paper .canvas {
+    height: clamp(164px, calc(100dvh - 465px), 60dvh);
+  }
+  .tools {
+    gap: 5px;
+  }
+  .tools button:nth-last-child(2) {
+    font-size: 1.55rem;
+    width: 48px;
+    line-height: 1;
+  }
+  .tools button:last-child {
+    padding: 4px;
+    font-size: 1rem;
+  }
+  .tools button.width {
+    flex: 0 0 48px;
+  }
+}
+@media (max-width: 345px) {
+  .tools {
+    gap: 2px;
+  }
+  .tools button:last-child {
+    font-size: 0.94rem;
+    padding: 2px;
+  }
+  .tools button:nth-last-child(2) {
+    padding: 0;
+  }
+}
+
+.doneIcon {
+  display: none;
+}
+@media (max-width: 385px) {
+  .doneIcon {
+    display: inline;
+    font-size: 1.55rem;
+  }
+  .doneText {
+    display: none;
+  }
+  .tools button:last-child {
+    width: 48px;
+  }
+  .tools {
+    gap: clamp(2px, calc((100vw - 310px) / 5), 6px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  :global(.playful-game) div:has(> .paper) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(295px, 1fr);
+    justify-items: center;
+    gap: 5px;
+  }
+  .paper {
+    grid-column: 1;
+    grid-row: 1/5;
+    width: 100%;
+  }
+  .paper .canvas,
+  .paper:not([data-scene]) .canvas {
+    height: 75dvh;
+  }
+  .inspiration {
+    line-height: 1.1;
+  }
+  .tools {
+    gap: 1px;
+  }
+  .tools button:last-child {
+    width: 48px;
+  }
+  .doneIcon {
+    display: inline;
+    font-size: 1.55rem;
+  }
+  .doneText {
+    display: none;
+  }
+  .brushes button {
+    padding: 3px 6px;
+  }
+  .tools button:nth-last-child(2) {
+    padding: 0;
+  }
+}

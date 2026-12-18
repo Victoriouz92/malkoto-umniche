@@ -100,3 +100,14 @@
   background: var(--cat-numbers-bg);
   border-bottom: 9px solid var(--cat-numbers-accent);
 }
+
+@media (max-width: 48rem), (max-height: 48rem) {
+  [data-compare='count'] .unit {
+    width: min(14vw, 7.5dvh);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  [data-compare='count'] .groupLined .unit {
+    width: min(11vw, 5dvh);
+  }
+}

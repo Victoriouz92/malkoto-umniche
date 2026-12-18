@@ -228,8 +228,8 @@ export function ColoringEngine({
         <summary>Оцветяване с клавиатура</summary>
         <div className={s.actions}>
           <label>
-            Зона{' '}
             <select
+              aria-label="Зона"
               value={selectedRegion}
               onChange={(event) => setSelectedRegion(Number(event.target.value))}
             >

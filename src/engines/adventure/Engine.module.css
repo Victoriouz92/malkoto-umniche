@@ -368,3 +368,148 @@
 :global([data-reduced-motion]) .stage * {
   transition: none !important;
 }
+
+@media (max-height: 740px) {
+  .stage {
+    gap: 6px;
+    padding: 3px;
+  }
+  .stage fieldset {
+    gap: 8px;
+  }
+  .flower {
+    width: min(100%, 34dvh);
+  }
+  .tools,
+  .wheel,
+  .meadow,
+  .post {
+    padding: 4px;
+    gap: 8px;
+  }
+  .lens {
+    height: 112px;
+    width: 112px;
+  }
+}
+
+@media (max-height: 700px) {
+  .stage .post button:not([class]) {
+    height: 70px;
+  }
+  .stage .envelope {
+    font-size: 48px;
+  }
+  .stage:has(fieldset:disabled) > p {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  .stage {
+    display: grid;
+    grid-template-columns: 33% 1fr;
+    align-items: center;
+    gap: 5px;
+  }
+  .stage fieldset {
+    grid-column: 2;
+    grid-row: 1/4;
+    gap: 6px;
+  }
+  .stage h2,
+  .stage p,
+  .stage > div {
+    grid-column: 1;
+  }
+  .stage .lights button:not([class]),
+  .left span {
+    width: 48px;
+  }
+  .night,
+  .left,
+  .butterfly .lights {
+    padding: 6px;
+  }
+  .stage[data-world='glow'] fieldset {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stage[data-world='glow'] fieldset > button {
+    padding: 6px;
+    font-size: 1rem;
+  }
+  .stage .post button:not([class]) {
+    height: 58px;
+  }
+  .envelope {
+    padding: 4px;
+  }
+  .stage[data-world='ride'] fieldset {
+    grid-template-columns: 1fr 3fr;
+  }
+  .drive {
+    grid-column: 1/-1;
+  }
+  .stage .tools,
+  .stage .meadow {
+    gap: 5px;
+  }
+  .stage .flower {
+    width: 35dvh;
+  }
+  .stage .scale {
+    margin-block: 14px 36px;
+  }
+  .stage .lens {
+    height: 88px;
+    width: 88px;
+  }
+  .lens img {
+    max-height: 70px;
+  }
+  .stage .meadow img {
+    max-height: 52px;
+  }
+  .stage .wheel img {
+    max-height: 64px;
+  }
+
+  .stage .scale {
+    margin-block: 5px 25px;
+  }
+  .scale div {
+    padding: 4px 0;
+  }
+  .stage .tools {
+    padding: 2px;
+    gap: 4px;
+  }
+  .stage .tools button:not([class]) {
+    padding: 3px;
+  }
+  .stage .meadow img {
+    width: 44px;
+    height: 44px;
+  }
+  .stage .meadow {
+    padding: 2px;
+  }
+  .stage .basket {
+    padding: 3px;
+    max-width: 100%;
+  }
+  .stage .picnic {
+    padding: 3px;
+  }
+  .stage .picnic button:not([class]) {
+    width: 84px;
+  }
+  .stage .lens {
+    height: 76px;
+    width: 76px;
+    border-width: 6px;
+  }
+  .stage .lens img {
+    height: 62px;
+  }
+}

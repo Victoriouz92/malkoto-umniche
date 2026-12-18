@@ -561,6 +561,14 @@ export async function solveGame(page, activity, variant, evidence) {
         const solution = routeSolution(mission);
         expect(solution?.length).toBeGreaterThan(0);
         for (const step of solution) await activate(button(names[step]));
+        if (solution.length > 5 && (await button('Промени стъпка').isVisible())) {
+          await activate(button('Промени стъпка'));
+          await activate(
+            game.getByRole('button', { name: new RegExp('^Стъпка ' + solution.length + ':') }),
+          );
+          if (await button('Към картата').isVisible()) await activate(button('Към картата'));
+          await activate(button(names[solution.at(-1)]));
+        }
         await activate(button('Пусни влакчето'));
         await tick((solution.length + 2) * 650);
         await activate(game.getByRole('button', { name: /^(Към следващата гара|Готово!)$/ }));

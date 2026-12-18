@@ -8,7 +8,9 @@
   border: 3px solid transparent;
   border-radius: var(--r-2xl);
   box-shadow: var(--shadow-md);
-  transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    border-color var(--dur-fast);
 }
 
 .choice:hover {
@@ -33,4 +35,17 @@
 
 .visible {
   opacity: 1;
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  .choice {
+    width: min(17vw, 27dvh);
+    padding: 5px;
+  }
+  .explanation {
+    min-height: 1em;
+  }
+  :global(.playful-game) div:has(> .explanation) {
+    gap: 6px;
+  }
 }
