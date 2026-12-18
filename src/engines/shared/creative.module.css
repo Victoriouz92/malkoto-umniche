@@ -19,3 +19,12 @@
 @media (prefers-reduced-motion: reduce) { .pointNext, .reveal { animation: none; } }
 :global([data-reduced-motion]) .pointNext,
 :global([data-reduced-motion]) .reveal { animation: none; }
+
+.listen {width:8rem;background:var(--cat-letters-bg);border-radius:50% 50% 20% 50%;padding:1rem;color:var(--cat-letters-ink);font-size:1.6rem}
+.spelling {display:flex;gap:.22rem;justify-content:center;flex-wrap:wrap}
+.spelling .syllable {min-width:0;width:min(11vw,3rem);height:3.5rem;padding:0;border-radius:50% 50% .4rem .4rem;box-shadow:0 .28rem 0 var(--cat-letters-ink);font-size:clamp(1.2rem,6vw,2rem)}
+
+.bank {display:grid;grid-template-columns:repeat(3,minmax(0,5rem));gap:.75rem}
+.bank button.syllable {min-width:var(--tap-min);padding:.6rem;min-height:var(--tap-min);border-radius:1.75rem .6rem 1.75rem .6rem}
+.bank button:nth-child(odd) {background:var(--cat-letters-bg);color:var(--cat-letters-ink)}
+.spelling .syllable {display:grid;place-items:center}

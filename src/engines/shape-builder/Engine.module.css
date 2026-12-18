@@ -21,3 +21,5 @@
 .choice[aria-pressed='true'] { border-color: #299d8f; background: #e3f6ef; box-shadow: 0 4px 0 #299d8f; }
 .choice:disabled { opacity: .6; }
 @media (max-width: 30rem) { .workspace { gap: .4rem; } .example { padding: .3rem; } }
+
+.placeTarget[aria-pressed=true] {background:color-mix(in srgb,var(--cat-shapes-accent) 45%,transparent);outline:.32rem solid var(--cat-shapes-ink)}

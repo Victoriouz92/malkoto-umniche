@@ -232,8 +232,8 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
       model.caption = `Чуй и познай · ${array(first.choices).length} избора`;
       break;
     case 'shape-builder': {
-      const blueprint = typeof p.blueprint === 'string' && Object.hasOwn(BLUEPRINTS, p.blueprint)
-        ? BLUEPRINTS[p.blueprint as BlueprintId] : undefined;
+      const key = str(p.blueprint,source.id);
+      const blueprint = Object.hasOwn(BLUEPRINTS,key) ? BLUEPRINTS[key as BlueprintId] : undefined;
       if (blueprint) {
         if (p.blueprint === 'flower') model.path = 'M150 69V135';
         blueprint.pieces.forEach((piece: BuildingPiece) => model.items.push({
@@ -242,7 +242,7 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
           rotation: piece.rotation ?? 0,
         }));
       } else row(array(p.model), 79, 48);
-      model.caption = 'Построй от форми';
+      model.caption = blueprint ? 'Построй ' + blueprint.label : 'Построй от форми';
       break;
     }
     case 'semantic-choice':

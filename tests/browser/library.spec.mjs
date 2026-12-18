@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { solveGame } from './game-solvers.mjs';
 import { seed } from './support.mjs';
 
 const directory = new URL('../../src/content/activities/', import.meta.url);
@@ -53,6 +54,8 @@ async function solveShadows(page) {
   }
 }
 
+test.describe('mixed rounds',()=>{
+test.use({hasTouch:true});
 test('puzzle accepts both orders, gives a hint, waits at the break and saves one sticker', async ({
   page,
 }) => {
@@ -77,7 +80,10 @@ test('puzzle accepts both orders, gives a hint, waits at the break and saves one
   // Longer than the old automatic round switch.
   await page.clock.fastForward(1_500);
   await next.click();
-  await solveShadows(page);
+  const id=await page.locator('.playful-game').getAttribute('data-activity');
+  expect(id).not.toBe('puzzle-farm-2');
+  await solveGame(page,catalog.find(game=>game.id===id),0,{actions:0,hints:0,wrongAttempts:0});
+  await page.clock.runFor(2500);
   await expect(page.getByRole('progressbar', { name: 'Напредък в играта' })).toHaveAttribute(
     'aria-valuenow',
     '100',
@@ -89,6 +95,8 @@ test('puzzle accepts both orders, gives a hint, waits at the break and saves one
   await expect(page).not.toHaveURL(/puzzle-farm-2$/);
   await page.goto('/#/stickers');
   await expect(page.getByText('1 открити парчета', { exact: true })).toBeVisible();
+});
+
 });
 
 test('cancelled pointer gesture cannot place a piece; a real drag can', async ({ page }) => {

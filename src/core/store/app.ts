@@ -36,7 +36,7 @@ type Actions = {
   /** Отчита изиграно време за активния профил. */
   recordTime: (ms: number) => void;
   /** Отчита завършена активност и обновява оценките по умения. */
-  recordCompletion: (activityId: string, skills: Skill[], score: number) => void;
+  recordCompletion: (activityId: string, skills: Skill[], score: number, bonusId?: string) => void;
   awardSticker: (stickerId: string) => void;
 
   msToday: (profileId?: string) => number;
@@ -173,7 +173,7 @@ export const useApp = create<AppStore>()(
         });
       },
 
-      recordCompletion: (activityId, skills, score) => {
+      recordCompletion: (activityId, skills, score, bonusId) => {
         const { activeProfileId } = get();
         if (!activeProfileId) return;
 
@@ -190,6 +190,7 @@ export const useApp = create<AppStore>()(
             return {
               ...p,
               skillRatings,
+              recentGames: [...new Set([...(bonusId ? [bonusId] : []), activityId, ...(p.recentGames ?? [])])].slice(0, 4),
               completed: {
                 ...p.completed,
                 [activityId]: (p.completed[activityId] ?? 0) + 1,

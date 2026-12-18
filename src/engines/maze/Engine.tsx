@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { keyCell } from './key';
+import { playStyle } from '@/content/playStyle';
 import { Asset } from '@/assets/Asset';
 import { assetLabel } from '@/i18n';
 import { canMove, generateMaze } from '../shared/generators/maze';
@@ -23,12 +25,24 @@ const WALL = 2.6;
  * да излиза от пътя, стига да минава през съседни свързани клетки. Това
  * е разликата между играещо тригодишно и разочаровано тригодишно.
  */
-export function MazeEngine({ params, api, onComplete, onProgress }: EngineProps<MazeParams>) {
+export function MazeEngine({
+  activity,
+  params,
+  api,
+  onComplete,
+  onProgress,
+}: EngineProps<MazeParams>) {
   const maze = useMemo(
     () => generateMaze(params.cols, params.rows, params.seed),
     [params.cols, params.rows, params.seed],
   );
 
+  const locked = playStyle(activity) === 'keys';
+  const key = useMemo(
+    () => (locked ? keyCell(maze, activity.ageMin >= 6) : null),
+    [maze, locked, activity.ageMin],
+  );
+  const [hasKey, setHasKey] = useState(false);
   const [path, setPath] = useState([maze.start]);
   const [reached, setReached] = useState(false);
 
@@ -43,8 +57,8 @@ export function MazeEngine({ params, api, onComplete, onProgress }: EngineProps<
   const distance = here.x + here.y;
 
   useEffect(() => {
-    onProgress(Math.min(1, distance / Math.max(1, total)));
-  }, [distance, total, onProgress]);
+    onProgress((key ? (hasKey ? 0.5 : 0) : 0) + (distance / total) * (key ? 0.5 : 1));
+  }, [distance, total, key, hasKey, onProgress]);
 
   useEffect(() => {
     if (!reached || finished.current) return;
@@ -71,10 +85,9 @@ export function MazeEngine({ params, api, onComplete, onProgress }: EngineProps<
     return { x, y };
   };
 
-  const move = (clientX: number, clientY: number) => {
-    if (reached) return;
-    const target = cellFromPoint(clientX, clientY);
-    if (!target) return;
+  const move = (clientX: number, clientY: number) => visit(cellFromPoint(clientX, clientY));
+  const visit = (target: typeof here | null) => {
+    if (!target || reached) return;
     if (target.x === here.x && target.y === here.y) return;
 
     // Връщане назад по вече изминатото — винаги позволено.
@@ -95,44 +108,17 @@ export function MazeEngine({ params, api, onComplete, onProgress }: EngineProps<
       return;
     }
 
-    api.sfx('tap');
-    setPath((p) => [...p, target]);
-
-    if (target.x === maze.goal.x && target.y === maze.goal.y) {
-      api.haptic('success');
-      setReached(true);
-    }
-  };
-
-  /**
-   * Движение със стрелки.
-   *
-   * Лабиринтът беше единствената игра без път през клавиатурата: SVG с
-   * `role="application"`, който слуша само показалеца. Дете със switch
-   * устройство или родител без мишка не можеше да я играе изобщо.
-   *
-   * Стрелките минават през същата проверка `canMove`, значи правилата са
-   * едни и същи и за двата начина на въвеждане.
-   */
-  const step = (dx: number, dy: number) => {
-    if (reached) return;
-    const target = { x: here.x + dx, y: here.y + dy };
-    if (target.x < 0 || target.y < 0 || target.x >= maze.cols || target.y >= maze.rows) return;
-
-    const previous = path[path.length - 2];
-    if (previous && previous.x === target.x && previous.y === target.y) {
-      setPath((p) => p.slice(0, -1));
-      return;
-    }
-
-    if (!canMove(maze, here, target)) {
-      bumps.current += 1;
+    if (key && !hasKey && target.x === maze.goal.x && target.y === maze.goal.y) {
+      api.announce('Първо намери ключа!');
       api.sfx('soften');
       return;
     }
-
-    api.sfx('tap');
+    if (key && !hasKey && key.x === target.x && key.y === target.y) {
+      setHasKey(true);
+      api.sfx('correct');
+    } else api.sfx('tap');
     setPath((p) => [...p, target]);
+
     if (target.x === maze.goal.x && target.y === maze.goal.y) {
       api.haptic('success');
       setReached(true);
@@ -169,10 +155,23 @@ export function MazeEngine({ params, api, onComplete, onProgress }: EngineProps<
 
   return (
     <div className={s.stage}>
+      {key && (
+        <strong role="status">
+          {hasKey
+            ? 'Отключено! Стигни до края.'
+            : 'Намери златния ключ, за да отключиш изхода.'}
+        </strong>
+      )}
       {/* Фокусът и клавишите живеят на обгръщащия DIV, не на SVG-то:
           Chrome не дава надеждно фокус на <svg tabindex="0">, а без фокус
           няма и клавиатура. */}
       <div
+        style={
+          {
+            aspectRatio: maze.cols + '/' + maze.rows,
+            '--cell': 85 / maze.cols + '%',
+          } as React.CSSProperties
+        }
         className={m.frame}
         role="application"
         tabIndex={0}
@@ -181,7 +180,7 @@ export function MazeEngine({ params, api, onComplete, onProgress }: EngineProps<
           const move = ARROWS[e.key];
           if (!move) return;
           e.preventDefault();
-          step(move[0], move[1]);
+          visit({ x: here.x + move[0], y: here.y + move[1] });
         }}
       >
         <svg
@@ -202,6 +201,33 @@ export function MazeEngine({ params, api, onComplete, onProgress }: EngineProps<
           <path className={m.walls} d={walls.join(' ')} strokeWidth={WALL} />
         </svg>
 
+        {key && !hasKey && (
+          <svg
+            className={m.key}
+            viewBox="0 0 40 40"
+            role="img"
+            aria-label={`Ключ на ред ${key.y + 1}, колона ${key.x + 1}`}
+            style={{
+              left: ((key.x + 0.5) * 100) / maze.cols + '%',
+              top: ((key.y + 0.5) * 100) / maze.rows + '%',
+            }}
+          >
+            <circle cx="20" cy="20" r="20" fill="var(--cat-shapes-bg)" />
+            {[9, 5].map((w, i) => (
+              <g
+                key={w}
+                transform="rotate(42 20 20)"
+                stroke={i ? 'var(--crayon-yellow)' : 'var(--cat-shapes-ink)'}
+                strokeWidth={w}
+                strokeLinecap="round"
+                fill="none"
+              >
+                <circle cx="20" cy="11" r="7" />
+                <path d="M20 18V34H26M20 27H24" />
+              </g>
+            ))}
+          </svg>
+        )}
         {/* Целта и пътникът стоят НАД мрежата, за да са ясно видими. */}
         <span
           className={m.goal}
@@ -210,7 +236,20 @@ export function MazeEngine({ params, api, onComplete, onProgress }: EngineProps<
             top: `${((maze.goal.y + 0.5) / maze.rows) * 100}%`,
           }}
         >
-          <Asset id={params.goalAsset} size="100%" label={assetLabel(params.goalAsset)} />
+          {key && !hasKey ? (
+            <svg viewBox="0 0 32 32" width="100%" aria-label="Заключено">
+              <path
+                d="M9 16V10a7 7 0 0 1 14 0v6"
+                stroke="var(--c-ink)"
+                strokeWidth="4"
+                fill="none"
+              />
+              <rect x="3" y="12" width="26" height="19" rx="5" fill="var(--crayon-orange)" />
+              <circle cx="16" cy="21" r="4" fill="var(--c-ink)" />
+            </svg>
+          ) : (
+            <Asset id={params.goalAsset} size="100%" label={assetLabel(params.goalAsset)} />
+          )}
         </span>
 
         <span

@@ -50,6 +50,8 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
 
   const style = playStyle(activity);
   const balloon = style === 'balloon';
+  const pond = style === 'pond';
+  const leaves = [...new Set(params.grid)];
   const train = style === 'train';
   const [car, setCar] = useState(0);
   const [retry, setRetry] = useState(false);
@@ -89,14 +91,20 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
   };
 
   return (
-    <div className={cx(s.stage, balloon && l.sky)}>
+    <div className={cx(s.stage, balloon && l.sky, pond && l.marsh)}>
       {/* Търсената буква стои видима през цялото време — не се разчита на памет. */}
       <div className={l.target} aria-label={`търси буквата ${params.target}`}>
         {params.target}
       </div>
 
       <p className={l.instruction}>
-        {balloon ? 'Спукай балона с' : train ? 'Спри вагончето с' : 'Намери всички букви'}{' '}
+        {pond
+          ? 'Скочи на листото с'
+          : balloon
+            ? 'Спукай балона с'
+            : train
+              ? 'Спри вагончето с'
+              : 'Намери всички букви'}{' '}
         <strong>{params.target}</strong>
       </p>
 
@@ -104,7 +112,34 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
         {retry ? 'Потърси пак ' + params.target : found.length + ' / ' + total}
       </output>
 
-      {train ? (
+      {pond ? (
+        <div className={l.pond}>
+          <div className={l.jumps} aria-hidden="true">
+            {Array.from({ length: total + 1 }, (_, i) => (
+              <span key={i}>
+                {i === found.length ? (
+                  <Asset id="animal.frog" size={52} />
+                ) : i < found.length ? (
+                  '✓'
+                ) : (
+                  '·'
+                )}
+              </span>
+            ))}
+          </div>
+          <div className={s.row}>
+            {leaves.map((_, i) => {
+              const char =
+                leaves[(i + found.length + params.target.charCodeAt(0)) % leaves.length]!;
+              return (
+                <button type="button" key={i} onClick={() => tap(found.length, char)}>
+                  {char}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : train ? (
         <div className={l.train}>
           <Asset id="vehicle.train" size={80} />
           <div className={l.cars}>

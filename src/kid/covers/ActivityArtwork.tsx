@@ -14,6 +14,10 @@ export function ActivityArtwork({ activity, index }: { activity: Activity; index
   const cover = describeCover(activity, index);
   const style = playStyle(activity);
   const coverHint = style ? {
+    remix:'Намери грешния звук',
+    pond:'Прескочи до буквата',wheel:'Цветовете се сменят сами',radio:'Настрой радиото',outline:'Посочи място, после форма',
+    lantern: 'Кой е под прожектора?', crew: 'Събери всички от един вид',
+    spell: 'Подреди буквите', beads: 'Премести мънистата', keys: 'Отключи изхода',
     hunt: 'Запомни къде са двете', swap: 'Избери две фигури', balloon: 'Спукай правилния балон',
     train: 'Спри на буквата', halves: 'Събери картинката', garage: 'Смени със стрелките',
     serve: 'Поднеси в чинията', collect: 'Добавяй и връщай', print: 'Точки, вълни или каре',

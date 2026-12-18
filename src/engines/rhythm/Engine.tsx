@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { playStyle } from '@/content/playStyle';
+import { variantRandom } from '../shared/variant';
 import { Button } from '@/design-system';
 import { playRhythm } from '@/core/audio/rhythm';
 import { useApp } from '@/core/store/app';
@@ -11,21 +13,32 @@ const LABEL: Record<Beat, string> = { drum: 'Бум', bell: 'Дин', rest: 'П�
 const SYMBOL: Record<Beat, string> = { drum: '●', bell: '◆', rest: '—' };
 
 export function RhythmEngine({
+  activity,
   params,
   api,
   onProgress,
   onComplete,
 }: EngineProps<RhythmParams>) {
+  const remix = playStyle(activity) === 'remix';
+  function initial(index: number) {
+    const beats = params.rounds[index]!;
+    const changed = Math.floor(variantRandom(activity.id, index)() * beats.length);
+    return beats.map((beat, i) =>
+      !remix ? null : i === changed ? params.choices.find((value) => value !== beat)! : beat,
+    );
+  }
   const [round, setRound] = useState(0);
   const target = params.rounds[round]!;
-  const [answer, setAnswer] = useState<(Beat | null)[]>(() => target.map(() => null));
+  const [answer, setAnswer] = useState<(Beat | null)[]>(() => initial(0));
   const [selected, setSelected] = useState(0);
   const [playing, setPlaying] = useState<'example' | 'answer' | null>(null);
   const [step, setStep] = useState(-1);
   const [heard, setHeard] = useState(false);
   const [solved, setSolved] = useState(false);
   const [show, setShow] = useState(params.guided);
-  const [message, setMessage] = useState('Чуй примера. После подреди своя ритъм.');
+  const [message, setMessage] = useState(
+    remix ? 'Един звук е объркан. Чуй примера.' : 'Чуй примера. После подреди своя ритъм.',
+  );
   const sound = useApp((state) => state.settings.sound);
   const cancel = useRef<() => void>(() => {});
   const busy = useRef(false);
@@ -101,7 +114,7 @@ export function RhythmEngine({
       });
     } else {
       setRound(round + 1);
-      setAnswer(params.rounds[round + 1]!.map(() => null));
+      setAnswer(initial(round + 1));
       setSelected(0);
       setHeard(false);
       setSolved(false);
@@ -110,9 +123,9 @@ export function RhythmEngine({
     }
   };
   return (
-    <div className={`${shared.stage} ${s.stage}`}>
+    <div className={`${shared.stage} ${s.stage}`} data-remix={remix}>
       <p className={s.badge}>
-        Ритъм {round + 1} от {params.rounds.length}
+        {remix ? 'Музикален детектив' : 'Ритъм'} {round + 1} от {params.rounds.length}
       </p>
       <p className={s.intro}>
         ● Бум · ◆ Дин{params.choices.includes('rest') ? ' · — Тихо за един удар' : ''}
@@ -152,9 +165,21 @@ export function RhythmEngine({
         )}
       </div>
       <p className={s.intro}>
-        Избери местенце, после сложи звук{params.choices.includes('rest') ? ' или пауза' : ''}.
+        {remix ? (
+          'Открий разликата и смени звука.'
+        ) : (
+          <>
+            Избери местенце, после сложи звук
+            {params.choices.includes('rest') ? ' или пауза' : ''}.
+          </>
+        )}
       </p>
-      <div className={s.beats} data-long={target.length > 4} aria-label="Твоят ритъм">
+      <div
+        className={s.beats}
+        data-remix={remix}
+        data-long={target.length > 4}
+        aria-label="Твоят ритъм"
+      >
         {answer.map((beat, i) => (
           <button
             key={i}
@@ -196,7 +221,7 @@ export function RhythmEngine({
       <div className={s.actions}>
         <Button
           variant="quiet"
-          disabled={!!playing || answer.some((b) => b === null)}
+          disabled={!!playing || !heard || answer.some((b) => b === null)}
           onClick={() => play('answer')}
         >
           Чуй моя ритъм

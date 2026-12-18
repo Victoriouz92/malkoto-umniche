@@ -65,6 +65,7 @@ for (const activity of catalog) {
         expect(current.ageMin).toBeLessThanOrEqual(activity.ageMin);
         expect(current.ageMax).toBeGreaterThanOrEqual(activity.ageMin);
         expect(current.category).toBe(activity.category);
+        expect(seen.has(id)).toBe(false);
         const variant = seen.get(id) ?? 0;
         seen.set(id, variant + 1);
         evidence.rounds.push({ id, variant });
@@ -80,6 +81,7 @@ for (const activity of catalog) {
         page.getByRole('progressbar', { name: 'Напредък в играта' }),
       ).toHaveAttribute('aria-valuenow', '100');
       await expect.poll(async () => (await savedProfile(page)).completed[activity.id]).toBe(1);
+      expect((await savedProfile(page)).recentGames).toEqual([...seen.keys()].reverse());
       expect((await savedProfile(page)).stickers).toContain(activity.id);
       expect(errors).toEqual([]);
       await page.getByRole('button', { name: 'Още веднъж', exact: true }).press('Enter');

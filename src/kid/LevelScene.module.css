@@ -1,0 +1,29 @@
+.world {
+  --land: var(--crayon-green);
+  width: min(100%, 26rem);
+  display: block;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 66% 70%, black 68%, transparent 100%);
+}
+.world[data-world='night'] {
+  --land: var(--crayon-purple);
+}
+.world[data-world='town'],
+.world[data-world='reef'] {
+  --land: var(--crayon-blue);
+}
+.world[data-world='pond'],
+.world[data-world='peaks'] {
+  --land: var(--crayon-teal);
+}
+.world[data-world='parade'] {
+  --land: var(--crayon-pink);
+}
+.world[data-world='orchard'] {
+  --land: var(--crayon-orange);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-reduced-motion])) .rider {
+    transition: transform 420ms ease-out;
+  }
+}

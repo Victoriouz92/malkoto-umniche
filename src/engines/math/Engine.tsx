@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { playStyle } from '@/content/playStyle';
 import { Asset } from '@/assets/Asset';
 import { assetLabel } from '@/i18n';
 import { cx } from '@/design-system';
@@ -18,7 +19,18 @@ import m from './Engine.module.css';
  * Записът с цифри стои успоредно с картинката през цялото време. Целта е
  * детето да свърже двете, а не да учи едното вместо другото.
  */
-export function MathEngine({ params, api, onComplete, onProgress }: EngineProps<MathParams>) {
+export function MathEngine({
+  activity,
+  params,
+  api,
+  onComplete,
+  onProgress,
+}: EngineProps<MathParams>) {
+  const abacus = playStyle(activity) === 'beads';
+  const [beads, setBeads] = useState(0);
+  const [retry, setRetry] = useState(false);
+  const timer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const [roundIndex, setRoundIndex] = useState(0);
   const [answered, setAnswered] = useState<number | null>(null);
 
@@ -53,6 +65,7 @@ export function MathEngine({ params, api, onComplete, onProgress }: EngineProps<
     attempts.current += 1;
 
     if (value !== result) {
+      setRetry(true);
       api.sfx('soften');
       return;
     }
@@ -62,7 +75,7 @@ export function MathEngine({ params, api, onComplete, onProgress }: EngineProps<
     api.sfx('correct');
     api.haptic('success');
 
-    window.setTimeout(() => {
+    timer.current = window.setTimeout(() => {
       const next = roundIndex + 1;
       if (next >= params.rounds.length) {
         if (finished.current) return;
@@ -78,6 +91,8 @@ export function MathEngine({ params, api, onComplete, onProgress }: EngineProps<
         });
         return;
       }
+      setBeads(0);
+      setRetry(false);
       setRoundIndex(next);
       setAnswered(null);
     }, 1300);
@@ -94,7 +109,7 @@ export function MathEngine({ params, api, onComplete, onProgress }: EngineProps<
   );
 
   return (
-    <div className={s.stage}>
+    <div className={s.stage} data-abacus={abacus}>
       <div className={m.scene}>
         {params.op === 'add' ? (
           <>
@@ -115,24 +130,74 @@ export function MathEngine({ params, api, onComplete, onProgress }: EngineProps<
         )}
       </div>
 
-      <p className={m.equation} aria-label={`${round.a} ${params.op === 'add' ? 'плюс' : 'минус'} ${round.b}`}>
+      <p
+        className={m.equation}
+        aria-label={`${round.a} ${params.op === 'add' ? 'плюс' : 'минус'} ${round.b}`}
+      >
         {round.a} {params.op === 'add' ? '+' : '−'} {round.b} ={' '}
         <span className={m.blank}>{answered ?? '?'}</span>
       </p>
 
-      <div className={s.row}>
-        {choices.map((value) => (
-          <button
-            key={value}
-            type="button"
-            className={cx(m.numeral, answered === value && m.numeralRight)}
-            aria-label={`${value} ${assetLabel(round.asset)}`}
-            onClick={() => answer(value)}
-          >
-            {value}
-          </button>
-        ))}
-      </div>
+      {abacus ? (
+        <div className={m.abacus}>
+          <strong>
+            {answered !== null
+              ? 'Точно така!'
+              : retry
+                ? 'Преброй пак и премести мънистата.'
+                : 'Премести толкова мъниста вляво.'}
+          </strong>
+          <div className={m.rod} aria-hidden="true">
+            {Array.from({ length: Math.max(10, result) }, (_, i) => (
+              <span key={i} data-in={i < beads} />
+            ))}
+          </div>
+          <div className={s.row}>
+            <button
+              type="button"
+              aria-label="Върни мънисто"
+              disabled={!beads || answered !== null}
+              onClick={() => {
+                setRetry(false);
+                setBeads(beads - 1);
+                api.sfx('tap');
+              }}
+            >
+              −
+            </button>
+            <strong aria-live="polite">{beads}</strong>
+            <button
+              type="button"
+              aria-label="Добави мънисто"
+              disabled={beads === Math.max(10, result) || answered !== null}
+              onClick={() => {
+                setRetry(false);
+                setBeads(beads + 1);
+                api.sfx('pick');
+              }}
+            >
+              +
+            </button>
+            <button type="button" disabled={answered !== null} onClick={() => answer(beads)}>
+              Провери
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className={s.row}>
+          {choices.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={cx(m.numeral, answered === value && m.numeralRight)}
+              aria-label={`${value} ${assetLabel(round.asset)}`}
+              onClick={() => answer(value)}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

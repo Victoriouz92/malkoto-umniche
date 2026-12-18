@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { playStyle } from '@/content/playStyle';
 import { cx } from '@/design-system';
 import { shuffle } from '../shared/random';
 import { TokenView } from '../shared/TokenView';
@@ -17,6 +18,7 @@ import o from './Engine.module.css';
  * не се обявява (m008, m025).
  */
 export function OddOneOutEngine({
+  activity,
   params,
   api,
   onComplete,
@@ -35,6 +37,10 @@ export function OddOneOutEngine({
     [params.items, params.oddIndex],
   );
 
+  const crew = playStyle(activity) === 'crew';
+  const [team, setTeam] = useState<string[]>([]);
+  const [outside, setOutside] = useState(false);
+  const target = crew ? items.length : 1;
   const [solved, setSolved] = useState(false);
   const [nudging, setNudging] = useState<string | null>(null);
 
@@ -43,37 +49,47 @@ export function OddOneOutEngine({
   const finished = useRef(false);
 
   useEffect(() => {
-    onProgress(solved ? 1 : 0);
-  }, [solved, onProgress]);
+    onProgress(solved ? 1 : (team.length + Number(outside)) / target);
+  }, [solved, outside, team.length, target, onProgress]);
 
   useEffect(() => {
     if (!solved || finished.current) return;
 
-    const id = window.setTimeout(() => {
-      if (finished.current) return;
-      finished.current = true;
-      api.sfx('complete');
-      api.celebrate();
-      onComplete({
-        completed: true,
-        durationMs: Date.now() - startedAt.current,
-        correct: 1,
-        attempts: attempts.current,
-        hintsUsed: 0,
-      });
-    }, params.showGrouping ? 1600 : 800);
+    const id = window.setTimeout(
+      () => {
+        if (finished.current) return;
+        finished.current = true;
+        api.sfx('complete');
+        api.celebrate();
+        onComplete({
+          completed: true,
+          durationMs: Date.now() - startedAt.current,
+          correct: target,
+          attempts: attempts.current,
+          hintsUsed: 0,
+        });
+      },
+      params.showGrouping ? 1600 : 800,
+    );
 
     return () => window.clearTimeout(id);
-  }, [solved, api, onComplete, params.showGrouping]);
+  }, [solved, api, onComplete, target, params.showGrouping]);
 
   const pick = (key: string, isOdd: boolean) => {
-    if (solved) return;
+    if (solved || team.includes(key)) return;
     attempts.current += 1;
 
-    if (isOdd) {
+    if (crew && !outside && isOdd) {
+      setOutside(true);
+      api.sfx('correct');
+      api.announce('Сега събери останалите в отбор.');
+      return;
+    }
+    if (crew ? outside && !isOdd : isOdd) {
       api.sfx('correct');
       api.haptic('success');
-      setSolved(true);
+      if (crew) setTeam([...team, key]);
+      if (team.length + 1 + Number(outside) === target) setSolved(true);
       return;
     }
 
@@ -84,6 +100,23 @@ export function OddOneOutEngine({
 
   return (
     <div className={s.stage}>
+      <h2>{outside ? 'Събери останалите в отбор!' : 'Кое е различното?'}</h2>
+      {outside && (
+        <div
+          className={o.podium}
+          aria-live="polite"
+          aria-label={team.length + ' от ' + (target - 1)}
+        >
+          {Array.from({ length: target - 1 }, (_, i) => {
+            const player = items.find((item) => item.key === team[i]);
+            return (
+              <span key={i}>
+                {player ? <TokenView token={player.token} size="100%" /> : '★'}
+              </span>
+            );
+          })}
+        </div>
+      )}
       <div className={cx(s.row, solved && params.showGrouping && o.grouped)}>
         {items.map((item) => (
           <button
@@ -95,6 +128,7 @@ export function OddOneOutEngine({
               solved && item.odd && o.odd,
               solved && !item.odd && o.same,
             )}
+            disabled={team.includes(item.key) || (outside && item.odd)}
             aria-label={tokenLabel(item.token)}
             onClick={() => pick(item.key, item.odd)}
           >

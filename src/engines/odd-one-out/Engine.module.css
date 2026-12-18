@@ -23,3 +23,7 @@
     opacity: 0.4;
   }
 }
+
+.podium {display:flex;gap:.65rem;align-items:end;padding:.65rem 1rem;background:var(--cat-puzzles-ink);border-radius:45% 45% 1rem 1rem / 25% 25% 1rem 1rem}
+.podium > span {display:grid;place-items:center;width:clamp(3rem,17vw,6rem);aspect-ratio:1;border-radius:50%;background:var(--cat-shapes-bg);color:var(--cat-shapes-ink);font-size:1.8rem}
+.podium > span:nth-child(2) {margin-bottom:1rem}

@@ -1,3 +1,4 @@
+import { mixGames } from '@/content/variety';
 import {playStyle,styleNames} from '@/content/playStyle';
 import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -57,20 +58,6 @@ function playType(activity: Activity): string {
   return Object.hasOwn(PLAY_TYPES, type) ? type : engine;
 }
 
-// Show one of each play style before a second title of the same kind.
-function mixGames(list: Activity[], completed: Record<string, number> = {}) {
-  const turns = new Map<string, number>();
-  return [...list].sort((a,b) => (completed[a.id] ?? 0) - (completed[b.id] ?? 0))
-    .map(activity => {
-      const kind = playType(activity);
-      const turn = turns.get(kind) ?? 0;
-      turns.set(kind, turn + 1);
-      return { activity, turn, played: completed[activity.id] ?? 0 };
-    })
-    .sort((a,b) => a.played - b.played || a.turn - b.turn)
-    .map(item => item.activity);
-}
-
 const PAGE_SIZE = 12;
 
 export function CategoryScreen() {
@@ -99,7 +86,7 @@ function CategoryContent({ category }: { category: Category }) {
     && matchesContentFilter(activity, filter));
   const kinds = [...new Set(fitting.map(playType))];
   const selectedKind = kinds.includes(kind) ? kind : 'all';
-  const visible = mixGames(fitting.filter(activity => selectedKind === 'all' || playType(activity) === selectedKind), profile?.completed);
+  const visible = mixGames(fitting.filter(activity => selectedKind === 'all' || playType(activity) === selectedKind), profile?.completed, fitting.find(a => a.id === profile?.recentGames?.[0]));
   const completed = fitting.filter(activity => (profile?.completed[activity.id] ?? 0) > 0).length;
   // Stable across age and game-type filters.
   const indices = useMemo(() => new Map(list.map((activity, index) => [activity.id, index])), [list]);
