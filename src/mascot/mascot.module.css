@@ -37,11 +37,10 @@
 .toe { fill: none; stroke: var(--panda-limb-shade); stroke-width: 1.4; stroke-linecap: round; opacity: 0.7; }
 .pad { fill: var(--panda-pad); }
 .sclera { fill: var(--panda-sclera); }
-.iris { fill: var(--panda-iris); }
 .pupil { fill: var(--panda-pupil); }
 .shine { fill: var(--panda-sclera); stroke: none; }
-.eyeRing { fill: none; stroke: var(--panda-line); stroke-width: 1.8; }
 .lid { fill: var(--panda-fur); }
+.eyeButton { fill: var(--panda-eye); }
 .lineFeature { fill: none; stroke: var(--panda-line); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .nose { fill: var(--panda-nose); }
 .whisker { fill: none; stroke: var(--panda-cream); stroke-width: 1; stroke-linecap: round; opacity: 0.85; }

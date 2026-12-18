@@ -19,7 +19,7 @@ import s from './mascot.module.css';
  *            ├ headGroup (neck pivot)
  *            │   ├ leftEar, rightEar (base pivots)
  *            │   ├ face (shifts for three-quarter view)
- *            │   │   ├ eyes: leftPupil, rightPupil, eyelids, happy/closed/squeeze sets
+ *            │   │   ├ eyes: soft button eyes (leftPupil, rightPupil = gaze, eyelids), happy/closed/squeeze sets
  *            │   │   ├ cheeks, snout, nose, mouth variants
  *            │   │   └ accessory-eyes
  *            │   └ accessory-head
@@ -78,12 +78,6 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
         </radialGradient>
         <clipPath id={id('tailClip')}>
           <path d="M116 194 C142 204 172 190 172 158 C172 132 156 118 142 126 C136 130 136 138 142 146 C150 160 146 176 118 180 Z" />
-        </clipPath>
-        <clipPath id={id('eyeL')}>
-          <circle cx="80" cy="84" r="11.6" />
-        </clipPath>
-        <clipPath id={id('eyeR')}>
-          <circle cx="120" cy="84" r="11.6" />
         </clipPath>
         <clipPath id={id('grin')}>
           <path d="M88 110 Q100 131 112 110 Z" />
@@ -205,35 +199,9 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
             {/* eyes */}
             <g data-part="eyes" id="eyes">
               <g data-eyes="open" display={show(eyeSet === 'open')}>
-                <g data-part="eyeScale" transform={pose.eyes === 'wide' ? 'translate(100 84) scale(1.12) translate(-100 -84)' : undefined}>
-                  <circle className={s.sclera} cx="80" cy="84" r="11.5" />
-                  <circle className={s.sclera} cx="120" cy="84" r="11.5" />
-                  <g clipPath={`url(#${id('eyeL')})`}>
-                    <g data-part="leftPupil" id="leftPupil" transform={tf.leftPupil}>
-                      <circle className={s.iris} cx="80" cy="85" r="8.6" />
-                      <circle className={s.pupil} cx="80" cy="85" r={pose.eyes === 'wide' ? 4.2 : 5.2} />
-                      <circle className={s.shine} cx="76.6" cy="81.4" r="2.9" />
-                      <circle className={s.shine} cx="83" cy="88" r="1.3" />
-                    </g>
-                  </g>
-                  <g clipPath={`url(#${id('eyeR')})`}>
-                    <g data-part="rightPupil" id="rightPupil" transform={tf.rightPupil}>
-                      <circle className={s.iris} cx="120" cy="85" r="8.6" />
-                      <circle className={s.pupil} cx="120" cy="85" r={pose.eyes === 'wide' ? 4.2 : 5.2} />
-                      <circle className={s.shine} cx="116.6" cy="81.4" r="2.9" />
-                      <circle className={s.shine} cx="123" cy="88" r="1.3" />
-                    </g>
-                  </g>
-                  <circle className={s.eyeRing} cx="80" cy="84" r="11.5" />
-                  <circle className={s.eyeRing} cx="120" cy="84" r="11.5" />
-                  <g data-part="eyelids" id="eyelids" transform={tf.eyelids}>
-                    <g clipPath={`url(#${id('eyeL')})`}>
-                      <rect className={s.lid} x="66" y="72" width="28" height="25" />
-                    </g>
-                    <g clipPath={`url(#${id('eyeR')})`}>
-                      <rect className={s.lid} x="106" y="72" width="28" height="25" />
-                    </g>
-                  </g>
+                <g data-part="eyeScale" transform={pose.eyes === 'wide' ? 'translate(100 86) scale(1.12) translate(-100 -86)' : undefined}>
+                  <SoftEye cx={80} side="L" gaze={tf.leftPupil} lid={tf.eyelids} clip={id('softEyeL')} />
+                  <SoftEye cx={120} side="R" gaze={tf.rightPupil} lid={tf.eyelids} clip={id('softEyeR')} />
                 </g>
               </g>
               <g data-eyes="happy" className={s.lineFeature} display={show(eyeSet === 'happy')}>
@@ -380,5 +348,38 @@ function Leg({ x, limb }: { x: number; limb: string }) {
       />
       <path className={s.toe} d={`M${x - 5} 226 L${x - 5} 231 M${x + 5} 226 L${x + 5} 231`} />
     </>
+  );
+}
+
+/**
+ * A soft cartoon eye: a dark, slightly tall button with two catch-lights and
+ * no white around it, so the panda never seems to stare. The whole eye
+ * follows the gaze; the lid (part `eyelids`,
+ * scaled from y = 72) is clipped to the eye so blinks stay inside it.
+ */
+function SoftEye({ cx, side, gaze, lid, clip }: {
+  cx: number;
+  side: 'L' | 'R';
+  gaze: string;
+  lid: string;
+  clip: string;
+}) {
+  const cy = 86;
+  const rx = 8.6;
+  const ry = 10;
+  return (
+    <g data-part={side === 'L' ? 'leftPupil' : 'rightPupil'} transform={gaze}>
+      <clipPath id={clip}>
+        <ellipse cx={cx} cy={cy} rx={rx + 0.2} ry={ry + 0.2} />
+      </clipPath>
+      <ellipse className={s.eyeButton} cx={cx} cy={cy} rx={rx} ry={ry} />
+      <ellipse className={s.shine} cx={cx - 2.8} cy={cy - 4} rx={3.2} ry={3.5} />
+      <circle className={s.shine} cx={cx + 3} cy={cy + 3.6} r={1.5} />
+      <g clipPath={`url(#${clip})`}>
+        <g data-part="eyelids" transform={lid}>
+          <rect className={s.lid} x={cx - 13} y={72} width={26} height={28} />
+        </g>
+      </g>
+    </g>
   );
 }

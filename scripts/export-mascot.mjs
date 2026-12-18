@@ -17,6 +17,8 @@ const server = await createServer({
   server: { middlewareMode: true },
   appType: 'custom',
   logLevel: 'error',
+  // SSR only: no browser dependency scan (it would also crawl outputs/**/*.html).
+  optimizeDeps: { noDiscovery: true, entries: [] },
 });
 try {
   const { PandaRig } = await server.ssrLoadModule('/src/mascot/PandaRig.tsx');
