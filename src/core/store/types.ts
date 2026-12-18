@@ -25,6 +25,7 @@ export type ChildProfile = {
   skillRatings: Partial<Record<Skill, number>>;
 
   /** Колко пъти е завършена всяка активност. */
+  recentGames?: string[] | undefined;
   completed: Record<string, number>;
 
   /** Спечелени стикери. Оттук нищо не се маха — правило 3. */

@@ -36,6 +36,7 @@ export function ColoringEngine({
   onComplete,
   onProgress,
 }: EngineProps<ColoringParams>) {
+  const wheel = playStyle(activity) === 'wheel';
   const patterned = playStyle(activity) === 'print';
   const [texture, setTexture] = useState(patterned ? 'dots' : 'plain');
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -140,6 +141,7 @@ export function ColoringEngine({
     if (!color || model.colors.get(region) === fill) return;
     history.current.push({ region, previous: model.colors.get(region) });
     renderRegion(region, fill);
+    if (wheel) setCrayon(palette[(palette.indexOf(crayon) + 1) % palette.length]!);
     taps.current++;
     api.sfx('drop');
   }
@@ -149,7 +151,20 @@ export function ColoringEngine({
 
   return (
     <div className={shared.stage}>
-      <p className={s.instruction}>Избери цвят и докосни вътре в очертанията.</p>
+      <p className={s.instruction}>
+        {wheel
+          ? 'Докосвай зоните. След всяка идва нов цвят!'
+          : 'Избери цвят и докосни вътре в очертанията.'}
+      </p>
+      {wheel && (
+        <div className={s.rainbow} aria-live="polite">
+          {Array.from({ length: 5 }, (_, i) => {
+            const name = palette[(palette.indexOf(crayon) + i) % palette.length]!;
+            return <span key={i} style={{ background: 'var(--crayon-' + name + ')' }} />;
+          })}
+          {COLOR_NAMES[crayon]}
+        </div>
+      )}
       {error && <p role="alert">Рисунката не се зареди. Отвори играта отново.</p>}
       {patterned && (
         <div className={s.patterns} role="group" aria-label="Шарка">

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { playStyle } from '@/content/playStyle';
 import { Asset } from '@/assets/Asset';
 import { assetLabel, t } from '@/i18n';
 import { cx } from '@/design-system';
@@ -30,7 +31,14 @@ function habitat(pieces: readonly string[]) {
  * Правила от каталога (m001): предмет, пуснат встрани, се връща; зоната се
  * приготвя, преди детето да е пуснало; няма време и няма провал.
  */
-export function PuzzleEngine({ params, api, onComplete, onProgress }: EngineProps<PuzzleParams>) {
+export function PuzzleEngine({
+  activity,
+  params,
+  api,
+  onComplete,
+  onProgress,
+}: EngineProps<PuzzleParams>) {
+  const lantern = playStyle(activity) === 'lantern';
   const holes = useMemo(() => shuffle(params.pieces), [params.pieces]);
 
   const [placed, setPlaced] = useState<string[]>([]);
@@ -67,7 +75,8 @@ export function PuzzleEngine({ params, api, onComplete, onProgress }: EngineProp
   }, [placed.length, params.pieces.length, onProgress]);
 
   useEffect(() => {
-    if (finished.current || placed.length === 0 || placed.length !== params.pieces.length) return;
+    if (finished.current || placed.length === 0 || placed.length !== params.pieces.length)
+      return;
     finished.current = true;
 
     api.sfx('complete');
@@ -118,7 +127,7 @@ export function PuzzleEngine({ params, api, onComplete, onProgress }: EngineProp
 
   const scene = habitat(params.pieces);
   const showHint = () => {
-    const piece = selected ?? armedHole ?? nextPiece;
+    const piece = lantern ? holes[placed.length] : (selected ?? armedHole ?? nextPiece);
     if (!piece || hint === piece) return;
     hintsUsed.current += 1;
     setHint(piece);
@@ -126,7 +135,7 @@ export function PuzzleEngine({ params, api, onComplete, onProgress }: EngineProp
   };
 
   return (
-    <div className={p.scene} data-habitat={scene}>
+    <div className={p.scene} data-habitat={scene} data-lantern={lantern}>
       <div className={p.landscape} aria-hidden="true">
         <svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice">
           <circle cx="655" cy="78" r="59" className={p.sun} />
@@ -134,55 +143,88 @@ export function PuzzleEngine({ params, api, onComplete, onProgress }: EngineProp
           <path d="M0 275Q176 210 352 271T800 242V360H0Z" className={p.ground} />
         </svg>
         <span className={p.scenery}>
-          <Asset id={scene === 'station' ? 'vehicle.train' : scene === 'sea' ? 'animal.fish' : 'nature.flower'} size="100%" />
+          <Asset
+            id={
+              scene === 'station'
+                ? 'vehicle.train'
+                : scene === 'sea'
+                  ? 'animal.fish'
+                  : 'nature.flower'
+            }
+            size="100%"
+          />
         </span>
       </div>
       <header className={p.guide}>
         <h2>{t(`puzzle.scene.${scene}`)}</h2>
-        <p>{t('puzzle.instruction')}</p>
+        <p>{lantern ? 'Кой е под прожектора? Докосни картинката.' : t('puzzle.instruction')}</p>
       </header>
       <div className={p.holes} role="group" aria-label={t('puzzle.holes')}>
-        {holes.map((hole) => {
-          const filled = placed.includes(hole);
-          const revealed = hint === hole;
-          return (
-            <button
-              key={hole}
-              type="button"
-              {...dropZone(hole)}
-              className={cx(
-                p.hole,
-                (isOver(hole) || armedHole === hole) && p.chosen,
-                filled && p.filled,
-                revealed && p.revealed,
-              )}
-              disabled={filled}
-              aria-label={t(filled ? 'puzzle.placed' : 'puzzle.hole', { item: assetLabel(hole) })}
-              aria-pressed={!filled ? armedHole === hole : undefined}
-              onClick={(event) => {
-                if (selected) {
-                  tryPlace(selected, hole, event.detail === 0);
-                  return;
-                }
-                api.sfx('pick');
-                setArmedHole(hole);
-              }}
-            >
-              <Asset
-                id={hole}
-                size="100%"
-                className={filled || revealed ? undefined : p.shadow}
-              />
-              {filled ? <span className={p.mark} aria-hidden="true">✓</span> : null}
-              {revealed ? <span className={p.mark} aria-hidden="true">✦</span> : null}
-            </button>
-          );
-        })}
+        {lantern && (
+          <div
+            className={p.light}
+            role="img"
+            aria-label={'Сянка: ' + assetLabel(holes[placed.length] ?? holes[0]!)}
+          >
+            <Asset
+              id={holes[placed.length] ?? holes[0]!}
+              className={hint ? undefined : p.shadow}
+              size="100%"
+            />
+          </div>
+        )}
+        {!lantern &&
+          holes.map((hole) => {
+            const filled = placed.includes(hole);
+            const revealed = hint === hole;
+            return (
+              <button
+                key={hole}
+                type="button"
+                {...dropZone(hole)}
+                className={cx(
+                  p.hole,
+                  (isOver(hole) || armedHole === hole) && p.chosen,
+                  filled && p.filled,
+                  revealed && p.revealed,
+                )}
+                disabled={filled}
+                aria-label={t(filled ? 'puzzle.placed' : 'puzzle.hole', {
+                  item: assetLabel(hole),
+                })}
+                aria-pressed={!filled ? armedHole === hole : undefined}
+                onClick={(event) => {
+                  if (selected) {
+                    tryPlace(selected, hole, event.detail === 0);
+                    return;
+                  }
+                  api.sfx('pick');
+                  setArmedHole(hole);
+                }}
+              >
+                <Asset
+                  id={hole}
+                  size="100%"
+                  className={filled || revealed ? undefined : p.shadow}
+                />
+                {filled ? (
+                  <span className={p.mark} aria-hidden="true">
+                    ✓
+                  </span>
+                ) : null}
+                {revealed ? (
+                  <span className={p.mark} aria-hidden="true">
+                    ✦
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
       </div>
 
       <div className={p.pieces} role="group" aria-label={t('puzzle.pieces')}>
         {loose.map((piece) => {
-          const dragProps = bind(piece, s.dragging);
+          const dragProps = lantern ? { className: undefined } : bind(piece, s.dragging);
           const isSelected = selected === piece && drag === null;
 
           return (
@@ -204,6 +246,10 @@ export function PuzzleEngine({ params, api, onComplete, onProgress }: EngineProp
               aria-label={assetLabel(piece)}
               aria-pressed={isSelected}
               onClick={(event) => {
+                if (lantern) {
+                  tryPlace(piece, holes[placed.length]!, event.detail === 0);
+                  return;
+                }
                 if (armedHole) {
                   tryPlace(piece, armedHole, event.detail === 0);
                   return;
@@ -213,13 +259,18 @@ export function PuzzleEngine({ params, api, onComplete, onProgress }: EngineProp
               }}
             >
               <Asset id={piece} size="100%" />
-              {hint === piece ? <span className={p.mark} aria-hidden="true">✦</span> : null}
+              {hint === piece ? (
+                <span className={p.mark} aria-hidden="true">
+                  ✦
+                </span>
+              ) : null}
             </button>
           );
         })}
       </div>
       <button type="button" className={p.hint} onClick={showHint}>
-        <span aria-hidden="true">✦ </span>{t('puzzle.hint')}
+        <span aria-hidden="true">✦ </span>
+        {t('puzzle.hint')}
       </button>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { playStyle } from '@/content/playStyle';
 import { Asset } from '@/assets/Asset';
 import { soundUrl } from '@/assets/registry';
 import { assetLabel, t } from '@/i18n';
@@ -40,6 +41,8 @@ export function SoundMatchEngine({
     [authored, activity.id, variant],
   );
 
+  const radio = playStyle(activity) === 'radio';
+  const [station, setStation] = useState(0);
   const [roundIndex, setRoundIndex] = useState(0);
   const [answered, setAnswered] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -156,6 +159,7 @@ export function SoundMatchEngine({
         });
         return;
       }
+      setStation(0);
       setRoundIndex(next);
       setAnswered(null);
     }, 1500);
@@ -182,25 +186,45 @@ export function SoundMatchEngine({
         </svg>
       </button>
 
-      <p className={m.hint}>{t('action.listen')}</p>
+      <p className={m.hint}>{radio ? 'Кой звучи по радиото?' : t('action.listen')}</p>
 
-      <div className={s.row}>
-        {choices.map((choice) => (
+      {radio ? (
+        <div className={m.radio}>
           <button
-            key={choice}
             type="button"
-            className={cx(
-              s.item,
-              answered === choice && m.right,
-              answered !== null && answered !== choice && m.dimmed,
-            )}
-            aria-label={assetLabel(choice)}
-            onClick={() => pick(choice)}
+            aria-label="Смени станцията"
+            onClick={() => setStation((station + 1) % choices.length)}
+            disabled={!!answered}
           >
-            <Asset id={choice} size="100%" />
+            ↻
           </button>
-        ))}
-      </div>
+          <div aria-live="polite">
+            <Asset id={choices[station]!} size={104} label={assetLabel(choices[station]!)} />
+            <span>{choices.map((_, i) => (i === station ? '●' : '○')).join(' ')}</span>
+          </div>
+          <button type="button" onClick={() => pick(choices[station]!)} disabled={!!answered}>
+            Това е!
+          </button>
+        </div>
+      ) : (
+        <div className={s.row}>
+          {choices.map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              className={cx(
+                s.item,
+                answered === choice && m.right,
+                answered !== null && answered !== choice && m.dimmed,
+              )}
+              aria-label={assetLabel(choice)}
+              onClick={() => pick(choice)}
+            >
+              <Asset id={choice} size="100%" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

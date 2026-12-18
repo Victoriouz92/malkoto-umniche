@@ -29,6 +29,7 @@ const profile = z.object({
   avatar: z.string().nullable().default(null),
   createdAt: counter,
   skillRatings: z.partialRecord(z.enum(SKILLS), z.number().min(0).max(1)),
+  recentGames: z.array(z.string()).max(4).optional(),
   completed: z.record(z.string(), counter),
   stickers: z.array(z.string()),
   totalMs: counter,

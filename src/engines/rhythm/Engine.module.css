@@ -125,3 +125,19 @@
     grid-template-columns: repeat(4, 52px);
   }
 }
+
+.beats[data-remix=true] {border-radius:1.75rem;background:repeating-linear-gradient(transparent 0 11px,var(--cat-memory-accent) 11px 13px);padding:.5rem}
+.beats[data-remix=true] .beat {border-radius:50% 50% 30% 30%}
+
+@media(max-width:500px){
+.stage[data-remix=true] {gap:.55rem;--game-instruction:1rem}
+.stage[data-remix=true] .badge {padding:.18rem .8rem}
+.stage[data-remix=true] .example {padding:.3rem;gap:.45rem}
+.stage[data-remix=true] .actions {display:grid;grid-template-columns:1fr 1fr;width:100%;gap:.5rem}
+.stage[data-remix=true] .actions button,.stage[data-remix=true] .example button {padding:.45rem;min-height:var(--tap-min);font-size:1rem}
+.stage[data-remix=true] .instruments button {min-width:4.5rem;min-height:var(--tap-min);display:flex;align-items:center;justify-content:center;padding:.3rem}
+.stage[data-remix=true] .status{min-height:1.5em}
+.stage[data-remix=true] .beat {min-height:var(--tap-min);font-size:1.35rem}
+.stage[data-remix=true] .beats {gap:.25rem}
+.stage[data-remix=true] .beat:disabled{opacity:.9}
+}

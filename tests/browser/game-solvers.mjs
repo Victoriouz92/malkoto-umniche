@@ -74,6 +74,17 @@ export async function solveGame(page, activity, variant, evidence) {
       const holes = game.getByRole('group', { name: 'Сенки', exact: true });
       await activate(button('Подсказка'));
       evidence.hints++;
+      if (await holes.locator('[aria-label^="Сянка: "][role=img]').count()) {
+        for (let i = 0; i < p.pieces.length; i++) {
+          const shadow = await holes
+            .locator('[aria-label^="Сянка: "][role=img]')
+            .getAttribute('aria-label');
+          const answer = shadow.slice('Сянка: '.length);
+          if (!i) await wrong(button(label(p.pieces.find((id) => label(id) !== answer))));
+          await activate(button(answer));
+        }
+        break;
+      }
       const first = p.pieces[0],
         other = p.pieces[1];
       await activate(pieces.getByRole('button', { name: label(first), exact: true }));
@@ -128,10 +139,7 @@ export async function solveGame(page, activity, variant, evidence) {
     }
     case 'counting':
       for (const round of p.rounds) {
-        if (
-          activity.id.startsWith('expedition-') &&
-          ['food', 'farm'].includes(activity.themes[0])
-        ) {
+        if (await button('Добави един').count()) {
           await wrong(button('Провери'));
           await expect(game.getByText('Добави още.')).toBeVisible();
           for (let i = 0; i <= round.count; i++) await activate(button('Добави един'));
@@ -169,6 +177,15 @@ export async function solveGame(page, activity, variant, evidence) {
     case 'math':
       for (const round of p.rounds) {
         const result = p.op === 'add' ? round.a + round.b : round.a - round.b;
+        if (await button('Добави мънисто').count()) {
+          await activate(button('Добави мънисто'));
+          await activate(button('Върни мънисто'));
+          if (result) await wrong(button('Провери'));
+          for (let i = 0; i < result; i++) await activate(button('Добави мънисто'));
+          await activate(button('Провери'));
+          await tick(1400);
+          continue;
+        }
         const answers = game.getByRole('button');
         const correct = button(result + ' ' + label(round.asset));
         await wrong(answers.filter({ hasNotText: new RegExp('^' + result + '$') }).first());
@@ -193,7 +210,10 @@ export async function solveGame(page, activity, variant, evidence) {
         }
         const other = p.grid.find((letter) => letter !== p.target);
         if (other) await wrong(button(other).first());
-        for (const target of await button(p.target).all()) await activate(target);
+        if (await game.getByText('Скочи на листото с', { exact: false }).count()) {
+          for (const _ of p.grid.filter((c) => c === p.target))
+            await activate(button(p.target));
+        } else for (const target of await button(p.target).all()) await activate(target);
       } else
         for (const round of p.rounds) {
           await wrong(button(round.choices.find((letter) => letter !== round.letter)));
@@ -227,6 +247,10 @@ export async function solveGame(page, activity, variant, evidence) {
     case 'odd-one-out':
       await wrong(await tokenButton(p.items.find((_, index) => index !== p.oddIndex)));
       await activate(await tokenButton(p.items[p.oddIndex]));
+      if (await game.getByText('Събери останалите в отбор!').count()) {
+        for (const [i, item] of p.items.entries())
+          if (i !== p.oddIndex) await activate(await tokenButton(item));
+      }
       await tick(1800);
       break;
     case 'sequencing':
@@ -352,9 +376,9 @@ export async function solveGame(page, activity, variant, evidence) {
           await activate(button(right ? 'Вдясно' : 'Вляво'));
         } else {
           await wrong(button(label(round.choices.find((item) => item !== round.answer))));
-          if (activity.category === 'food') await activate(button('Сервирай'));
+          if (await button('Сервирай').count()) await activate(button('Сервирай'));
           await activate(button(label(round.answer)));
-          if (activity.category === 'food') await activate(button('Сервирай'));
+          if (await button('Сервирай').count()) await activate(button('Сервирай'));
         }
         await activate(game.getByRole('button', { name: /^(Продължи|Готово)$/ }));
       }
@@ -370,35 +394,54 @@ export async function solveGame(page, activity, variant, evidence) {
     case 'sound-match':
       for (const round of p.rounds) {
         await activate(button('Чуй'));
+        if (await button('Смени станцията').count()) {
+          const correct = game.getByRole('img', { name: label(round.sound), exact: true });
+          if (await correct.count()) await activate(button('Смени станцията'));
+          await wrong(button('Това е!'));
+          for (let i = 0; i < round.choices.length && !(await correct.count()); i++)
+            await activate(button('Смени станцията'));
+          await activate(button('Това е!'));
+          await tick(1600);
+          continue;
+        }
         await wrong(button(label(round.choices.find((item) => item !== round.sound))));
         await tick(350);
         await activate(button(label(round.sound)));
         await tick(1600);
       }
       break;
-    case 'words':
-      for (const [index, part] of p.syllables.entries()) {
+    case 'words': {
+      const parts = (await button('Подсказка за думата').count()) ? [...p.word] : p.syllables;
+      if (await button('Подсказка за думата').count()) {
+        await activate(button('Подсказка за думата'));
+        evidence.hints++;
+        await expect(button('Подсказка за думата')).toHaveAttribute('aria-pressed', 'true');
+      }
+      for (const [index, part] of parts.entries()) {
         if (!index) {
-          const other = p.syllables.find((value) => value !== part);
+          const other = parts.find((value) => value !== part);
           if (other) await wrong(button(other).first());
         }
         await activate(button(part).and(game.locator('button:not(:disabled)')).first());
       }
       await tick(750);
       break;
+    }
     case 'shape-builder': {
       const model = p.blueprint
         ? BLUEPRINTS[p.blueprint].pieces.map(({ shape }) => 'shape.' + shape)
         : p.model;
       for (const id of model) {
         const target = button('Постави ' + label(id).toLowerCase());
-        await wrong(target);
+        const outline = (await target.getAttribute('aria-pressed')) !== null;
+        if (outline) await activate(target);
+        else await wrong(target);
         await activate(
           game
             .getByRole('group', { name: 'Избери форма' })
             .getByRole('button', { name: label(id), exact: true }),
         );
-        await activate(target);
+        if (!outline) await activate(target);
       }
       await tick(1900);
       break;
@@ -451,35 +494,48 @@ export async function solveGame(page, activity, variant, evidence) {
     }
     case 'maze': {
       const maze = generateMaze(p.cols, p.rows, p.seed);
-      const queue = [{ point: maze.start, path: [] }],
-        seen = new Set(['0,0']);
-      const directions = [
-        ['ArrowUp', 0, -1],
-        ['ArrowRight', 1, 0],
-        ['ArrowDown', 0, 1],
-        ['ArrowLeft', -1, 0],
-      ];
-      let solution;
-      for (let i = 0; i < queue.length; i++) {
-        const { point, path } = queue[i];
-        if (point.x === maze.goal.x && point.y === maze.goal.y) {
-          solution = path;
-          break;
-        }
-        for (const [key, dx, dy] of directions) {
-          const next = { x: point.x + dx, y: point.y + dy },
-            token = next.x + ',' + next.y;
-          if (seen.has(token) || !canMove(maze, point, next)) continue;
-          seen.add(token);
-          queue.push({ point: next, path: [...path, key] });
-        }
+      const keyIcon = game.getByRole('img', { name: /Ключ на ред/ });
+      const stops = [maze.goal];
+      if (await keyIcon.count()) {
+        const [row, col] = (await keyIcon.getAttribute('aria-label')).match(/\d+/g).map(Number);
+        stops.unshift({ x: col - 1, y: row - 1 });
       }
-      expect(solution?.length).toBeGreaterThan(0);
+      let start = maze.start;
       const board = game.getByRole('application');
       await board.press('ArrowUp');
-      for (const key of solution) {
-        await board.press(key);
-        evidence.actions++;
+      for (const stop of stops) {
+        const queue = [{ point: start, path: [] }],
+          seen = new Set([start.x + ',' + start.y]);
+        const directions = [
+          ['ArrowUp', 0, -1],
+          ['ArrowRight', 1, 0],
+          ['ArrowDown', 0, 1],
+          ['ArrowLeft', -1, 0],
+        ];
+        let solution;
+        for (let i = 0; i < queue.length; i++) {
+          const { point, path } = queue[i];
+          if (point.x === stop.x && point.y === stop.y) {
+            solution = path;
+            break;
+          }
+          for (const [key, dx, dy] of directions) {
+            const next = { x: point.x + dx, y: point.y + dy },
+              token = next.x + ',' + next.y;
+            if (stop !== maze.goal && next.x === maze.goal.x && next.y === maze.goal.y)
+              continue;
+            if (seen.has(token) || !canMove(maze, point, next)) continue;
+            seen.add(token);
+            queue.push({ point: next, path: [...path, key] });
+          }
+        }
+        expect(solution?.length).toBeGreaterThan(0);
+        for (const key of solution) {
+          await board.press(key);
+          evidence.actions++;
+        }
+        start = stop;
+        await expect(keyIcon).toHaveCount(0);
       }
       break;
     }
@@ -521,7 +577,17 @@ export async function solveGame(page, activity, variant, evidence) {
           await activate(show);
           evidence.hints++;
         }
-        for (const beat of target) await activate(button(names[beat]));
+        if (activity.id.startsWith('expedition-')) {
+          const slots = game.getByRole('button', { name: /^Място / });
+          const differences = [];
+          for (const [i, beat] of target.entries()) {
+            if (!(await slots.nth(i).getAttribute('aria-label')).endsWith(names[beat]))
+              differences.push(i);
+          }
+          expect(differences).toHaveLength(1);
+          await activate(slots.nth(differences[0]));
+          await activate(button(names[target[differences[0]]]));
+        } else for (const beat of target) await activate(button(names[beat]));
         await activate(button('Провери ритъма'));
         await activate(game.getByRole('button', { name: /^(Следващ ритъм|Готово!)$/ }));
       }

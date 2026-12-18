@@ -143,3 +143,18 @@
   font-size: var(--fs-md);
   box-shadow: var(--shadow-sm);
 }
+
+.scene[data-lantern='true'] {
+  --scene-sky: var(--cat-memory-ink);
+  --scene-ground: var(--cat-letters-ink);
+  --scene-ridge: var(--cat-memory-accent);
+  --scene-ink: var(--cat-memory-ink);
+  border-radius: 45% 45% 8% 8% / 12% 12% 8% 8%;
+  background: conic-gradient(from 156deg at 50% -10%, var(--scene-sky), var(--cat-memory-accent) 24deg, var(--scene-sky) 48deg);
+}
+.scene[data-lantern='true'] .guide h2, .scene[data-lantern='true'] .guide p {color:var(--cat-memory-bg)}
+.scene[data-lantern='true'] .guide {background:var(--scene-sky);padding:.5rem 1rem;border-radius:2rem}
+.light {width:clamp(7rem,30vw,10rem);aspect-ratio:1;border-radius:50%;background:var(--cat-shapes-bg);padding:1rem;box-shadow:0 0 2rem var(--cat-shapes-accent)}
+.scene[data-lantern='true'] .pieces {border-bottom:.65rem solid var(--crayon-brown);padding-bottom:.25rem}
+.scene[data-lantern='true'] .piece:nth-child(even) {rotate:5deg}
+.scene[data-lantern='true'] .piece:nth-child(odd) {rotate:-5deg}

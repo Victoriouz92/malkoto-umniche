@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { playStyle } from '@/content/playStyle';
 import { Asset } from '@/assets/Asset';
 import { assetLabel } from '@/i18n';
 import { Shape } from '../shared/Shape';
@@ -11,12 +12,28 @@ import type { BuildingPiece } from './blueprints';
 import type { ShapeBuilderParams } from './schema';
 import s from './Engine.module.css';
 
-export function ShapeBuilderEngine({ params, api, onComplete, onProgress }: EngineProps<ShapeBuilderParams>) {
-  const blueprint = params.blueprint ? BLUEPRINTS[params.blueprint] : undefined;
-  const pieces: BuildingPiece[] = blueprint?.pieces ?? params.model.map((id, i) => ({
-    shape: id.replace('shape.', '') as BuildingPiece['shape'], color: 'teal',
-    x: 15 + i * (70 / Math.max(1, params.model.length - 1)), y: 50, size: 22,
-  }));
+export function ShapeBuilderEngine({
+  activity,
+  params,
+  api,
+  onComplete,
+  onProgress,
+}: EngineProps<ShapeBuilderParams>) {
+  const key = params.blueprint ?? activity.id;
+  const blueprint = Object.hasOwn(BLUEPRINTS, key)
+    ? BLUEPRINTS[key as keyof typeof BLUEPRINTS]
+    : undefined;
+  const pieces: BuildingPiece[] =
+    blueprint?.pieces ??
+    params.model.map((id, i) => ({
+      shape: id.replace('shape.', '') as BuildingPiece['shape'],
+      color: 'teal',
+      x: 15 + i * (70 / Math.max(1, params.model.length - 1)),
+      y: 50,
+      size: 22,
+    }));
+  const outline = playStyle(activity) === 'outline';
+  const [armed, setArmed] = useState(false);
   const [built, setBuilt] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [choices] = useState(() => shuffle(params.choices));
@@ -28,18 +45,32 @@ export function ShapeBuilderEngine({ params, api, onComplete, onProgress }: Engi
   const lock = useRef(false);
   const current = pieces[built];
   const expected = current ? `shape.${current.shape}` : '';
-  useEffect(() => { onProgress(built / pieces.length); lock.current = false; }, [built, pieces.length, onProgress]);
+  useEffect(() => {
+    onProgress(built / pieces.length);
+    lock.current = false;
+  }, [built, pieces.length, onProgress]);
   useEffect(() => () => clearTimeout(completionTimer.current), []);
 
   function select(id: string) {
     if (finished.current) return;
+    if (outline) {
+      if (armed) place(id);
+      else setHint('Първо докосни очертанието.');
+      return;
+    }
     setSelected(id);
     setHint('Сега докосни очертанието.');
     api.sfx('pick');
   }
-  function place() {
+  function place(choice = selected) {
     if (finished.current || lock.current) return;
-    if (!selected) {
+    if (outline && !choice) {
+      setArmed(true);
+      setHint('Сега избери подходящата форма.');
+      api.sfx('pick');
+      return;
+    }
+    if (!choice) {
       // Тап по очертанието, преди да е избрана форма. Бутонът стоеше
       // изключен и не правеше нищо — дете, което започва от мястото,
       // вместо от формата, не получаваше никакъв отговор. Сега му се
@@ -49,13 +80,14 @@ export function ShapeBuilderEngine({ params, api, onComplete, onProgress }: Engi
       return;
     }
     attempts.current += 1;
-    if (selected !== expected) {
+    if (choice !== expected) {
       setHint(`Тук ни трябва ${assetLabel(expected).toLowerCase()}.`);
       api.sfx('soften');
       return;
     }
     lock.current = true;
     const next = built + 1;
+    setArmed(false);
     setBuilt(next);
     setSelected(null);
     setHint('');
@@ -64,52 +96,114 @@ export function ShapeBuilderEngine({ params, api, onComplete, onProgress }: Engi
     if (next === pieces.length) {
       finished.current = true;
       api.celebrate();
-      completionTimer.current = setTimeout(() => onComplete({
-        completed: true, durationMs: Date.now() - started.current,
-        correct: next, attempts: attempts.current, hintsUsed: 0,
-      }), 1800);
+      completionTimer.current = setTimeout(
+        () =>
+          onComplete({
+            completed: true,
+            durationMs: Date.now() - started.current,
+            correct: next,
+            attempts: attempts.current,
+            hintsUsed: 0,
+          }),
+        1800,
+      );
     }
   }
 
-  return <div className={s.workshop}>
-    <div className={s.heading}>
-      <span className={s.eyebrow}>МАЛКА РАБОТИЛНИЦА</span>
-      <h2>{built === pieces.length ? 'Виж какво построи!' : `Да построим ${blueprint?.label ?? 'картинка'}!`}</h2>
-      <p aria-live="polite">{hint || (current ? 'Избери форма долу. После я постави в очертанието.' : 'Всички части са на мястото си.')}</p>
-    </div>
-    <div className={s.workspace}>
-      <aside className={s.example}>
-        <span>Образец</span>
-        <svg viewBox="0 0 100 100" aria-label={blueprint?.label ?? 'Образец'} role="img">
-          {params.blueprint === 'flower' && <path d="M50 42V93" stroke="var(--crayon-green)" strokeWidth="5" />}
-          {pieces.map((piece, index) => <g key={index} transform={`translate(${piece.x - piece.size / 2} ${piece.y - piece.size / 2}) rotate(${piece.rotation ?? 0} ${piece.size / 2} ${piece.size / 2})`}>
-            <Shape shape={piece.shape} color={piece.color as ShapeColor} size={piece.size} />
-          </g>)}
-        </svg>
-      </aside>
-      <div className={s.board}>
-        {params.blueprint === 'flower' && <span className={s.stem} />}
-        {pieces.map((piece, index) => {
-          const done = index < built;
-          const active = index === built;
-          const style = { left: `${piece.x}%`, top: `${piece.y}%`, width: `${piece.size}%`, height: `${piece.size}%`,
-            '--piece-rotation': `${piece.rotation ?? 0}deg` } as CSSProperties;
-          return <span key={index} className={s.piece} data-done={done} data-active={active} style={style}>
-            <Shape shape={piece.shape} color={piece.color as ShapeColor} />
-            {active && <button type="button" className={s.placeTarget}
-              onClick={place} aria-label={`Постави ${assetLabel(expected).toLowerCase()}`} />}
-          </span>;
-        })}
+  return (
+    <div className={s.workshop}>
+      <div className={s.heading}>
+        <span className={s.eyebrow}>МАЛКА РАБОТИЛНИЦА</span>
+        <h2>
+          {built === pieces.length
+            ? 'Виж какво построи!'
+            : `Да построим ${blueprint?.label ?? 'картинка'}!`}
+        </h2>
+        <p aria-live="polite">
+          {hint ||
+            (current
+              ? outline
+                ? 'Докосни очертанието. После избери форма.'
+                : 'Избери форма долу. После я постави в очертанието.'
+              : 'Всички части са на мястото си.')}
+        </p>
+      </div>
+      <div className={s.workspace}>
+        <aside className={s.example}>
+          <span>Образец</span>
+          <svg viewBox="0 0 100 100" aria-label={blueprint?.label ?? 'Образец'} role="img">
+            {params.blueprint === 'flower' && (
+              <path d="M50 42V93" stroke="var(--crayon-green)" strokeWidth="5" />
+            )}
+            {pieces.map((piece, index) => (
+              <g
+                key={index}
+                transform={`translate(${piece.x - piece.size / 2} ${piece.y - piece.size / 2}) rotate(${piece.rotation ?? 0} ${piece.size / 2} ${piece.size / 2})`}
+              >
+                <Shape
+                  shape={piece.shape}
+                  color={piece.color as ShapeColor}
+                  size={piece.size}
+                />
+              </g>
+            ))}
+          </svg>
+        </aside>
+        <div className={s.board}>
+          {params.blueprint === 'flower' && <span className={s.stem} />}
+          {pieces.map((piece, index) => {
+            const done = index < built;
+            const active = index === built;
+            const style = {
+              left: `${piece.x}%`,
+              top: `${piece.y}%`,
+              width: `${piece.size}%`,
+              height: `${piece.size}%`,
+              '--piece-rotation': `${piece.rotation ?? 0}deg`,
+            } as CSSProperties;
+            return (
+              <span
+                key={index}
+                className={s.piece}
+                data-done={done}
+                data-active={active}
+                style={style}
+              >
+                <Shape shape={piece.shape} color={piece.color as ShapeColor} />
+                {active && (
+                  <button
+                    type="button"
+                    className={s.placeTarget}
+                    aria-pressed={outline ? armed : undefined}
+                    onClick={() => place()}
+                    aria-label={`Постави ${assetLabel(expected).toLowerCase()}`}
+                  />
+                )}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+      <div className={s.progress} aria-label={`${built} от ${pieces.length} части`}>
+        {pieces.map((_, i) => (
+          <span key={i} data-done={i < built} />
+        ))}
+      </div>
+      <div className={s.tray} role="group" aria-label="Избери форма">
+        {choices.map((id) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => select(id)}
+            disabled={finished.current}
+            aria-label={assetLabel(id)}
+            aria-pressed={selected === id}
+            className={s.choice}
+          >
+            <Asset id={id} size="100%" />
+          </button>
+        ))}
       </div>
     </div>
-    <div className={s.progress} aria-label={`${built} от ${pieces.length} части`}>
-      {pieces.map((_, i) => <span key={i} data-done={i < built} />)}
-    </div>
-    <div className={s.tray} role="group" aria-label="Избери форма">
-      {choices.map(id => <button key={id} type="button" onClick={() => select(id)} disabled={finished.current}
-        aria-label={assetLabel(id)} aria-pressed={selected === id} className={s.choice}>
-        <Asset id={id} size="100%" />
-      </button>)}
-    </div>
-  </div>;
+  );
 }

@@ -143,3 +143,8 @@
   background: repeating-conic-gradient(var(--cat-colors-accent) 0 25%, transparent 0 50%) 0
     0/16px 16px;
 }
+
+.rainbow {display:flex;align-items:center;gap:.12rem;font-size:1rem;font-weight:900}
+.rainbow span {width:1.55rem;height:1.55rem;border-radius:50% 50% 50% .2rem;rotate:-45deg}
+.rainbow span:first-child {width:2.4rem;height:2.4rem;box-shadow:0 0 0 .2rem var(--c-ink);margin-right:.5rem}
+.rainbow span:last-child{margin-right:.6rem}

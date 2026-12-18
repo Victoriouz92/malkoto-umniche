@@ -1,3 +1,4 @@
+import { rule } from '../../content/variety';
 import type { ActivityResult } from '@/engines/types';
 import type { Activity } from '@/content/schema/activity';
 import type { ChildProfile } from '@/core/store/types';
@@ -94,29 +95,45 @@ export function pickNext(
   if (eligible.length === 0) return null;
 
   // Cycle through all eligible games before recommending a repeat.
-  const minimum = Math.min(...eligible.map(a => profile.completed[a.id] ?? 0));
-  const fresh = eligible.filter(a => (profile.completed[a.id] ?? 0) === minimum);
-  const previous = activities.find(a => exclude.includes(a.id));
-  const different = fresh.filter(a => a.category !== previous?.category && a.engine !== previous?.engine);
-  const scored = (different.length ? different : fresh).map((activity) => {
-    const skills = preferSkills.length > 0 ? preferSkills : activity.skills;
-    const target = targetFor(profile, skills);
+  const minimum = Math.min(...eligible.map((a) => profile.completed[a.id] ?? 0));
+  const fresh = eligible.filter((a) => (profile.completed[a.id] ?? 0) === minimum);
+  const recent = [...new Set([...(profile.recentGames ?? []), ...exclude])];
+  const previous = recent
+    .slice(0, 2)
+    .map((id) => activities.find((a) => a.id === id))
+    .filter((a): a is Activity => !!a);
+  const remaining = new Map<string, number>();
+  for (const game of fresh) remaining.set(rule(game), (remaining.get(rule(game)) ?? 0) + 1);
+  // Keep enough contrasting games for the end of the recommendation cycle.
+  const urgent = [...remaining].find(([, count]) => count * 2 > fresh.length)?.[0];
+  const variety = (game: Activity) =>
+    Number(!!previous[0] && rule(previous[0]) === rule(game)) * 64 +
+    Number(urgent !== undefined && rule(game) !== urgent) * 32 +
+    Number(recent.includes(game.id)) * 16 +
+    Number(previous.some((a) => rule(a) === rule(game))) * 4 +
+    Number(previous.some((a) => a.engine === game.engine)) * 2 +
+    Number(previous.some((a) => a.category === game.category));
+  const best = Math.min(...fresh.map(variety));
+  const scored = fresh
+    .filter((game) => variety(game) === best)
+    .map((activity) => {
+      const skills = preferSkills.length > 0 ? preferSkills : activity.skills;
+      const target = targetFor(profile, skills);
 
-    // Колкото по-далеч е трудността от целевата, толкова по-нежелана.
-    const distance = Math.abs(activity.difficulty - target);
-    const fit = Math.max(0, 3 - distance) / 3;
+      // Колкото по-далеч е трудността от целевата, толкова по-нежелана.
+      const distance = Math.abs(activity.difficulty - target);
+      const fit = Math.max(0, 3 - distance) / 3;
 
+      const overlap =
+        preferSkills.length === 0
+          ? 0.5
+          : activity.skills.filter((s) => preferSkills.includes(s)).length /
+            preferSkills.length;
 
-    const overlap =
-      preferSkills.length === 0
-        ? 0.5
-        : activity.skills.filter((s) => preferSkills.includes(s)).length /
-          preferSkills.length;
+      const jitter = Math.random() * 0.15;
 
-    const jitter = Math.random() * 0.15;
-
-    return { activity, weight: fit * 0.5 + overlap * 0.2 + jitter };
-  });
+      return { activity, weight: fit * 0.5 + overlap * 0.2 + jitter };
+    });
 
   scored.sort((a, b) => b.weight - a.weight);
   return scored[0]?.activity ?? null;
@@ -126,7 +143,11 @@ export function pickNext(
  * Уменията, които изостават най-много — за препоръките в родителския панел.
  * Умение, което още не е пробвано, се брои за изоставащо: то е празнина.
  */
-export function weakestSkills(profile: ChildProfile, all: readonly Skill[], count = 3): Skill[] {
+export function weakestSkills(
+  profile: ChildProfile,
+  all: readonly Skill[],
+  count = 3,
+): Skill[] {
   return [...all]
     .sort((a, b) => (profile.skillRatings[a] ?? 0) - (profile.skillRatings[b] ?? 0))
     .slice(0, count);
