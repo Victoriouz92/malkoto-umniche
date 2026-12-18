@@ -2,7 +2,7 @@ import { BLUEPRINTS } from '@/engines/shape-builder/blueprints';
 import type { BlueprintId, BuildingPiece } from '@/engines/shape-builder/blueprints';
 /** Pure cover descriptions: reusable by the UI and the catalogue checker. */
 export type CoverSource = { id: string; engine: string; assets: readonly string[]; params: unknown };
-export type Picture = { kind: 'asset'; value: string } | { kind: 'text'; value: string } |
+export type Picture = { kind: 'player'; value: 'drum' | 'bell' | 'rest' } | { kind: 'asset'; value: string } | { kind: 'text'; value: string } |
   { kind: 'shape'; value: string; color: string };
 export type CoverItem = { picture: Picture; x: number; y: number; size: number; muted?: boolean; rotation?: number };
 export type CoverModel = {
@@ -67,8 +67,13 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
     }
     case 'rhythm': {
       const beats = array(array(p.rounds)[0]);
-      put(text('♫'), 150, 46, 48);
-      beats.forEach((beat, i) => put(text(beat === 'drum' ? '●' : beat === 'bell' ? '◆' : '—'), 150 + (i - (beats.length - 1) / 2) * 29, 106, 24));
+      put({ kind: 'player', value: 'drum' }, 93, 46, 74);
+      put(text('♫'), 150, 42, 34);
+      put({ kind: 'player', value: 'bell' }, 207, 46, 74);
+      beats.forEach((beat, i) => {
+        if (beat === 'drum' || beat === 'bell' || beat === 'rest')
+          put({ kind: 'player', value: beat }, 150 + (i - (beats.length - 1) / 2) * 32, 111, 30);
+      });
       model.caption = `${beats.length} стъпки · звуци${array(p.choices).includes('rest') ? ' и паузи' : ''}`;
       break;
     }

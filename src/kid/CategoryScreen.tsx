@@ -1,3 +1,4 @@
+import { useMenuMusic } from './GameMusic';
 import { mixGames } from '@/content/variety';
 import {playStyle,styleNames} from '@/content/playStyle';
 import { useMemo, useState } from 'react';
@@ -77,6 +78,7 @@ function CategoryContent({ category }: { category: Category }) {
   const [age, setAge] = useState<number | null>(null);
   const [limit, setLimit] = useState(PAGE_SIZE);
   useSessionClock();
+  useMenuMusic(category);
   const list = useMemo(() => activitiesInCategory(category), [category]);
   const range = allowedAgeRange(profile, filter);
   const ages = Array.from({ length: range.max - range.min + 1 }, (_, index) => range.min + index);

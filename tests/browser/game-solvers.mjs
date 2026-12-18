@@ -576,11 +576,11 @@ export async function solveGame(page, activity, variant, evidence) {
       break;
     }
     case 'rhythm': {
-      const names = { drum: 'Бум', bell: 'Дин', rest: 'Пауза' };
+      const names = { drum: 'Лиси', bell: 'Пип', rest: 'Пауза' };
       for (const target of p.rounds) {
         await activate(button('Чуй примера'));
         await tick(target.length * p.beatMs + 300);
-        const show = button('Покажи ритъма със символи');
+        const show = button('Покажи картинките');
         if (await show.count()) {
           await activate(show);
           evidence.hints++;
@@ -596,7 +596,7 @@ export async function solveGame(page, activity, variant, evidence) {
           await activate(slots.nth(differences[0]));
           await activate(button(names[target[differences[0]]]));
         } else for (const beat of target) await activate(button(names[beat]));
-        await activate(button('Провери ритъма'));
+        await activate(button('Провери'));
         await activate(game.getByRole('button', { name: /^(Следващ ритъм|Готово!)$/ }));
       }
       break;

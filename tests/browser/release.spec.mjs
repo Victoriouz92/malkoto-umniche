@@ -160,7 +160,7 @@ test('a blocked audio resume cannot lock the rhythm game', async ({ page }) => {
   await page.goto('/#/play/rhythm-studio-3');
   await page.getByRole('button', { name: 'Чуй примера', exact: true }).click();
   await page.clock.runFor(10_000);
-  await expect(page.getByRole('button', { name: 'Бум', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Лиси', exact: true })).toBeEnabled();
 });
 
 test('production security headers allow local gameplay without external requests', async ({

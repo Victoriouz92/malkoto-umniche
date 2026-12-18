@@ -1,380 +1,378 @@
 .stage {
-  --game-instruction: 1.1rem;
-  --game-heading: clamp(1.3rem, 3vw, 1.8rem);
-  gap: 12px;
-  max-width: 800px;
-  margin-inline: auto;
-}
-.badge {
-  margin: 0;
-  padding: 8px 20px;
-  border-radius: 30px;
-  background: #eee8fc;
-  color: #493778;
-  font-weight: 800;
-}
-.intro {
-  margin: 0;
-  font-size: 1rem;
-}
-.example {
-  width: 100%;
-  border-radius: 28px;
-  padding: 12px 8px;
-  background: linear-gradient(130deg, #eee6fc, #e3f4ef);
+  --ink: var(--cat-memory-ink);
+  --key: clamp(54px, 8.5dvh, 78px);
+  width: min(100%, 46rem);
+  margin: auto;
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: clamp(8px, 2dvh, 20px);
+  text-align: center;
+  color: var(--ink);
+  font-weight: 900;
 }
-.beats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-.beat {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 60px;
-  min-height: 64px;
-  border: 2px solid #b9add2;
-  border-radius: 16px;
-  background: #fffdfa;
-  color: #493778;
+.stage button {
   font: inherit;
-  font-size: 1.8rem;
-}
-.beat small {
-  font-size: 0.7rem;
-}
-.beat[data-selected='true'] {
-  border-color: #493778;
-  box-shadow: 0 0 0 2px #493778;
-}
-.beat[data-active='true'] {
-  background: #ffe8a9;
-  border-color: #805321;
-}
-.instruments,
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-}
-.instruments button {
-  display: grid;
-  place-items: center;
-  gap: 4px;
-  min-width: 86px;
-  min-height: 86px;
-  border: 2px solid #b9add2;
-  border-radius: 24px;
-  background: #fff1ce;
-  color: #44366d;
-  font: inherit;
-  font-size: 1.1rem;
-  font-weight: 800;
-  box-shadow: 0 4px 0 #d5c9a9;
-}
-.instruments span {
-  font-size: 1.7rem;
-}
-.hint {
-  min-height: 44px;
-  background: none;
-  border: none;
-  color: #44366d;
-  font: inherit;
-  font-size: 1rem;
-  text-decoration: underline;
+  line-height: 1.08;
+  min-height: 48px;
   cursor: pointer;
-}
-.status {
-  min-height: 2.8em;
-  margin: 0;
-  font-size: 1rem;
-  max-width: 540px;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
 }
 .stage button:focus-visible {
-  outline: 3px solid #23665f;
+  outline: 4px solid var(--ink);
   outline-offset: 4px;
 }
 .stage button:disabled {
-  opacity: 0.55;
   cursor: default;
 }
-@media (max-width: 500px) {
+.stage button:enabled:active {
+  transform: translateY(3px);
+}
+.stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.concert {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  background:
+    radial-gradient(ellipse at 50% 140%, var(--cat-letters-bg) 0 46%, transparent 46.5%),
+    linear-gradient(
+      155deg,
+      var(--cat-memory-bg),
+      var(--cat-letters-bg) 60%,
+      var(--cat-animals-bg)
+    );
+  border-radius: 48% 52% 30% 30% / 30% 30% 16% 16%;
+  padding: 12px 0;
+}
+.players,
+.keys,
+.actions,
+.score,
+.slots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.8vw, 16px);
+}
+.players {
+  width: 100%;
+  gap: 2%;
+  align-items: end;
+}
+.players > span {
+  width: min(23%, 17dvh, 142px);
+  transform: rotate(-8deg);
+}
+.players > span:last-child {
+  transform: rotate(8deg);
+}
+.lead {
+  display: grid;
+  gap: 12px;
+  align-self: center;
+  justify-items: center;
+  max-width: 51%;
+  line-height: 1.1;
+}
+.lead strong {
+  font-size: clamp(1rem, 2.1vw, 1.24rem);
+  font-weight: 900;
+}
+.listen,
+.actions button {
+  background: var(--ink);
+  color: var(--cat-memory-bg);
+  padding: 12px 20px;
+  border-radius: 32px;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.stage .listen {
+  font-size: clamp(1rem, 2.6vw, 1.4rem);
+  min-height: 56px;
+}
+.listen span {
+  margin-right: 4px;
+}
+.score {
+  gap: 6px;
+  margin: 6px 0;
+  max-width: 100%;
+}
+.score > span {
+  width: min(11vw, 56px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--c-surface);
+  border-radius: 50%;
+  font-size: 1.7rem;
+  padding: 3px;
+}
+.score[data-long='true'] > span {
+  width: min(10vw, 50px);
+}
+.stage .hint {
+  font-size: 1rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 4px 12px;
+}
+.editor {
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 2.3dvh, 26px);
+  width: 100%;
+  align-content: center;
+}
+.stage .status {
+  font-size: clamp(1rem, 2.5vw, 1.35rem);
+  font-weight: 900;
+  margin: 0;
+  color: var(--ink);
+}
+.slots {
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  gap: clamp(7px, 1.35vw, 13px);
+}
+.slots button {
+  width: var(--key);
+  height: var(--key);
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--c-surface);
+  color: var(--ink);
+  border-radius: 45% 45% 33% 33%;
+  box-shadow: 0 4px 0 var(--cat-memory-accent);
+  padding: 4px;
+}
+.slots button span {
+  font-size: 1.8rem;
+}
+.slots small {
+  position: absolute;
+  bottom: -10px;
+  background: var(--ink);
+  color: var(--cat-memory-bg);
+  border-radius: 50%;
+  width: 21px;
+  line-height: 21px;
+  font-size: 0.88rem;
+}
+.slots button[aria-pressed='true']:enabled,
+.slots button[data-live='true'] {
+  background: var(--cat-shapes-bg);
+  box-shadow:
+    0 0 0 4px var(--crayon-orange),
+    0 6px 0 var(--crayon-orange);
+  transform: translateY(-3px);
+}
+.keys button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 18px;
+  font-size: 1.3rem;
+  color: var(--crayon-black);
+  border-radius: 45px 45px 24px 24px;
+  background: #ffdc94;
+  box-shadow: 0 5px 0 #e09340;
+}
+.keys [data-key='bell'] {
+  background: #98eee3;
+  box-shadow: 0 5px 0 #38a59b;
+}
+.keys [data-key='rest'] {
+  background: #e2d7ff;
+  box-shadow: 0 5px 0 #a18add;
+}
+.keys svg {
+  width: clamp(46px, 8dvh, 72px);
+  height: auto;
+}
+.keys button:disabled,
+.actions button:disabled {
+  filter: saturate(0.38);
+  opacity: 0.69;
+}
+.actions button:first-child {
+  color: var(--ink);
+  background: var(--cat-memory-bg);
+}
+.actions button {
+  font-size: 1.14rem;
+  min-height: 54px;
+}
+.legend,
+.legend span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  font-size: 1rem;
+}
+.legend {
+  gap: 12px;
+}
+.stage .legend svg {
+  width: 24px;
+  height: 24px;
+}
+.score [data-live='true'] {
+  box-shadow: 0 0 0 4px var(--crayon-orange);
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .legend,
+  .legend span {
+    gap: 3px;
+    font-size: 0.92rem;
+  }
+  .stage .legend svg {
+    width: 18px;
+  }
+}
+.stage [data-live='true'] {
+  animation: hop 0.48s ease both;
+}
+@keyframes hop {
+  35% {
+    transform: translateY(-9%) scale(1.13) rotate(6deg);
+  }
+}
+@media (max-width: 660px), (max-height: 740px) {
   .stage {
-    gap: 12px;
+    --key: clamp(48px, 14vw, 62px);
+    gap: 10px;
   }
-  .beat {
-    width: 52px;
-    min-height: 58px;
-  }
-  .example {
-    padding-block: 12px;
-  }
-}
-@media (max-width: 500px) {
-  .beats[data-long='true'] {
+  .slots[data-long='true'] {
     display: grid;
-    grid-template-columns: repeat(4, 52px);
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 15px;
   }
-}
-
-.beats[data-remix='true'] {
-  border-radius: 1.75rem;
-  background: repeating-linear-gradient(transparent 0 11px, var(--cat-memory-accent) 11px 13px);
-  padding: 0.5rem;
-}
-.beats[data-remix='true'] .beat {
-  border-radius: 50% 50% 30% 30%;
-}
-
-@media (max-width: 500px) {
-  .stage[data-remix='true'] {
-    gap: 0.55rem;
-    --game-instruction: 1rem;
+  .players {
+    gap: 1%;
   }
-  .stage[data-remix='true'] .badge {
-    padding: 0.18rem 0.8rem;
+  .concert {
+    padding: 8px 0;
   }
-  .stage[data-remix='true'] .example {
-    padding: 0.3rem;
-    gap: 0.45rem;
-  }
-  .stage[data-remix='true'] .actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
-    gap: 0.5rem;
-  }
-  .stage[data-remix='true'] .actions button,
-  .stage[data-remix='true'] .example button {
-    padding: 0.45rem;
-    min-height: var(--tap-min);
-    font-size: 1rem;
-  }
-  .stage[data-remix='true'] .instruments button {
-    min-width: 4.5rem;
-    min-height: var(--tap-min);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.3rem;
-  }
-  .stage[data-remix='true'] .status {
-    min-height: 1.5em;
-  }
-  .stage[data-remix='true'] .beat {
-    min-height: var(--tap-min);
-    font-size: 1.35rem;
-  }
-  .stage[data-remix='true'] .beats {
-    gap: 0.25rem;
-  }
-  .stage[data-remix='true'] .beat:disabled {
-    opacity: 0.9;
-  }
-}
-
-@media (max-width: 48rem), (max-height: 48rem) {
-  .stage[data-remix] {
-    gap: 6px;
-    --game-instruction: 1rem;
-  }
-  .stage .badge {
-    padding: 2px 6px;
-  }
-  .stage .example {
-    padding: 4px;
-    gap: 4px;
-  }
-  .stage .actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
+  .lead {
     gap: 6px;
   }
-  .stage .actions button,
-  .stage .example button {
-    padding: 4px;
+  .stage .listen,
+  .stage .actions button {
+    padding: 5px 9px;
     min-height: 48px;
     font-size: 1rem;
   }
-  .stage .instruments button {
-    min-width: 4.5rem;
-    min-height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px;
+  .keys button {
+    flex-direction: column;
+    gap: 1px;
+    font-size: 1rem;
+    padding: 3px 9px;
+    min-width: 78px;
   }
-  .stage .status {
-    min-height: 1.2em;
-  }
-  .stage .beat {
-    min-height: 48px;
+  .keys svg {
     width: 48px;
-    font-size: 1.3rem;
-    line-height: 1;
   }
-  .stage .beats {
-    gap: 4px;
-    padding: 0;
-  }
-  .stage .beat:disabled {
-    opacity: 0.9;
-  }
-  .stage .example .beat {
-    min-height: 34px;
-    width: 30px;
-  }
-  .stage .example .beats {
-    display: flex;
+  .editor {
+    gap: 14px;
   }
 }
-
-@media (max-width: 48rem), (max-height: 48rem) {
-  .stage .example {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
+@media (max-height: 700px) {
+  .stage {
+    --key: 48px;
+    gap: 6px;
   }
-  .example .beats {
-    grid-column: 1/-1;
-    grid-row: 2;
+  .players > span {
+    width: min(21%, 76px);
   }
-  .example .hint {
-    font-size: 1rem;
-    line-height: 1.15;
-    min-height: 48px;
-  }
-  .example button:only-of-type {
-    grid-column: 1/-1;
-  }
-  .stage .example .beats[data-long='true'] {
-    display: flex;
-  }
-  .stage .beats[data-long='true'] {
-    display: flex;
-  }
-  .stage .actions button {
-    line-height: 1.1;
-  }
-}
-@media (max-height: 640px) {
-  .stage[data-remix] {
-    gap: 4px;
-  }
-  .stage .badge {
-    padding: 0 4px;
-  }
-  .stage .example .beat {
-    min-height: 30px;
-  }
-  .stage .intro:first-of-type {
-    margin: 0;
-  }
-}
-
-@media (orientation: landscape) and (max-height: 530px) {
-  .stage[data-remix] {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5px;
-    align-items: center;
-  }
-  .stage .badge,
-  .intro,
-  .stage .example,
-  .stage .status {
-    grid-column: 1;
-  }
-  .stage .example {
-    grid-row: 3;
-  }
-  .stage .status {
-    grid-row: 4;
-  }
-  .stage > .beats,
-  .stage .actions,
-  .stage .instruments {
-    grid-column: 2;
-  }
-  .stage > .beats {
-    grid-row: 1/3;
-  }
-  .stage .instruments {
-    grid-row: 3;
-  }
-  .stage .actions {
-    grid-row: 4;
-  }
-  .stage .intro:has(+ .beats) {
-    display: none;
-  }
-  .stage .example button {
-    line-height: 1.1;
-  }
-
-  .stage .example .beats {
-    gap: 2px;
-  }
-  .stage .example .beat {
-    width: 25px;
-  }
-  .stage .intro {
-    font-size: 1rem;
-  }
-  .stage .example .hint {
+  .lead strong {
     font-size: 0.94rem;
-    padding: 0;
+  }
+  .score {
+    margin: 2px 0;
+  }
+  .score > span,
+  .score[data-long='true'] > span {
+    width: min(10vw, 34px);
+    font-size: 1.23rem;
+  }
+  .concert {
+    padding: 3px 0;
+  }
+  .keys button {
+    flex-direction: row;
+    padding: 3px 6px;
+  }
+  .keys svg {
+    width: 32px;
+  }
+  .editor {
+    gap: 10px;
+  }
+  .slots small {
+    width: 17px;
+    font-size: 0.8rem;
+    line-height: 17px;
+    bottom: -7px;
+  }
+  .slots[data-long='true'] {
+    row-gap: 11px;
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .stage {
+    grid-template-columns: 42% 1fr;
+    width: min(100%, 62rem);
+    align-items: center;
+    gap: 6px;
+  }
+  .concert {
+    border-radius: 28%;
+  }
+  .lead {
+    max-width: 65%;
+  }
+  .players > span {
+    width: 17%;
+  }
+  .score > span,
+  .score[data-long='true'] > span {
+    width: min(4vw, 36px);
+  }
+  .score {
+    gap: 3px;
+    margin-top: 8px;
   }
   .stage .status {
     font-size: 1rem;
-    line-height: 1.1;
-  }
-  .stage .instruments {
-    gap: 4px;
-  }
-  .stage .example .beats[data-long='true'] {
-    display: flex;
-    flex-wrap: nowrap;
-  }
-  .stage .intro:first-of-type {
-    grid-row: 2;
-  }
-  .stage .intro + .intro {
-    display: none;
-  }
-  .stage .example {
-    padding: 2px;
-    gap: 2px;
   }
   .stage .actions button {
-    padding: 2px;
+    padding: 3px 7px;
   }
-  .stage > .beats {
-    display: flex;
-    gap: 4px;
+  .keys button {
+    min-width: 68px;
   }
-  .stage .beat {
-    height: 48px;
+  .editor {
+    gap: 7px;
   }
-  .stage .example .beat {
-    height: 30px;
+  .slots,
+  .keys,
+  .actions {
+    gap: 7px;
   }
-  .stage .badge {
-    font-size: 1rem;
-  }
-  .stage[data-remix] .instruments button {
-    font-size: 1rem;
-    padding: 1px;
-    min-height: 48px;
+  .slots[data-long='true'] {
+    row-gap: 10px;
   }
 }

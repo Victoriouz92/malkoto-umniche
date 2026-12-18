@@ -31,7 +31,7 @@ export function SettingsTab() {
           />
           <Toggle
             label={t('parent.settings.music')}
-            hint="По желание. Можете да я включите или изключите според предпочитанията на детето."
+            hint="Свири в детското меню, албума и игрите. Спира при задачите за слушане."
             checked={settings.music}
             onChange={(on) => {
               updateSettings({ music: on });
