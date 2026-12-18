@@ -82,3 +82,49 @@
 .theatre .matched img {
   filter: none;
 }
+
+@media (max-width: 48rem), (max-height: 48rem) {
+  .columns {
+    gap: clamp(24px, 11vw, 72px);
+  }
+  .theatre,
+  .split {
+    padding: 10px;
+    border-radius: 32px;
+  }
+  .column {
+    gap: 8px;
+  }
+  .column .slot {
+    width: clamp(54px, calc((100dvh - 245px) / 6), 96px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .column:has(:nth-child(4):last-child) .slot,
+  .column:not(:has(:nth-child(4))) .slot {
+    width: min(27vw, 14dvh, 110px);
+  }
+  .split {
+    gap: 12px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  .columns .column {
+    flex-direction: row;
+    gap: 8px;
+  }
+  .columns {
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+  }
+  .column .slot,
+  .column:has(:nth-child(4):last-child) .slot,
+  .column:not(:has(:nth-child(4))) .slot {
+    width: min(12vw, 22dvh);
+  }
+  .split {
+    background: linear-gradient(180deg, var(--cat-shapes-bg) 50%, var(--cat-puzzles-bg) 50%);
+  }
+}

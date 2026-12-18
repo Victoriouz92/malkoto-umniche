@@ -193,13 +193,95 @@
   color: var(--cat-colors-bg);
 }
 
-.pond {background:var(--cat-numbers-bg);border-radius:34% 50% 25% 35%;padding:1.1rem .5rem 1.75rem;width:min(100%,32rem)}
-.jumps {display:flex;justify-content:space-around;align-items:center;margin-bottom:1.5rem}
-.jumps span {width:3.3rem;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;box-shadow:0 .4rem var(--crayon-teal);color:var(--cat-animals-ink)}
-.jumps span:nth-child(odd) {translate:0 -.6rem}
-.pond button {border-radius:60% 45% 55% 40%;background:var(--cat-animals-bg);color:var(--cat-animals-ink);box-shadow:0 .3rem var(--crayon-green);font:900 2rem var(--font-display);width:clamp(3.35rem,14vw,5rem);aspect-ratio:1}
-.pond button:nth-child(even){translate:0 .65rem}
+.pond {
+  background: var(--cat-numbers-bg);
+  border-radius: 34% 50% 25% 35%;
+  padding: 1.1rem 0.5rem 1.75rem;
+  width: min(100%, 32rem);
+}
+.jumps {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.jumps span {
+  width: 3.3rem;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0.4rem var(--crayon-teal);
+  color: var(--cat-animals-ink);
+}
+.jumps span:nth-child(odd) {
+  translate: 0 -0.6rem;
+}
+.pond button {
+  border-radius: 60% 45% 55% 40%;
+  background: var(--cat-animals-bg);
+  color: var(--cat-animals-ink);
+  box-shadow: 0 0.3rem var(--crayon-green);
+  font: 900 2rem var(--font-display);
+  width: clamp(3.35rem, 14vw, 5rem);
+  aspect-ratio: 1;
+}
+.pond button:nth-child(even) {
+  translate: 0 0.65rem;
+}
 
-.marsh .target{border-radius:65% 35% 65% 35%;background:var(--cat-animals-bg);color:var(--cat-animals-ink)}
-.pond button {background:var(--c-surface);color:var(--c-ink)}
-.jumps span {background:var(--cat-animals-bg)}
+.marsh .target {
+  border-radius: 65% 35% 65% 35%;
+  background: var(--cat-animals-bg);
+  color: var(--cat-animals-ink);
+}
+.pond button {
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+.jumps span {
+  background: var(--cat-animals-bg);
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  :global(.playful-game) div:has(> .target) {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    justify-items: center;
+    gap: 6px;
+  }
+  .target,
+  .instruction,
+  .tally {
+    grid-column: 1;
+  }
+  .train,
+  .grid {
+    grid-column: 2;
+    grid-row: 1/4;
+  }
+  .train {
+    gap: 12px;
+  }
+  .train > img {
+    width: 65px;
+    height: 65px;
+  }
+  .sky {
+    padding: 5px 0 42px;
+  }
+  .sky .letter {
+    width: 90px;
+    height: 110px;
+  }
+  .sky .grid {
+    gap: 18px;
+  }
+  .pond {
+    grid-column: 2;
+    grid-row: 1/4;
+  }
+  .cars span {
+    width: clamp(35px, 8vw, 60px);
+  }
+}

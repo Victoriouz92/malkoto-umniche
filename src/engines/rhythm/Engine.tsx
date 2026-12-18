@@ -130,11 +130,7 @@ export function RhythmEngine({
       <p className={s.intro}>
         ● Бум · ◆ Дин{params.choices.includes('rest') ? ' · — Тихо за един удар' : ''}
       </p>
-      {!sound && (
-        <p className={s.intro}>
-          Звукът е изключен. Следвай символите — можеш да играеш и без звук.
-        </p>
-      )}
+      {!sound && <p className={s.intro}>Без звук следвай символите.</p>}
       <div className={s.example}>
         <Button disabled={!!playing} onClick={() => play('example')}>
           Чуй примера

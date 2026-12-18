@@ -28,12 +28,13 @@ export function RouteProgramEngine({
 }: EngineProps<RouteProgramParams>) {
   const [missionIndex, setMissionIndex] = useState(0);
   const mission = params.missions[missionIndex]!;
+  const [editing, setEditing] = useState(false);
   const [commands, setCommands] = useState<Direction[]>([]);
   const [playback, setPlayback] = useState<ReturnType<typeof runRoute> | null>(null);
   const [frame, setFrame] = useState(0);
   const [running, setRunning] = useState(false);
   const [solved, setSolved] = useState(false);
-  const [message, setMessage] = useState('Подреди стрелките. После натисни „Пусни влакчето“.');
+  const [message, setMessage] = useState('Подреди стрелките.');
   const [hint, setHint] = useState<Direction[] | null>(null);
   const attempts = useRef(0);
   const hints = useRef(0);
@@ -60,8 +61,8 @@ export function RouteProgramEngine({
         api.sfx('soften');
         setMessage(
           playback.blockedAt >= 0
-            ? `На стъпка ${playback.blockedAt + 1} няма път. Промени стрелката и опитай пак.`
-            : 'Още не сме изпълнили маршрута. Провери гарата и междинната спирка.',
+            ? `На стъпка ${playback.blockedAt + 1} няма път. Смени стрелката.`
+            : 'Провери гарата и спирката.',
         );
       }
     }, 650);
@@ -70,10 +71,11 @@ export function RouteProgramEngine({
 
   const cell = playback?.trace[frame] ?? mission.start;
   const edit = (next: Direction[]) => {
+    if (next.length <= 5) setEditing(false);
     setCommands(next);
     setPlayback(null);
     setFrame(0);
-    setMessage('Провери стрелките и пусни влакчето.');
+    setMessage('Пусни влакчето.');
   };
   const nextMission = () => {
     if (!solved || finished.current) return;
@@ -91,6 +93,7 @@ export function RouteProgramEngine({
       });
     } else {
       setMissionIndex((v) => v + 1);
+      setEditing(false);
       setCommands([]);
       setPlayback(null);
       setFrame(0);
@@ -101,13 +104,13 @@ export function RouteProgramEngine({
   };
 
   return (
-    <div className={`${shared.stage} ${s.stage}`}>
+    <div className={`${shared.stage} ${s.stage}`} data-long={commands.length > 5}>
       <p className={s.heading}>
         Маршрут {missionIndex + 1} от {params.missions.length}
       </p>
       <p className={s.legend}>
-        🚂 Начало · ⚑ Гара · ▧ Препятствие
-        {mission.stop !== undefined ? ' · ★ Мини първо през звездата' : ''}
+        ⚑ Гара · ▧ Преграда
+        {mission.stop !== undefined ? ' · Първо ★' : ''}
       </p>
       <div
         className={s.board}
@@ -138,7 +141,7 @@ export function RouteProgramEngine({
           </div>
         ))}
       </div>
-      <details className={s.mapText}>
+      <details className={s.mapText} onToggle={() => setEditing(false)}>
         <summary>Карта с думи</summary>
         {Array.from({ length: mission.size }, (_, row) => (
           <p key={row}>
@@ -150,8 +153,32 @@ export function RouteProgramEngine({
           </p>
         ))}
       </details>
-      <div className={s.commands} aria-label="Твоите команди">
+      <div
+        data-editing={editing && !running && !solved}
+        className={s.commands}
+        aria-label="Твоите команди"
+      >
         {!commands.length && <span>Стрелките ще се подредят тук.</span>}
+        {commands.length > 5 && !running && !solved && (
+          <button
+            className={s.edit}
+            type="button"
+            aria-label={editing ? 'Към картата' : 'Промени стъпка'}
+            aria-expanded={editing}
+            onClick={() => setEditing(!editing)}
+          >
+            {editing ? '✓' : '✎'}
+          </button>
+        )}
+        {commands.length > 5 && (
+          <span className={s.sequence}>
+            {commands.map((dir, i) => (
+              <b key={i} data-active={running && frame === i + 1}>
+                {ARROW[dir]}
+              </b>
+            ))}
+          </span>
+        )}
         {commands.map((dir, i) => (
           <button
             key={i}
@@ -166,60 +193,63 @@ export function RouteProgramEngine({
           </button>
         ))}
       </div>
-      <div className={s.controls}>
-        {DIRECTIONS.map((dir) => (
-          <button
-            key={dir}
-            type="button"
-            aria-label={LABEL[dir]}
-            disabled={running || solved || commands.length >= params.maxCommands}
+      {!solved && (
+        <div className={s.controls}>
+          {DIRECTIONS.map((dir) => (
+            <button
+              key={dir}
+              type="button"
+              aria-label={LABEL[dir]}
+              disabled={running || solved || commands.length >= params.maxCommands}
+              onClick={() => {
+                edit([...commands, dir]);
+                api.sfx('pick');
+              }}
+            >
+              {ARROW[dir]}
+            </button>
+          ))}
+        </div>
+      )}
+      <p className={s.message} role="status">
+        {commands.length >= params.maxCommands && !running && !solved && !playback
+          ? 'За нова стрелка махни една от старите.'
+          : message}
+      </p>
+      {!solved && (
+        <div className={s.actions}>
+          <Button
+            disabled={running || solved || !commands.length}
             onClick={() => {
-              edit([...commands, dir]);
-              api.sfx('pick');
+              attempts.current++;
+              setPlayback(runRoute(mission, commands));
+              setFrame(0);
+              setRunning(true);
+              setMessage('Следваме твоите стрелки…');
             }}
           >
-            {ARROW[dir]}
-          </button>
-        ))}
-      </div>
-      <p className={s.message} role="status">
-        {message}
-      </p>
-      <div className={s.actions}>
-        <Button
-          disabled={running || solved || !commands.length}
-          onClick={() => {
-            attempts.current++;
-            setPlayback(runRoute(mission, commands));
-            setFrame(0);
-            setRunning(true);
-            setMessage('Следваме твоите стрелки…');
-          }}
-        >
-          Пусни влакчето
-        </Button>
-        <Button
-          variant="quiet"
-          disabled={running || solved || !commands.length}
-          onClick={() => edit(commands.slice(0, -1))}
-        >
-          Върни стрелка
-        </Button>
-        <Button
-          variant="quiet"
-          disabled={running || solved}
-          onClick={() => {
-            if (!hint) hints.current++;
-            setHint(routeSolution(mission));
-          }}
-        >
-          Покажи пример
-        </Button>
-      </div>
-      {commands.length >= params.maxCommands && !solved && (
-        <p>До {params.maxCommands} стрелки. Махни излишна стрелка, за да добавиш друга.</p>
+            Пусни влакчето
+          </Button>
+          <Button
+            variant="quiet"
+            disabled={running || solved || !commands.length}
+            onClick={() => edit(commands.slice(0, -1))}
+          >
+            Върни стрелка
+          </Button>
+          <Button
+            variant="quiet"
+            disabled={running || solved}
+            onClick={() => {
+              if (!hint) hints.current++;
+              setHint(routeSolution(mission));
+            }}
+          >
+            Покажи пример
+          </Button>
+        </div>
       )}
-      {hint && (
+      {hint && !solved && (
         <p
           className={s.hint}
           aria-label={`Пример: ${hint.map((dir) => LABEL[dir]).join(', ')}`}

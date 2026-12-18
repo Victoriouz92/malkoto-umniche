@@ -160,3 +160,21 @@
     animation: none;
   }
 }
+
+@media (max-width: 48rem), (max-height: 48rem) {
+  .zone {
+    padding: 6px;
+    min-width: clamp(86px, 26vw, 115px);
+    min-height: clamp(90px, 14dvh, 124px);
+  }
+  .zoneLabel {
+    margin: 0;
+    line-height: 1;
+  }
+  .row {
+    align-items: center;
+  }
+  .item {
+    padding: 5px;
+  }
+}

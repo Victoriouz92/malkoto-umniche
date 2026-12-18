@@ -1,4 +1,7 @@
-.stage { --game-instruction: 1rem; gap: 12px; }
+.stage {
+  --game-instruction: 1rem;
+  gap: 12px;
+}
 .heading {
   margin: 0;
   font-weight: 900;
@@ -90,4 +93,242 @@
 .mapText summary {
   cursor: pointer;
   padding: 10px;
+}
+
+@media (max-width: 48rem), (max-height: 48rem) {
+  .stage {
+    gap: 6px;
+  }
+  .board {
+    width: clamp(155px, calc(100dvh - 476px), 19rem);
+    padding: 5px;
+    gap: 3px;
+    box-shadow: none;
+  }
+  .cell {
+    min-width: 0;
+    font-size: clamp(18px, 3.8dvh, 28px);
+    line-height: 1;
+  }
+  .commands,
+  .actions,
+  .controls {
+    gap: 5px;
+  }
+  .commands {
+    min-height: 48px;
+    font-size: 1rem;
+  }
+  .commands button {
+    font-size: 1.25rem;
+    line-height: 1;
+    padding: 2px;
+  }
+  .message {
+    min-height: 1.3em;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .actions button {
+    padding: 4px;
+    font-size: 1rem;
+    min-width: 0;
+    min-height: 48px;
+    line-height: 1.15;
+  }
+  .mapText summary {
+    padding: 5px;
+  }
+  .mapText[open] {
+    order: 0;
+  }
+  .stage:has(.mapText[open]) .board {
+    display: none;
+  }
+  .hint {
+    letter-spacing: 0;
+  }
+  .stage[data-long='true'] .board {
+    width: clamp(154px, calc(100dvh - 548px), 16rem);
+  }
+}
+
+@media (max-width: 48rem), (max-height: 48rem) {
+  .stage {
+    gap: 4px;
+  }
+  .commands {
+    gap: 4px;
+  }
+  .commands button {
+    height: 48px;
+  }
+  .stage .mapText summary {
+    min-height: 44px;
+    align-content: center;
+  }
+  .mapText[open] p {
+    font-size: 1rem;
+  }
+  .stage .hint {
+    font-weight: 900;
+    letter-spacing: 0;
+  }
+  .stage:has(.hint) .message:has(+ .actions) {
+    min-height: 0;
+  }
+}
+@media (max-height: 720px) {
+  .stage .board {
+    width: clamp(145px, calc(100dvh - 449px), 250px);
+  }
+  .stage[data-long='true'] .board {
+    width: clamp(140px, calc(100dvh - 510px), 220px);
+  }
+  .stage .heading {
+    display: none;
+  }
+  .stage .legend {
+    font-size: 1rem;
+  }
+  .stage .mapText summary {
+    padding: 2px;
+  }
+  .stage .commands {
+    gap: 2px;
+  }
+  .stage .commands button {
+    min-width: 48px;
+    padding: 1px;
+  }
+  .stage .actions button {
+    font-size: 0.95rem;
+  }
+  .stage:has(.commands[data-dense='true']) .board {
+    width: 142px;
+  }
+}
+
+.commands .edit,
+.sequence {
+  display: none;
+}
+@media (max-width: 48rem), (max-height: 48rem) {
+  .stage[data-long='true'] .commands[data-editing='false'] button:not(.edit) {
+    display: none;
+  }
+  .stage[data-long='true'] .commands[data-editing='false'] .sequence {
+    display: flex;
+    gap: 1px;
+    max-width: calc(100% - 55px);
+    flex-wrap: wrap;
+    justify-content: center;
+    line-height: 1.12;
+    font-size: 1.3rem;
+  }
+  .sequence b {
+    min-width: 1em;
+    text-align: center;
+    border-radius: 4px;
+  }
+  .stage .commands .edit {
+    display: block;
+    color: var(--cat-vehicles-bg);
+    background: var(--cat-vehicles-ink);
+  }
+  .stage:has(.commands[data-editing='true']) :is(.board, .legend, .mapText) {
+    display: none;
+  }
+  .stage:has(.mapText[open]) :is(.commands, .controls, .message, .actions, .hint, .legend) {
+    display: none;
+  }
+  .stage .mapText[open] {
+    max-width: 100%;
+    order: -1;
+  }
+  .stage .mapText[open] p {
+    font-size: 1rem;
+  }
+  .stage .mapText[open] summary {
+    font-weight: 900;
+  }
+  .stage .legend {
+    font-size: 1rem;
+  }
+}
+@media (max-height: 680px) {
+  .stage .mapText summary {
+    min-height: 40px;
+  }
+  .stage .commands {
+    min-height: 48px;
+  }
+  .stage .controls button {
+    height: 48px;
+    padding: 1px;
+  }
+  .stage .hint {
+    font-size: 1rem;
+  }
+  .stage .message {
+    font-size: 1rem;
+  }
+  .stage .actions button {
+    padding: 2px;
+  }
+  .stage .board {
+    width: clamp(136px, calc(100dvh - 436px), 225px);
+  }
+  .stage[data-long='true'] .board {
+    width: clamp(130px, calc(100dvh - 450px), 215px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  .stage {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    gap: 4px;
+    justify-items: center;
+  }
+  .stage .board,
+  .stage[data-long='true'] .board {
+    grid-row: 2/6;
+    grid-column: 1;
+    width: min(50dvh, 75%);
+  }
+  .legend {
+    grid-column: 1;
+  }
+  .stage .commands,
+  .stage .actions,
+  .stage .controls,
+  .stage .message,
+  .stage .hint {
+    grid-column: 2;
+  }
+  .stage .commands {
+    grid-row: 1/3;
+  }
+  .stage .mapText {
+    grid-column: 1;
+    grid-row: 6;
+  }
+  .stage:has(.mapText[open]) {
+    display: flex;
+  }
+  .stage:has(.commands[data-editing='true']) {
+    display: flex;
+  }
+  .stage .actions button {
+    padding: 2px;
+  }
+  .stage .actions {
+    grid-row: 5;
+  }
+  .stage .hint {
+    grid-row: 6;
+  }
 }

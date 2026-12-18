@@ -448,6 +448,7 @@ function ActivityScreen() {
             <div
               className={cx(s.roundShell, 'playful-game')}
               data-activity={playedActivity.id}
+              data-game={playedActivity.engine}
               onClickCapture={(event) => {
                 if (
                   reducedMotion ||

@@ -144,7 +144,183 @@
     0/16px 16px;
 }
 
-.rainbow {display:flex;align-items:center;gap:.12rem;font-size:1rem;font-weight:900}
-.rainbow span {width:1.55rem;height:1.55rem;border-radius:50% 50% 50% .2rem;rotate:-45deg}
-.rainbow span:first-child {width:2.4rem;height:2.4rem;box-shadow:0 0 0 .2rem var(--c-ink);margin-right:.5rem}
-.rainbow span:last-child{margin-right:.6rem}
+.rainbow {
+  display: flex;
+  align-items: center;
+  gap: 0.12rem;
+  font-size: 1rem;
+  font-weight: 900;
+}
+.rainbow span {
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50% 50% 50% 0.2rem;
+  rotate: -45deg;
+}
+.rainbow span:first-child {
+  width: 2.4rem;
+  height: 2.4rem;
+  box-shadow: 0 0 0 0.2rem var(--c-ink);
+  margin-right: 0.5rem;
+}
+.rainbow span:last-child {
+  margin-right: 0.6rem;
+}
+
+@media (max-width: 48rem), (max-height: 48rem) {
+  .palette {
+    padding: 2px;
+    gap: 7px;
+    overflow: visible;
+    max-width: 22rem;
+  }
+  .palette::before,
+  .palette::after {
+    display: none;
+  }
+  .palette .crayon {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+  .crayonOn {
+    transform: scale(1.06);
+  }
+  .canvas {
+    width: min(85vw, calc(100dvh - 419px), 24rem);
+    min-width: 170px;
+    padding: 4px;
+  }
+  .markerLayer {
+    inset: 4px;
+  }
+  .actions {
+    gap: 6px;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .actions button,
+  .actions select {
+    min-height: 48px;
+    font-size: 1rem;
+    padding: 5px;
+    line-height: 1.1;
+  }
+  .patterns {
+    gap: 6px;
+  }
+  .patterns button {
+    padding: 4px;
+    min-height: 48px;
+  }
+  .patterns button:before {
+    height: 16px;
+  }
+  .canvas + details {
+    text-align: center;
+    font-size: 1rem;
+  }
+  .canvas + details summary {
+    min-height: 40px;
+    align-content: center;
+  }
+  .canvas + details label {
+    font-size: 1rem;
+  }
+  :global(.playful-game) div:has(> .canvas + details[open]) .instruction {
+    display: none;
+  }
+  @media (max-height: 700px) {
+    .instruction {
+      display: none;
+    }
+    .canvas + details summary {
+      min-height: 32px;
+    }
+    .canvas {
+      width: min(80vw, calc(100dvh - 376px));
+    }
+  }
+}
+
+@media (max-width: 48rem), (max-height: 48rem) {
+  .palette {
+    gap: 6px;
+    padding: 0;
+    max-width: 330px;
+  }
+  .canvas + details summary {
+    min-height: 48px;
+  }
+  .canvas {
+    width: clamp(170px, calc(100dvh - 452px), min(83vw, 24rem));
+  }
+}
+@media (max-width: 345px) {
+  .palette:has(:nth-child(11)) {
+    gap: 6px 2px;
+  }
+  .palette:has(:nth-child(11)) .crayonOn {
+    transform: none;
+  }
+}
+@media (max-height: 700px) {
+  .canvas {
+    width: clamp(165px, calc(100dvh - 405px), 80vw);
+  }
+  .canvas + details summary {
+    min-height: 40px;
+  }
+  .canvas + details[open] summary {
+    min-height: 30px;
+  }
+  :global(.playful-game) div:has(> .canvas + details[open]) .patterns button:before {
+    display: none;
+  }
+  :global(.playful-game) div:has(> .canvas + details[open]) .rainbow {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 530px) {
+  :global(.playful-game) div:has(> .canvas + details) {
+    display: grid;
+    grid-template-columns: 1fr minmax(300px, 1.1fr);
+    justify-items: center;
+    gap: 4px;
+  }
+  .canvas {
+    grid-column: 1;
+    grid-row: 1/6;
+    width: min(41vw, 73dvh);
+    min-width: 0;
+  }
+  .canvas + details {
+    grid-column: 2;
+  }
+  .palette {
+    max-width: 330px;
+  }
+  .palette:has(:nth-child(11)) {
+    gap: 6px 2px;
+  }
+  .rainbow {
+    display: none;
+  }
+  .canvas + details[open] summary {
+    min-height: 28px;
+  }
+  .actions button {
+    padding: 3px;
+    font-size: 0.95rem;
+  }
+  .patterns button {
+    padding: 2px;
+  }
+  :global(.playful-game) div:has(> .canvas + details[open]) .patterns {
+    display: none;
+  }
+  :global(.playful-game) div:has(> .canvas + details[open]) .actions {
+    gap: 4px;
+  }
+}

@@ -31,12 +31,20 @@ async function savedProfile(page) {
   });
 }
 
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: process.env.QA_BROWSER !== 'firefox' });
+test.use({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: process.env.QA_BROWSER !== 'firefox',
+});
 
 for (const activity of catalog) {
   test('finish ' + activity.engine + ' · ' + activity.id, async ({ page }, testInfo) => {
     test.setTimeout(90_000);
     page.setDefaultTimeout(6000);
+    if (process.env.PHONE_SIZE) {
+      const [width, height] = process.env.PHONE_SIZE.split('x').map(Number);
+      await page.setViewportSize({ width, height });
+    }
     const evidence = {
       id: activity.id,
       engine: activity.engine,
@@ -54,6 +62,28 @@ for (const activity of catalog) {
     await page.clock.install();
     await seed(page, { age: activity.ageMin });
     await page.goto('/#/play/' + activity.id);
+    await page.evaluate(() => {
+      // Native scrolling can make an off-screen answer look playable to automation.
+      // Measure the whole stage before each action, including hints and wrong turns.
+      window.fitIssues = [];
+      const measure = () => {
+        const main = document.querySelector('main[data-category]');
+        if (!main || window.fitIssues.length >= 4) return;
+        const overflow = Math.max(
+          main.scrollHeight - main.clientHeight,
+          main.scrollWidth - main.clientWidth,
+        );
+        if (overflow > 1)
+          window.fitIssues.push([
+            main.querySelector('[data-activity]')?.dataset.activity ?? 'transition',
+            overflow,
+            main.innerText.slice(-90),
+          ]);
+      };
+      window.measureGame = measure;
+      document.addEventListener('pointerdown', measure, true);
+      document.addEventListener('keydown', measure, true);
+    });
     const seen = new Map();
     const done = page.getByText('Заедно извън екрана', { exact: true });
     try {
@@ -84,6 +114,11 @@ for (const activity of catalog) {
       expect((await savedProfile(page)).recentGames).toEqual([...seen.keys()].reverse());
       expect((await savedProfile(page)).stickers).toContain(activity.id);
       expect(errors).toEqual([]);
+      const layoutIssues = await page.evaluate(() => {
+        window.measureGame();
+        return window.fitIssues;
+      });
+      expect(layoutIssues).toEqual([]);
       await page.getByRole('button', { name: 'Още веднъж', exact: true }).press('Enter');
       await expect(page.locator('.playful-game')).toBeVisible();
       await expect(
