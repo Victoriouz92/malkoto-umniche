@@ -223,6 +223,12 @@
   .collect > div:last-child {
     grid-column: 1/-1;
   }
+  .tally {
+    font-size: 1.8rem;
+  }
+  .countHint {
+    max-width: 100%;
+  }
   .objects {
     max-width: 100%;
   }

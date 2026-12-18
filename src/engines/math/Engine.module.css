@@ -140,8 +140,21 @@
 }
 
 @media (orientation: landscape) and (max-height: 530px) {
+  [data-abacus='true']:has(> .scene) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: center;
+  }
+  .equation {
+    margin: 0;
+  }
   .abacus {
-    gap: 6px;
+    grid-column: 1 / -1;
+    gap: 4px;
+  }
+  .rod {
+    padding-block: 0;
   }
   .rod span {
     height: 30px;
@@ -151,9 +164,11 @@
     height: 34px;
   }
   .scene .group {
-    max-width: 36%;
+    max-width: 42%;
+    gap: 5px;
   }
   .scene {
+    width: 100%;
     padding: 4px;
     gap: 6px;
   }
