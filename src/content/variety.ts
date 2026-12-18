@@ -3,7 +3,10 @@ import type { Activity } from './schema/activity';
 import { playStyle } from './playStyle';
 
 export function rule(game: Activity) {
-  const mode = game.params.mode ?? game.params.op ?? game.params.kind;
+  // Opposite directions and different sums still use the same controls.
+  const mode = ['discovery', 'adventure', 'letters', 'memory'].includes(game.engine)
+    ? game.params.mode
+    : undefined;
   return playStyle(game) ?? game.engine + ':' + (typeof mode === 'string' ? mode : '');
 }
 
@@ -20,6 +23,11 @@ export function mixGames(
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(game);
   }
+  const counts = new Map<string, number>();
+  for (const {
+    assets: [id],
+  } of list)
+    if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
   const result: Activity[] = [];
   const last = new Map<string, number>();
   let previous = recent;
@@ -28,14 +36,15 @@ export function mixGames(
     const choices = [...groups].map(([key, games]) => {
       const rank = (a: Activity) =>
         (completed[a.id] ?? 0) * 10 +
-        Number(previous?.themes[0] === a.themes[0]) * 2 +
-        Number(previous?.assets[0] === a.assets[0]);
+        Number(previous?.themes[0] === a.themes[0]) +
+        Number(!!previous?.assets[0] && previous.assets[0] === a.assets[0]) * 3;
       games.sort((a, b) => rank(a) - rank(b));
       const game = games[0]!;
       return {
         key,
         games,
         game,
+        subjectCount: game.assets[0] ? (counts.get(game.assets[0]) ?? 0) : 0,
         urgent: games.length * 2 >= remaining,
         repeat: previous && rule(previous) === key,
         played: completed[game.id] ?? 0,
@@ -49,16 +58,48 @@ export function mixGames(
         Number(a.repeat ?? false) - Number(b.repeat ?? false) ||
         Number(b.urgent) - Number(a.urgent) ||
         a.played - b.played ||
+        Number(previous?.engine === a.game.engine) -
+          Number(previous?.engine === b.game.engine) ||
+        Number(!!previous?.assets[0] && previous.assets[0] === a.game.assets[0]) -
+          Number(!!previous?.assets[0] && previous.assets[0] === b.game.assets[0]) ||
+        Number(b.subjectCount * 2 >= remaining) - Number(a.subjectCount * 2 >= remaining) ||
         a.last - b.last ||
         a.rank - b.rank ||
         b.games.length - a.games.length,
     );
     const { key, games, game } = choices[0]!;
     result.push(game);
+    if (game.assets[0]) counts.set(game.assets[0], counts.get(game.assets[0])! - 1);
     last.set(key, result.length);
     previous = game;
     games.shift();
     if (!games.length) groups.delete(key);
+  }
+  // A greedy choice can strand the same illustration at the end. Swap two
+  // entries only if all affected neighbours still have different rules.
+  const penalty = (i: number) => {
+    const a = result[i - 1],
+      b = result[i];
+    if (!a || !b) return 0;
+    return (
+      Number(rule(a) === rule(b)) * 100 + Number(!!a.assets[0] && a.assets[0] === b.assets[0])
+    );
+  };
+  for (let i = 1; i < result.length; i++) {
+    if (penalty(i) !== 1) continue;
+    for (let j = 0; j < result.length; j++) {
+      if (j === i || (completed[result[i]!.id] ?? 0) !== (completed[result[j]!.id] ?? 0))
+        continue;
+      const edges = [...new Set([i, i + 1, j, j + 1])];
+      const cost = () => edges.reduce((sum, k) => sum + penalty(k), 0);
+      const old = cost();
+      const swap = () => {
+        [result[i], result[j]] = [result[j]!, result[i]!];
+      };
+      swap();
+      if (cost() < old && (!recent || rule(result[0]!) !== rule(recent))) break;
+      swap();
+    }
   }
   return result;
 }

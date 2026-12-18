@@ -53,6 +53,12 @@ for (const category of new Set(all.map((a) => a.category)))
           : {};
         const games = mixGames(list, completed, history ? list[0] : undefined);
         const same = games.filter((a, i) => i > 0 && rule(a) === rule(games[i - 1]!));
+        if (list === group && !history) {
+          for (let i = 1; i < games.length; i++) {
+            const subject = games[i]!.assets[0];
+            if (subject) assert.notEqual(subject, games[i - 1]!.assets[0], category + age);
+          }
+        }
         assert.equal(same.length, unavoidable, category + age);
         assert.equal(new Set(games).size, list.length);
         menus++;
