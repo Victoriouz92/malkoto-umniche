@@ -1,3 +1,4 @@
+import { playStyle } from '@/content/playStyle';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
 import { assetLabel } from '@/i18n';
@@ -24,7 +25,9 @@ export function LettersEngine(props: EngineProps<LettersParams>) {
   // Вариантът мени само подредбата — самите букви са подбрани от автора.
   const params = useMemo(
     () =>
-      variant === 0 ? authored : lettersVariant(authored, variantRandom(activity.id, variant)),
+      variant === 0 && authored.mode !== 'find'
+        ? authored
+        : lettersVariant(authored, variantRandom(activity.id, variant)),
     [authored, activity.id, variant],
   );
 
@@ -39,12 +42,17 @@ export function LettersEngine(props: EngineProps<LettersParams>) {
 
 type Props<M extends LettersParams['mode']> = EngineProps<Extract<LettersParams, { mode: M }>>;
 
-function FindLetter({ params, api, onComplete, onProgress }: Props<'find'>) {
+function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'find'>) {
   const [found, setFound] = useState<number[]>([]);
   const startedAt = useRef(Date.now());
   const attempts = useRef(0);
   const finished = useRef(false);
 
+  const style = playStyle(activity);
+  const balloon = style === 'balloon';
+  const train = style === 'train';
+  const [car, setCar] = useState(0);
+  const [retry, setRetry] = useState(false);
   const total = params.grid.filter((c) => c === params.target).length;
   const columns = params.grid.length <= 9 ? 3 : params.grid.length <= 16 ? 4 : 6;
 
@@ -70,6 +78,7 @@ function FindLetter({ params, api, onComplete, onProgress }: Props<'find'>) {
     if (found.includes(index)) return;
     attempts.current += 1;
 
+    setRetry(char !== params.target);
     if (char === params.target) {
       api.sfx('correct');
       api.haptic('success');
@@ -80,31 +89,66 @@ function FindLetter({ params, api, onComplete, onProgress }: Props<'find'>) {
   };
 
   return (
-    <div className={s.stage}>
+    <div className={cx(s.stage, balloon && l.sky)}>
       {/* Търсената буква стои видима през цялото време — не се разчита на памет. */}
       <div className={l.target} aria-label={`търси буквата ${params.target}`}>
         {params.target}
       </div>
 
-      <p className={l.instruction}>Намери всички букви <strong>{params.target}</strong></p>
+      <p className={l.instruction}>
+        {balloon ? 'Спукай балона с' : train ? 'Спри вагончето с' : 'Намери всички букви'}{' '}
+        <strong>{params.target}</strong>
+      </p>
 
       <output className={l.tally} aria-live="polite">
-        {found.length} / {total}
+        {retry ? 'Потърси пак ' + params.target : found.length + ' / ' + total}
       </output>
 
-      <div className={l.grid} style={{ '--letter-columns': columns } as React.CSSProperties}>
-        {params.grid.map((char, index) => (
-          <button
-            key={index}
-            type="button"
-            className={cx(l.letter, found.includes(index) && l.found)}
-            aria-label={char}
-            onClick={() => tap(index, char)}
-          >
-            {char}
-          </button>
-        ))}
-      </div>
+      {train ? (
+        <div className={l.train}>
+          <Asset id="vehicle.train" size={80} />
+          <div className={l.cars}>
+            {params.grid.map((char, i) => (
+              <span key={i} aria-current={car === i} data-found={found.includes(i)}>
+                {found.includes(i) ? '✓' : char}
+              </span>
+            ))}
+          </div>
+          <div className={s.row}>
+            <button
+              type="button"
+              onClick={() => {
+                api.sfx('tap');
+                setRetry(false);
+                setCar((car + 1) % params.grid.length);
+              }}
+            >
+              Напред →
+            </button>
+            <button
+              type="button"
+              disabled={found.includes(car)}
+              onClick={() => tap(car, params.grid[car]!)}
+            >
+              Спри
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className={l.grid} style={{ '--letter-columns': columns } as React.CSSProperties}>
+          {params.grid.map((char, index) => (
+            <button
+              key={index}
+              type="button"
+              className={cx(l.letter, found.includes(index) && l.found)}
+              aria-label={char}
+              onClick={() => tap(index, char)}
+            >
+              {char}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -166,6 +210,7 @@ function InitialSound({ params, api, onComplete, onProgress }: Props<'initial'>)
 
   return (
     <div className={s.stage}>
+      <p className={l.instruction}>С коя буква започва думата?</p>
       <div className={l.picture}>
         <Asset id={round.asset} size="100%" label={word} />
       </div>

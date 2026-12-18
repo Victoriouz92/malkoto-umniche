@@ -128,6 +128,19 @@ export async function solveGame(page, activity, variant, evidence) {
     }
     case 'counting':
       for (const round of p.rounds) {
+        if (
+          activity.id.startsWith('expedition-') &&
+          ['food', 'farm'].includes(activity.themes[0])
+        ) {
+          await wrong(button('Провери'));
+          await expect(game.getByText('Добави още.')).toBeVisible();
+          for (let i = 0; i <= round.count; i++) await activate(button('Добави един'));
+          await wrong(button('Провери'));
+          await activate(button('Върни един'));
+          await activate(button('Провери'));
+          await tick(1000);
+          continue;
+        }
         for (let i = 0; i < round.count; i++)
           await activate(button(label(round.asset) + ' ' + (i + 1)));
         await wrong(
@@ -165,6 +178,19 @@ export async function solveGame(page, activity, variant, evidence) {
       break;
     case 'letters':
       if (p.mode === 'find') {
+        if (activity.ageMin === 3 && activity.id.startsWith('expedition-')) {
+          let remaining = p.grid.filter((c) => c === p.target).length;
+          const wagons = game.locator('[aria-current]');
+          for (let i = 0; i < p.grid.length; i++) {
+            const letter = await wagons.nth(i).innerText();
+            if (letter === p.target) {
+              await activate(button('Спри'));
+              if (--remaining === 0) break;
+            } else await wrong(button('Спри'));
+            if (i + 1 < p.grid.length) await activate(button('Напред →'));
+          }
+          break;
+        }
         const other = p.grid.find((letter) => letter !== p.target);
         if (other) await wrong(button(other).first());
         for (const target of await button(p.target).all()) await activate(target);
@@ -193,6 +219,8 @@ export async function solveGame(page, activity, variant, evidence) {
         }
       }
       await activate(correct);
+      if (activity.ageMin >= 5 && p.sequence[p.gapIndex + 1])
+        await activate(await tokenButton(p.sequence[p.gapIndex + 1]));
       await tick(1600);
       break;
     }
@@ -202,12 +230,47 @@ export async function solveGame(page, activity, variant, evidence) {
       await tick(1800);
       break;
     case 'sequencing':
+      if (activity.id.startsWith('expedition-') && activity.ageMin >= 5) {
+        for (let i = 0; i < p.items.length - 1; i++) {
+          const tiles = game.getByRole('button');
+          const sizes = await tiles.evaluateAll((nodes) =>
+            nodes.map((node) =>
+              Number(
+                /scale\(([^)]+)\)/.exec(
+                  node.querySelector('[style*="scale("]')?.style.transform ?? '',
+                )?.[1] ?? 1,
+              ),
+            ),
+          );
+          const from = sizes.indexOf(p.items[i].scale);
+          if (from === i) continue;
+          await activate(tiles.nth(from));
+          await activate(tiles.nth(i));
+          [sizes[i], sizes[from]] = [sizes[from], sizes[i]];
+          if (sizes.every((n, j) => n === p.items[j].scale)) break;
+        }
+        break;
+      }
       await wrong(await tokenButton(p.items[p.items.length - 1]));
       for (const item of p.items) await activate(await tokenButton(item));
       break;
     case 'memory':
       if (p.mode === 'pairs') {
         const cards = game.locator('button[aria-pressed]');
+        if (activity.id.startsWith('expedition-')) {
+          const names = await cards.evaluateAll((nodes) =>
+            nodes.map((n) => n.getAttribute('aria-label')),
+          );
+          await activate(button('Скрий картите'));
+          await activate(button('Погледни пак'));
+          await activate(button('Скрий картите'));
+          await wrong(cards.nth(names.findIndex((n) => n !== label(p.items[0]))));
+          await tick(1100);
+          for (const item of p.items)
+            for (const [i, name] of names.entries())
+              if (name === label(item)) await activate(cards.nth(i));
+          break;
+        }
         const remembered = new Map();
         let pairsSolved = 0;
         for (let i = 0; i < p.items.length * 2; i += 2) {
@@ -267,8 +330,32 @@ export async function solveGame(page, activity, variant, evidence) {
           evidence.hints++;
           await activate(button('Продължи'));
         }
-        await wrong(button(label(round.choices.find((item) => item !== round.answer))));
-        await activate(button(label(round.answer)));
+        if (activity.category === 'vehicles') {
+          if (round.choices[0] === round.answer) await activate(button('Следващо'));
+          await wrong(button('Потегли'));
+          await expect(game.getByText('Смени със стрелките.')).toBeVisible();
+          const track = game
+            .getByRole('button', { name: 'Следващо', exact: true })
+            .locator('..');
+          for (
+            let i = 0;
+            i < round.choices.length &&
+            !(await track.getByRole('img', { name: label(round.answer), exact: true }).count());
+            i++
+          )
+            await activate(button('Следващо'));
+          await activate(button('Потегли'));
+        } else if (p.mode === 'recall' && ['food', 'vehicles'].includes(activity.themes[0])) {
+          const index = p.rounds.indexOf(round);
+          const right = (index + variant + round.answer.length) % 2;
+          await wrong(button(right ? 'Вляво' : 'Вдясно'));
+          await activate(button(right ? 'Вдясно' : 'Вляво'));
+        } else {
+          await wrong(button(label(round.choices.find((item) => item !== round.answer))));
+          if (activity.category === 'food') await activate(button('Сервирай'));
+          await activate(button(label(round.answer)));
+          if (activity.category === 'food') await activate(button('Сервирай'));
+        }
         await activate(game.getByRole('button', { name: /^(Продължи|Готово)$/ }));
       }
       break;
@@ -334,6 +421,7 @@ export async function solveGame(page, activity, variant, evidence) {
         'aria-label',
         /Рисунка за оцветяване/,
       );
+      if (activity.id.startsWith('expedition-')) await activate(button('Вълни'));
       await game.getByText('Оцветяване с клавиатура', { exact: true }).click();
       const regions = game.getByRole('combobox');
       const count = await regions.locator('option').count();
@@ -444,13 +532,18 @@ export async function solveGame(page, activity, variant, evidence) {
       const assets = activity.assets;
       if (p.mode === 'turn') {
         for (let i = 0; i < n; i++) {
-          const tile = game.getByRole('button', { name: new RegExp('^' + label(assets[i]) + ' ·') });
-          for (let j = 0; j < 3 && await tile.isEnabled(); j++) await activate(tile);
+          const tile = game.getByRole('button', {
+            name: new RegExp('^' + label(assets[i]) + ' ·'),
+          });
+          for (let j = 0; j < 3 && (await tile.isEnabled()); j++) await activate(tile);
           await expect(tile).toBeDisabled();
         }
       } else if (p.mode === 'glow' || p.mode === 'mirror') {
-        const places = await game.locator('[aria-label$=" свети"]').evaluateAll(nodes =>
-          nodes.map(node => node.getAttribute('aria-label').split(' ')[1]));
+        const places = await game
+          .locator('[aria-label$=" свети"]')
+          .evaluateAll((nodes) =>
+            nodes.map((node) => node.getAttribute('aria-label').split(' ')[1]),
+          );
         expect(places).toHaveLength(n);
         if (p.mode === 'glow') await activate(button('Скрий звездите'));
         for (const place of places) await activate(button('Място ' + place));
@@ -469,12 +562,12 @@ export async function solveGame(page, activity, variant, evidence) {
           await activate(button('Върни ход'));
           await activate(button('Върни ход'));
         }
-        for (const step of [[1], [1,2], [2,2], [3,3], [4,2,3]][n-1])
+        for (const step of [[1], [1, 2], [2, 2], [3, 3], [4, 2, 3]][n - 1])
           await activate(button('Добави ' + step));
       } else if (p.mode === 'bloom') {
         for (let i = 0; i < n; i++) await activate(button(label(assets[i])));
       } else if (p.mode === 'share') {
-        for (let qty = 0; qty < [1,2,2,3,4][n-1]; qty++)
+        for (let qty = 0; qty < [1, 2, 2, 3, 4][n - 1]; qty++)
           for (let i = 1; i <= (n < 3 ? 2 : 3); i++)
             await activate(button('Чиния ' + i + ' · ' + qty));
       } else {

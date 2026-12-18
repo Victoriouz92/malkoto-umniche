@@ -46,3 +46,102 @@
   max-width: 34rem;
   color: var(--activity-ink);
 }
+
+.paper {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 32px;
+  background: var(--c-surface);
+  width: min(90vw, 52rem);
+}
+.paper .canvas {
+  background: transparent;
+  display: block;
+  width: 100%;
+  position: relative;
+}
+.paper[data-scene='night'] {
+  background:
+    radial-gradient(circle at 20% 20%, var(--crayon-yellow) 0 7%, transparent 7.3%),
+    linear-gradient(160deg, var(--cat-vehicles-ink), var(--cat-memory-accent));
+}
+.paper[data-scene='orchard'],
+.paper[data-scene='wood'],
+.paper[data-scene='meadow'] {
+  background:
+    radial-gradient(ellipse at 50% 130%, var(--cat-animals-accent) 0 37%, transparent 37.2%),
+    linear-gradient(var(--cat-letters-bg), var(--cat-animals-bg));
+}
+.paper[data-scene='pond'],
+.paper[data-scene='sea'] {
+  background: linear-gradient(
+    var(--cat-letters-bg) 52%,
+    var(--crayon-teal) 52%,
+    var(--cat-letters-accent)
+  );
+}
+.paper[data-scene='field'] {
+  background: linear-gradient(
+    var(--cat-letters-bg) 38%,
+    var(--cat-shapes-bg) 38%,
+    var(--cat-food-accent)
+  );
+}
+.paper[data-scene='mirror'] {
+  background: linear-gradient(
+    90deg,
+    var(--cat-animals-bg) 49.5%,
+    var(--cat-animals-accent) 49.5% 50.5%,
+    var(--cat-animals-bg) 50.5%
+  );
+}
+.paper[data-scene='sky'] {
+  background: linear-gradient(var(--cat-letters-accent), var(--cat-letters-bg));
+}
+.paper[data-scene='vine'] {
+  background: linear-gradient(145deg, var(--cat-shapes-bg), var(--cat-memory-bg));
+}
+.prop,
+.cursor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.prop {
+  width: min(26%, 12vh);
+  aspect-ratio: 1;
+}
+[data-scene='orchard'] .prop {
+  width: min(82%, 42vh);
+}
+[data-scene='wood'] .prop:has(img) {
+  width: min(32%, 16vh);
+}
+.cursor {
+  display: none;
+  font-size: 32px;
+  background: var(--c-surface);
+  border-radius: 50%;
+}
+.canvas:focus-visible + .cursor {
+  display: block;
+}
+.brushes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.brushes button {
+  min-height: 50px;
+  padding: 8px 14px;
+  border-radius: 26px;
+  font-weight: 900;
+  color: var(--cat-colors-ink);
+  background: var(--cat-colors-bg);
+}
+.brushes button[aria-pressed='true'] {
+  color: var(--cat-colors-bg);
+  background: var(--cat-colors-ink);
+}

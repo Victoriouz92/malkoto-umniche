@@ -75,8 +75,8 @@
 }
 
 .numeralLocked {
-  opacity: .38;
-  filter: grayscale(.35);
+  opacity: 0.38;
+  filter: grayscale(0.35);
   box-shadow: none;
   cursor: default;
 }
@@ -88,4 +88,93 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   text-align: center;
+}
+
+.collect {
+  gap: 14px;
+  text-align: center;
+  color: var(--activity-ink);
+  font-weight: 900;
+}
+.collect h2 {
+  margin: 0;
+  font-size: clamp(22px, 6vw, 32px);
+}
+.adjust,
+.request,
+.bin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 36px;
+}
+.bin {
+  min-height: 110px;
+  width: min(96%, 430px);
+  border-radius: 48% 52% 12px 12px;
+  background: linear-gradient(var(--cat-letters-bg) 32%, var(--cat-animals-bg) 32%);
+  box-shadow: 0 10px var(--cat-animals-accent);
+  padding: 24px 12px 12px;
+  margin-bottom: 12px;
+  gap: 6px;
+}
+[data-bin='basket'] .bin {
+  border-radius: 12px 12px 60px 60px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--cat-food-bg) 0 10px,
+    var(--cat-shapes-bg) 10px 20px
+  );
+  border-top: 12px solid var(--crayon-brown);
+  box-shadow: 0 10px var(--cat-food-accent);
+}
+.bin span {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--c-surface);
+  display: grid;
+  place-items: center;
+}
+.bin span:empty {
+  border: 3px dashed var(--activity-ink);
+}
+.adjust button,
+.check {
+  font-weight: 900;
+  background: var(--activity-ink);
+  color: var(--activity-bg);
+  border-radius: 50%;
+  width: 66px;
+  height: 66px;
+}
+.adjust button:disabled {
+  opacity: 0.55;
+}
+.adjust output {
+  min-width: 2ch;
+}
+.check {
+  border-radius: 32px;
+  width: auto;
+  font-size: 22px;
+  padding: 8px 26px;
+}
+.objects[data-place='vehicles'] {
+  border-bottom: 10px dashed var(--cat-vehicles-ink);
+  background: var(--cat-vehicles-bg);
+  border-radius: 36px 36px 0 0;
+  padding: 16px;
+}
+.objects[data-place='garden'],
+.objects[data-place='ocean'] {
+  background: linear-gradient(transparent 10%, var(--cat-animals-bg));
+  border-radius: 45%;
+  padding: 22px;
+  align-items: center;
+}
+.objects[data-place='ocean'] {
+  background: linear-gradient(var(--cat-letters-bg), var(--crayon-teal));
 }

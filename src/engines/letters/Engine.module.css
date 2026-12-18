@@ -15,15 +15,19 @@
 .grid {
   display: grid;
   width: 100%;
-  gap: clamp(.35rem, 1.5vw, var(--sp-3));
+  gap: clamp(0.35rem, 1.5vw, var(--sp-3));
   grid-template-columns: repeat(var(--letter-columns), minmax(0, var(--tap)));
   justify-content: center;
 }
 
-.grid .letter { width: 100%; }
+.grid .letter {
+  width: 100%;
+}
 
 @media (max-width: 38rem) {
-  .grid { grid-template-columns: repeat(auto-fit, minmax(var(--tap-min), min(18%, var(--tap)))); }
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(var(--tap-min), min(18%, var(--tap))));
+  }
 }
 
 .letter {
@@ -103,4 +107,88 @@
 .instruction strong {
   color: var(--teal-700, #267f78);
   font-size: 1.25em;
+}
+
+.sky {
+  border-radius: 42% 42% 12% 12%;
+  background:
+    radial-gradient(ellipse at 10% 65%, var(--c-surface) 0 11%, transparent 12%),
+    linear-gradient(var(--cat-letters-bg), var(--c-surface));
+  padding: 20px 0 58px;
+}
+.sky .grid {
+  display: flex;
+  gap: 26px;
+}
+.sky .letter {
+  position: relative;
+  width: clamp(78px, 25vw, 120px);
+  height: clamp(96px, 31vw, 150px);
+  border-radius: 52% 52% 55% 55% / 44% 44% 68% 68%;
+  background: var(--cat-food-bg);
+  color: var(--cat-food-ink);
+  box-shadow: inset 6px -10px var(--crayon-yellow);
+  font-size: 44px;
+  font-weight: 900;
+}
+.sky .letter:nth-child(even) {
+  background: var(--cat-colors-bg);
+  color: var(--cat-colors-ink);
+  box-shadow: inset 6px -10px var(--crayon-pink);
+}
+.sky .letter:after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  height: 44px;
+  width: 10px;
+  border-left: 3px solid var(--cat-letters-accent);
+  border-radius: 50%;
+}
+.train {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: 100%;
+}
+.cars {
+  display: flex;
+  gap: 3px;
+  border-bottom: 7px solid var(--crayon-brown);
+  padding-bottom: 6px;
+}
+.cars span {
+  position: relative;
+  text-align: center;
+  width: clamp(35px, 12vw, 62px);
+  padding: 9px 0;
+  background: var(--cat-letters-bg);
+  border-radius: 12px 12px 4px 4px;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--cat-letters-ink);
+  box-shadow: 0 6px var(--cat-letters-accent);
+}
+.cars span[aria-current='true'] {
+  outline: 4px solid var(--c-primary-ink);
+  transform: translateY(-9px);
+}
+.cars span[aria-current='true']::before {
+  content: '▼';
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+}
+.train button {
+  padding: 14px 18px;
+  font-size: 20px;
+  font-weight: 900;
+  border-radius: 20px;
+  color: var(--cat-letters-bg);
+  background: var(--cat-letters-ink);
+}
+.train button + button {
+  background: var(--cat-colors-ink);
+  color: var(--cat-colors-bg);
 }

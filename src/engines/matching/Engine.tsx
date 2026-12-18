@@ -1,3 +1,4 @@
+import { playStyle } from '@/content/playStyle';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
 import { assetLabel } from '@/i18n';
@@ -27,6 +28,7 @@ type Pick = { side: Side; key: string };
  */
 export function MatchingEngine({
   params,
+  activity,
   api,
   onComplete,
   onProgress,
@@ -35,7 +37,13 @@ export function MatchingEngine({
     () => params.pairs.map((pair, i) => ({ ...pair, key: `p${i}` })),
     [params.pairs],
   );
-  const right = useMemo(() => shuffle(left), [left]);
+  const right = useMemo(() => {
+    const mixed = shuffle(left);
+    return mixed.every((p, i) => p === left[i]) ? [...mixed.slice(1), mixed[0]!] : mixed;
+  }, [left]);
+  const style = playStyle(activity);
+  const halves = style === 'halves';
+  const shadow = style === 'shadow';
 
   /** Кое е избрано в момента и от коя колона. */
   const [selected, setSelected] = useState<Pick | null>(null);
@@ -95,12 +103,18 @@ export function MatchingEngine({
 
   const isSelected = (side: Side, key: string) =>
     selected?.side === side && selected.key === key;
-  const isNudging = (side: Side, key: string) =>
-    nudging?.side === side && nudging.key === key;
+  const isNudging = (side: Side, key: string) => nudging?.side === side && nudging.key === key;
 
   return (
     <div className={shared.stage}>
-      <div className={s.columns}>
+      <h2 className={shared.prompt}>
+        {halves
+          ? 'Събери двете половинки.'
+          : shadow
+            ? 'Коя е правилната сянка?'
+            : 'Свържи еднаквите картинки.'}
+      </h2>
+      <div className={cx(s.columns, halves && s.split, shadow && s.theatre)}>
         <div className={s.column}>
           {left.map((pair) => {
             const isMatched = matched.includes(pair.key);

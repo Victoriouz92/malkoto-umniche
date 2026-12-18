@@ -34,7 +34,10 @@ export function PatternEngine({
     [authored, activity.id, variant],
   );
 
-  const answer = params.sequence[params.gapIndex];
+  const double = activity.ageMin >= 5 && params.gapIndex + 1 < params.sequence.length;
+  const [step, setStep] = useState(0);
+  const gap = params.gapIndex + step;
+  const answer = params.sequence[gap];
 
   /** Разсейващите идват от самата редица — всеки вариант е правдоподобен. */
   const options = useMemo<Token[]>(() => {
@@ -57,8 +60,8 @@ export function PatternEngine({
   const finished = useRef(false);
 
   useEffect(() => {
-    onProgress(solved ? 1 : 0);
-  }, [solved, onProgress]);
+    onProgress(solved ? 1 : step / 2);
+  }, [solved, step, onProgress]);
 
   useEffect(() => {
     if (!solved || finished.current) return;
@@ -72,14 +75,14 @@ export function PatternEngine({
       onComplete({
         completed: true,
         durationMs: Date.now() - startedAt.current,
-        correct: 1,
+        correct: double ? 2 : 1,
         attempts: attempts.current,
         hintsUsed: 0,
       });
     }, 1400);
 
     return () => window.clearTimeout(id);
-  }, [solved, api, onComplete]);
+  }, [solved, api, onComplete, double]);
 
   if (!answer) return null;
 
@@ -91,6 +94,10 @@ export function PatternEngine({
       api.sfx('correct');
       api.haptic('success');
       api.announce(tokenLabel(token));
+      if (double && step === 0) {
+        setStep(1);
+        return;
+      }
       setSolved(true);
       window.setTimeout(() => setReveal(true), 500);
       return;
@@ -102,13 +109,14 @@ export function PatternEngine({
   };
 
   /** Показаната редица: дупката се запълва при верен избор, после расте. */
-  const shown = params.sequence.slice(0, solved && reveal ? undefined : params.gapIndex + 1);
+  const shown = params.sequence.slice(0, solved && reveal ? undefined : gap + 1);
 
   return (
     <div className={s.stage}>
-      <div className={p.strip}>
+      <h2 className={s.prompt}>{double ? 'Продължи още два пъти' : 'Кое следва?'}</h2>
+      <div className={p.strip} data-trail={activity.themes[0]}>
         {shown.map((token, i) => {
-          const isGap = i === params.gapIndex;
+          const isGap = i === gap;
           return (
             <div
               key={tokenKey(token, i)}

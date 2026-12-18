@@ -3,14 +3,22 @@ import { assetUrl } from '@/assets/registry';
 import { Shape } from '@/engines/shared/Shape';
 import type { ShapeColor, ShapeName } from '@/engines/shared/shapeNames';
 import { describeCover } from './model';
-import type { CoverSource } from './model';
+import type { Activity } from '@/content/schema/activity';
+import { playStyle } from '@/content/playStyle';
 import s from './Artwork.module.css';
 
 const PALETTES = ['numbers', 'food', 'memory', 'letters', 'colors', 'animals'] as const;
 
 /** Scalable illustrations made from the task itself; no network or paid assets. */
-export function ActivityArtwork({ activity, index }: { activity: CoverSource; index: number }) {
+export function ActivityArtwork({ activity, index }: { activity: Activity; index: number }) {
   const cover = describeCover(activity, index);
+  const style = playStyle(activity);
+  const coverHint = style ? {
+    hunt: 'Запомни къде са двете', swap: 'Избери две фигури', balloon: 'Спукай правилния балон',
+    train: 'Спри на буквата', halves: 'Събери картинката', garage: 'Смени със стрелките',
+    serve: 'Поднеси в чинията', collect: 'Добавяй и връщай', print: 'Точки, вълни или каре',
+    locate: 'Вляво или вдясно?', shadow: 'Чия е сянката?',
+  }[style] : cover.caption;
   const color = PALETTES[index % PALETTES.length]!;
   return (
     <span className={s.artwork} data-layout={cover.layout} style={{
@@ -38,7 +46,7 @@ export function ActivityArtwork({ activity, index }: { activity: CoverSource; in
           <circle cx="207" cy="87" r="31" /><path d="M229 110l25 25" strokeLinecap="round" />
         </g>}
       </svg>
-      <span className={s.caption}>{cover.caption}</span>
+      <span className={s.caption}>{coverHint}</span>
     </span>
   );
 }

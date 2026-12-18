@@ -30,3 +30,26 @@
   font-weight: var(--fw-heavy);
   color: var(--c-ink-faint);
 }
+
+.strip[data-trail='food'] {
+  border-radius: 48px;
+  background: var(--cat-food-bg);
+  border-bottom: 8px solid var(--crayon-brown);
+  box-shadow: none;
+}
+.strip[data-trail='vehicles'] {
+  background: var(--cat-vehicles-bg);
+  border-bottom: 8px dashed var(--cat-vehicles-accent);
+}
+.strip[data-trail='ocean'] {
+  background: var(--cat-letters-bg);
+  border-radius: 60px;
+  border-bottom: 12px solid var(--crayon-teal);
+}
+.strip[data-trail='garden'],
+.strip[data-trail='forest'],
+.strip[data-trail='farm'] {
+  background: linear-gradient(transparent, var(--cat-animals-bg));
+  border-radius: 60px 60px 20px 20px;
+  border-bottom: 10px solid var(--cat-animals-accent);
+}

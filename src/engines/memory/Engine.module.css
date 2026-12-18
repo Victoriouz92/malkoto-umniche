@@ -4,7 +4,9 @@
   justify-content: center;
   grid-template-columns: repeat(var(--memory-columns), minmax(0, var(--tap-lg)));
   width: 100%;
-  max-width: calc(var(--memory-columns) * var(--tap-lg) + (var(--memory-columns) - 1) * var(--tap-gap));
+  max-width: calc(
+    var(--memory-columns) * var(--tap-lg) + (var(--memory-columns) - 1) * var(--tap-gap)
+  );
 }
 
 .card {
@@ -13,7 +15,9 @@
   aspect-ratio: 1;
   border-radius: var(--r-2xl);
   transform-style: preserve-3d;
-  transition: transform var(--dur-fast) var(--ease-settle), opacity var(--dur-fast) var(--ease-out);
+  transition:
+    transform var(--dur-fast) var(--ease-settle),
+    opacity var(--dur-fast) var(--ease-out);
   touch-action: manipulation;
 }
 
@@ -82,13 +86,69 @@
 }
 
 @keyframes pairComplete {
-  0% { transform: scale(.9); }
-  70% { transform: scale(1.07); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.9);
+  }
+  70% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card {
     transition-duration: 1ms;
   }
+}
+
+.quest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+}
+.quest h2 {
+  width: 100%;
+  margin: 0;
+  color: var(--activity-ink);
+}
+.quest button {
+  min-height: 54px;
+  padding: 8px 16px;
+  border-radius: 32px;
+  background: var(--activity-ink);
+  color: var(--activity-bg);
+  font-weight: 900;
+}
+[data-habitat='forest'] .back {
+  border-radius: 80% 10%;
+  background: var(--cat-animals-ink);
+  color: var(--cat-animals-bg);
+}
+[data-habitat='ocean'] .back {
+  border-radius: 50%;
+  background: radial-gradient(var(--cat-letters-ink), var(--crayon-teal));
+  color: var(--cat-letters-bg);
+  border: 4px solid var(--cat-letters-accent);
+}
+[data-habitat='food'] .back {
+  border-radius: 12px 12px 50% 50%;
+  background: var(--cat-food-ink);
+  color: var(--cat-food-bg);
+  border-top: 8px solid var(--cat-food-accent);
+}
+[data-habitat='farm'] .back {
+  border-radius: 50% 50% 4px 4px;
+  background: var(--cat-puzzles-ink);
+  color: var(--crayon-yellow);
+  border-bottom: 7px solid var(--cat-puzzles-accent);
+}
+[data-habitat='garden'] .back {
+  border-radius: 50% 16%;
+  background: var(--cat-colors-ink);
+  color: var(--cat-colors-bg);
 }

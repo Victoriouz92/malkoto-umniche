@@ -1,3 +1,4 @@
+import { playStyle } from '@/content/playStyle';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '@/design-system';
 import { shuffle } from '../shared/random';
@@ -29,6 +30,7 @@ const PROMPT: Record<SequencingParams['kind'], string> = {
  */
 export function SequencingEngine({
   params: authored,
+  activity,
   variant,
   api,
   onComplete,
@@ -46,6 +48,12 @@ export function SequencingEngine({
     [params.items],
   );
 
+  const swap = playStyle(activity) === 'swap';
+  const [order, setOrder] = useState(() => {
+    const initial = items.map((i) => i.order);
+    return initial.every((n, i) => n === i) ? initial.reverse() : initial;
+  });
+  const [selected, select] = useState<number | null>(null);
   const [placed, setPlaced] = useState<number[]>([]);
   const [nudging, setNudging] = useState<string | null>(null);
 
@@ -59,7 +67,8 @@ export function SequencingEngine({
   }, [placed.length, params.items.length, onProgress]);
 
   useEffect(() => {
-    if (finished.current || placed.length === 0 || placed.length !== params.items.length) return;
+    if (finished.current || placed.length === 0 || placed.length !== params.items.length)
+      return;
     finished.current = true;
 
     api.sfx('complete');
@@ -90,6 +99,48 @@ export function SequencingEngine({
     window.setTimeout(() => setNudging(null), 440);
   };
 
+  if (swap)
+    return (
+      <section className={s.stage}>
+        <h2 className={s.prompt}>{PROMPT[params.kind]}</h2>
+        <p>Докосни две фигури, за да разменят местата си.</p>
+        <div className={q.stairs}>
+          {order.map((rank, index) => {
+            const token = params.items[rank]!;
+            return (
+              <button
+                key={index}
+                type="button"
+                aria-pressed={selected === index}
+                aria-label={tokenLabel(token) + ' · място ' + (index + 1)}
+                onClick={() => {
+                  if (selected === null) {
+                    select(index);
+                    api.sfx('pick');
+                    return;
+                  }
+                  select(null);
+                  if (selected === index) return;
+                  const next = order.slice();
+                  next[index] = order[selected]!;
+                  next[selected] = rank;
+                  setOrder(next);
+                  attempts.current++;
+                  api.sfx('snap');
+                  if (next.every((n, i) => n === i)) {
+                    correct.current = attempts.current;
+                    setPlaced(next);
+                  }
+                }}
+              >
+                <TokenView token={token} size="100%" />
+                <span>{index + 1}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    );
   return (
     <div className={s.stage}>
       <p className={s.prompt}>{PROMPT[params.kind]}</p>

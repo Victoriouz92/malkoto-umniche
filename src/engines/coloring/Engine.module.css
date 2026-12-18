@@ -103,3 +103,43 @@
     transition: none;
   }
 }
+
+.patterns {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.patterns button {
+  min-width: 60px;
+  font-size: 16px;
+  font-weight: 900;
+  border-radius: 20px;
+  padding: 8px;
+  background: var(--cat-colors-bg);
+  color: var(--cat-colors-ink);
+}
+.patterns button[aria-pressed='true'] {
+  outline: 4px solid var(--cat-colors-ink);
+}
+.patterns button:before {
+  content: '';
+  display: block;
+  height: 24px;
+  border-radius: 10px;
+  background: var(--cat-colors-accent);
+}
+.patterns [data-pattern='dots']:before {
+  background: radial-gradient(var(--cat-colors-accent) 3px, transparent 4px) 0 0/12px 12px;
+}
+.patterns [data-pattern='waves']:before {
+  background: repeating-radial-gradient(
+    ellipse at bottom,
+    var(--cat-colors-accent) 0 4px,
+    transparent 4px 8px
+  );
+}
+.patterns [data-pattern='checks']:before {
+  background: repeating-conic-gradient(var(--cat-colors-accent) 0 25%, transparent 0 50%) 0
+    0/16px 16px;
+}

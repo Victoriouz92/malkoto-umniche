@@ -41,3 +41,44 @@
 .slot {
   position: relative;
 }
+
+.split {
+  gap: 10px;
+  padding: 12px;
+  background: linear-gradient(90deg, var(--cat-shapes-bg) 50%, var(--cat-puzzles-bg) 50%);
+  border-radius: 36px;
+}
+.split .slot {
+  overflow: hidden;
+  width: clamp(91px, 30vw, 130px);
+  height: clamp(91px, 30vw, 130px);
+  border-radius: 45% 0 0 45%;
+}
+.split .column + .column .slot {
+  border-radius: 0 45% 45% 0;
+}
+.split .column:first-child .slot:not(.matched) img {
+  clip-path: inset(0 50% 0 0);
+  transform: translateX(24%) scale(1.15);
+}
+.split .column + .column .slot:not(.matched) img {
+  clip-path: inset(0 0 0 50%);
+  transform: translateX(-24%) scale(1.15);
+}
+.split .matched,
+.theatre .matched {
+  opacity: 0.75;
+  background: var(--cat-animals-bg);
+}
+.theatre {
+  padding: 20px;
+  background: linear-gradient(90deg, var(--cat-memory-ink), var(--cat-vehicles-ink));
+  border-radius: 62px 62px 16px 16px;
+}
+.theatre .slot {
+  border-radius: 50%;
+  background: var(--cat-shapes-bg);
+}
+.theatre .matched img {
+  filter: none;
+}
