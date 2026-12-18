@@ -33,3 +33,34 @@
   background: var(--c-surface);
   padding: var(--sp-1);
 }
+
+.stairs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 10px solid var(--crayon-brown);
+  padding-bottom: 8px;
+}
+.stairs button {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  width: clamp(54px, 18vw, 112px);
+  height: clamp(104px, 30vw, 155px);
+  justify-items: center;
+  align-items: center;
+  background: var(--cat-shapes-bg);
+  border-radius: 40px 40px 12px 12px;
+  color: var(--cat-shapes-ink);
+  font-weight: 900;
+  font-size: 24px;
+  padding-bottom: 8px;
+}
+.stairs button[aria-pressed='true'] {
+  outline: 4px solid var(--cat-shapes-ink);
+  transform: translateY(-8px);
+}
+.stairs button > span:first-child,
+.stairs button > svg {
+  width: 100%;
+  max-height: 18vw;
+  aspect-ratio: 1;
+}

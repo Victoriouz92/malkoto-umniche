@@ -1,3 +1,4 @@
+import { playStyle } from '@/content/playStyle';
 import { useEffect, useRef, useState } from 'react';
 import { loadLineart } from '@/assets/registry';
 import { cx } from '@/design-system';
@@ -30,10 +31,13 @@ type Drawing = ReturnType<typeof findRegions> & {
 /** Bucket fill uses visible closed outlines, never shared SVG colour groups. */
 export function ColoringEngine({
   params,
+  activity,
   api,
   onComplete,
   onProgress,
 }: EngineProps<ColoringParams>) {
+  const patterned = playStyle(activity) === 'print';
+  const [texture, setTexture] = useState(patterned ? 'dots' : 'plain');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef<Drawing>();
   const history = useRef<{ region: number; previous: string | undefined }[]>([]);
@@ -46,7 +50,9 @@ export function ColoringEngine({
   const [revision, setRevision] = useState(0);
   const [selectedRegion, setSelectedRegion] = useState(1);
   const [keyboardMode, setKeyboardMode] = useState(false);
-  const palette = [...new Set(params.limitedPalette ? params.palette : [...params.palette, ...CRAYONS])];
+  const palette = [
+    ...new Set(params.limitedPalette ? params.palette : [...params.palette, ...CRAYONS]),
+  ];
 
   useEffect(() => {
     let cancelled = false;
@@ -95,14 +101,28 @@ export function ColoringEngine({
     const ctx = canvasRef.current?.getContext('2d');
     if (!model || !ctx) return;
     const swatch = document.createElement('canvas').getContext('2d')!;
-    swatch.fillStyle = color ?? 'white';
+    const [paint, pattern] = color?.split('|') ?? [];
+    swatch.fillStyle = paint ?? 'white';
     swatch.fillRect(0, 0, 1, 1);
     const rgb = swatch.getImageData(0, 0, 1, 1).data;
     const frame = ctx.getImageData(0, 0, SIZE, SIZE);
     for (const p of model.regions[region - 1] ?? []) {
+      const x = p % SIZE,
+        y = Math.floor(p / SIZE);
+      const highlight =
+        pattern === 'dots'
+          ? Math.hypot((x % 45) - 22, (y % 45) - 22) < 9
+          : pattern === 'waves'
+            ? (y + 14 * Math.sin(x / 34)) % 52 < 11
+            : pattern === 'checks'
+              ? Math.floor(x / 36) % 2 === Math.floor(y / 36) % 2
+              : false;
       for (let c = 0; c < 3; c++) {
         // Preserve original edge shading, even when repainting a black region.
-        frame.data[p * 4 + c] = Math.round((model.original.data[p * 4 + c]! * rgb[c]!) / 255);
+        frame.data[p * 4 + c] = Math.round(
+          (model.original.data[p * 4 + c]! * (highlight ? 145 + rgb[c]! * 0.43 : rgb[c]!)) /
+            255,
+        );
       }
     }
     ctx.putImageData(frame, 0, 0);
@@ -116,9 +136,10 @@ export function ColoringEngine({
     const canvas = canvasRef.current;
     if (!ready || !model || !canvas || finished.current || region <= 0) return;
     const color = getComputedStyle(canvas).getPropertyValue(`--crayon-${crayon}`).trim();
-    if (!color || model.colors.get(region) === color) return;
+    const fill = color + '|' + texture;
+    if (!color || model.colors.get(region) === fill) return;
     history.current.push({ region, previous: model.colors.get(region) });
-    renderRegion(region, color);
+    renderRegion(region, fill);
     taps.current++;
     api.sfx('drop');
   }
@@ -130,6 +151,26 @@ export function ColoringEngine({
     <div className={shared.stage}>
       <p className={s.instruction}>Избери цвят и докосни вътре в очертанията.</p>
       {error && <p role="alert">Рисунката не се зареди. Отвори играта отново.</p>}
+      {patterned && (
+        <div className={s.patterns} role="group" aria-label="Шарка">
+          {Object.entries({
+            dots: 'Точки',
+            waves: 'Вълни',
+            checks: 'Каре',
+            plain: 'Гладко',
+          }).map(([id, name]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={texture === id}
+              data-pattern={id}
+              onClick={() => setTexture(id)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className={s.canvas}>
         <canvas
           ref={canvasRef}

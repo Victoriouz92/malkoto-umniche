@@ -1,3 +1,4 @@
+import { playStyle } from '@/content/playStyle';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Asset } from '@/assets/Asset';
@@ -21,10 +22,20 @@ type Card = { key: string; asset: string };
  *   • няма брояч на ходовете и няма ограничение във времето
  */
 export function MemoryEngine(props: EngineProps<MemoryParams>) {
-  return props.params.mode === 'pairs' ? <PairsEngine {...props} /> : <RecallEngine {...props} />;
+  return props.params.mode === 'pairs' ? (
+    <PairsEngine {...props} />
+  ) : (
+    <RecallEngine {...props} />
+  );
 }
 
-function PairsEngine({ params, api, onComplete, onProgress }: EngineProps<MemoryParams>) {
+function PairsEngine({
+  params,
+  activity,
+  api,
+  onComplete,
+  onProgress,
+}: EngineProps<MemoryParams>) {
   const cards = useMemo<Card[]>(
     () =>
       shuffle(
@@ -36,16 +47,36 @@ function PairsEngine({ params, api, onComplete, onProgress }: EngineProps<Memory
     [params.items],
   );
 
+  const hunt = playStyle(activity) === 'hunt';
+  const [preview, setPreview] = useState(hunt);
+  const [miss, setMiss] = useState<string | null>(null);
+  const theme = activity.themes[0]!;
+  const symbols: Record<string, string> = {
+    forest: '☘',
+    ocean: '◉',
+    garden: '✿',
+    farm: '☀',
+    food: '♥',
+    vehicles: '⚑',
+    pets: '★',
+  };
   const [open, setOpen] = useState<string[]>([]);
   const [matched, setMatched] = useState<string[]>([]);
   const [locked, setLocked] = useState(false);
 
   const startedAt = useRef(Date.now());
   const attempts = useRef(0);
+  const hints = useRef(0);
   const finished = useRef(false);
 
   const columns = cards.length <= 4 ? 2 : 4;
-  const pairsFound = matched.length / 2;
+  const pairsFound = Math.floor(matched.length / 2);
+  const target = params.items[pairsFound];
+  useEffect(() => {
+    if (!miss) return;
+    const timer = window.setTimeout(() => setMiss(null), 950);
+    return () => window.clearTimeout(timer);
+  }, [miss]);
 
   useEffect(() => {
     onProgress(pairsFound / params.items.length);
@@ -71,7 +102,10 @@ function PairsEngine({ params, api, onComplete, onProgress }: EngineProps<Memory
     }
 
     // Пауза, за да успее детето да погледне, после меко обръщане назад.
-    const flipDelay = api.ageBand === 'toddler' ? Math.min(params.flipBackMs, 1300) : Math.min(params.flipBackMs, 850);
+    const flipDelay =
+      api.ageBand === 'toddler'
+        ? Math.min(params.flipBackMs, 1300)
+        : Math.min(params.flipBackMs, 850);
     const id = window.setTimeout(() => {
       api.sfx('soften');
       setOpen([]);
@@ -90,25 +124,61 @@ function PairsEngine({ params, api, onComplete, onProgress }: EngineProps<Memory
     onComplete({
       completed: true,
       durationMs: Date.now() - startedAt.current,
-      correct: params.items.length,
+      correct: hunt ? cards.length : params.items.length,
       attempts: attempts.current,
-      hintsUsed: 0,
+      hintsUsed: hints.current,
     });
-  }, [matched.length, cards.length, api, onComplete, params.items.length]);
+  }, [matched.length, cards.length, api, onComplete, params.items.length, hunt]);
 
   const flip = (card: Card) => {
     if (locked || open.includes(card.key) || matched.includes(card.key)) return;
+    if (hunt) {
+      if (preview || miss) return;
+      attempts.current++;
+      if (card.asset === target) {
+        api.sfx('correct');
+        setMatched((old) => [...old, card.key]);
+      } else {
+        api.sfx('soften');
+        setMiss(card.key);
+      }
+      return;
+    }
     api.sfx('tap');
     setOpen((current) => (current.length < 2 ? [...current, card.key] : current));
   };
 
   return (
-    <div className={shared.stage}>
-      <h2>Открий {params.items.length} еднакви двойки</h2>
-      <p>Обръщай по две карти и запомняй местата им.</p>
+    <div className={shared.stage} data-habitat={theme}>
+      {hunt ? (
+        <div className={s.quest}>
+          <h2>{preview ? 'Запомни местата' : 'Открий и двете'}</h2>
+          {target && <Asset id={target} label={assetLabel(target)} size={70} />}
+          <button
+            type="button"
+            onClick={() => {
+              setMiss(null);
+              if (!preview) hints.current++;
+              setPreview(!preview);
+              api.sfx('tap');
+            }}
+          >
+            {preview ? 'Скрий картите' : 'Погледни пак'}
+          </button>
+        </div>
+      ) : (
+        <>
+          <h2>Открий {params.items.length} еднакви двойки</h2>
+          <p>Обръщай по две карти и запомняй местата им.</p>
+        </>
+      )}
       <div className={s.board} style={{ '--memory-columns': columns } as CSSProperties}>
         {cards.map((card) => {
-          const isOpen = open.includes(card.key) || matched.includes(card.key);
+          const isOpen =
+            preview ||
+            miss === card.key ||
+            open.includes(card.key) ||
+            matched.includes(card.key);
           const isMatched = matched.includes(card.key);
 
           return (
@@ -116,6 +186,7 @@ function PairsEngine({ params, api, onComplete, onProgress }: EngineProps<Memory
               key={card.key}
               type="button"
               className={cx(s.card, isOpen && s.cardOpen, isMatched && s.matched)}
+              disabled={preview || isMatched}
               onClick={() => flip(card)}
               aria-label={isOpen ? assetLabel(card.asset) : 'скрита карта'}
               aria-pressed={isOpen}
@@ -123,12 +194,14 @@ function PairsEngine({ params, api, onComplete, onProgress }: EngineProps<Memory
               {isMatched ? (
                 <span className={s.completedFace}>
                   <Asset id={card.asset} size="100%" />
-                  <span className={s.check} aria-hidden="true">✓</span>
+                  <span className={s.check} aria-hidden="true">
+                    ✓
+                  </span>
                 </span>
               ) : (
                 <>
                   <span className={cx(s.face, s.back)} aria-hidden="true">
-                    ?
+                    {symbols[theme] ?? '?'}
                   </span>
                   <span className={cx(s.face, s.front)}>
                     <Asset id={card.asset} size="100%" />

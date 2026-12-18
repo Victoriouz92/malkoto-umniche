@@ -69,3 +69,34 @@
   width: calc(var(--tap) * 0.7);
   height: calc(var(--tap) * 0.7);
 }
+
+.arena[data-compare='size'] {
+  align-items: end;
+  border-bottom: 12px solid var(--crayon-brown);
+  padding-bottom: 8px;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 28px,
+    var(--cat-shapes-bg) 28px 32px
+  );
+}
+[data-compare='size'] .side {
+  background: transparent;
+  box-shadow: none;
+  padding: 4px;
+}
+[data-compare='size'] .unit {
+  width: min(30vw, 150px);
+  height: min(30vw, 150px);
+}
+[data-compare='size'] .unit > span {
+  transform-origin: bottom;
+}
+[data-compare='size'] .sideWin {
+  background: var(--cat-animals-bg);
+}
+[data-compare='count'] .side {
+  border-radius: 18px 18px 45px 45px;
+  background: var(--cat-numbers-bg);
+  border-bottom: 9px solid var(--cat-numbers-accent);
+}

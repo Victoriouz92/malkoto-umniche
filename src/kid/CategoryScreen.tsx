@@ -1,3 +1,4 @@
+import {playStyle,styleNames} from '@/content/playStyle';
 import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -18,6 +19,7 @@ import { ActivityArtwork } from './covers/ActivityArtwork';
 import s from './kid.module.css';
 
 const PLAY_TYPES: Record<string, string> = {
+  ...styleNames,
   puzzle: 'Пъзели', memory: 'Двойки', matching: 'Свързване', sorting: 'Групиране',
   coloring: 'Оцветяване', counting: 'Броене', pattern: 'Редици',
   'odd-one-out': 'Открий различното', compare: 'Сравняване', sequencing: 'Подреждане',
@@ -49,6 +51,8 @@ const PLAY_TYPES: Record<string, string> = {
 
 function playType(activity: Activity): string {
   const { engine, params } = activity;
+  const style = playStyle(activity);
+  if (style) return style;
   const type = engine + ':' + String(params.mode);
   return Object.hasOwn(PLAY_TYPES, type) ? type : engine;
 }

@@ -1,3 +1,4 @@
+import { studios, stamp } from './studio';
 import { useEffect, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
 import { Button, cx } from '@/design-system';
@@ -26,7 +27,12 @@ export function DrawingEngine({
   onProgress,
 }: EngineProps<DrawingParams>) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const drawing = useRef(false);
+  const pointer = useRef<number | null>(null);
+  const previous = useRef({ x: 0, y: 0 });
+  const reference = params.reference ?? '';
+  const studio = studios[reference];
+  const [special, setSpecial] = useState(Boolean(studio));
+  const [cursor, setCursor] = useState({ x: 50, y: 50 });
   const strokes = useRef(0);
   const startedAt = useRef(Date.now());
   const finished = useRef(false);
@@ -40,7 +46,9 @@ export function DrawingEngine({
       ...params.palette.filter((name) => name !== 'black'),
       ...CRAYONS.filter((name) => name !== 'black' && !params.palette.includes(name)),
     ]),
-  ].slice(0, paletteLimit - 1).concat('black' as const);
+  ]
+    .slice(0, paletteLimit - 1)
+    .concat('black' as const);
 
   /** Платното следва размера си на екрана, за да не е размазано. */
   useEffect(() => {
@@ -62,46 +70,64 @@ export function DrawingEngine({
     return styles.getPropertyValue(`--crayon-${name}`).trim();
   };
 
-  const at = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  };
-
-  const begin = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const ctx = canvasRef.current?.getContext('2d');
-    if (!ctx) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drawing.current = true;
-    strokes.current += 1;
-
-    const p = at(e);
-    ctx.strokeStyle = colorOf(crayon);
+  // Keep the original backing store after rotation. Resizing it would erase the drawing.
+  function point(canvas: HTMLCanvasElement, u: number, v: number) {
+    const scale = canvas.getContext('2d')?.getTransform().a ?? 1;
+    return { x: (u * canvas.width) / scale, y: (v * canvas.height) / scale };
+  }
+  function paint(p: { x: number; y: number }, start: boolean) {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const last = start ? p : previous.current;
+    ctx.fillStyle = ctx.strokeStyle = colorOf(crayon);
     ctx.lineWidth = width;
     ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    // Една точка е също рисунка — тапът трябва да остави следа.
-    ctx.lineTo(p.x + 0.01, p.y);
-    ctx.stroke();
-
-    if (!dirty) {
-      setDirty(true);
-      api.sfx('pick');
+    const line = (flip: boolean, offset: number) => {
+      const map = (x: number) => (flip ? canvas.width / ctx.getTransform().a - x : x);
+      ctx.beginPath();
+      ctx.moveTo(map(last.x), last.y + offset);
+      ctx.lineTo(map(p.x) + 0.01, p.y + offset);
+      ctx.stroke();
+    };
+    if (!special) line(false, 0);
+    else if (reference === 'nature.leaf') {
+      line(false, 0);
+      line(true, 0);
+    } else if (reference === 'vehicle.tractor') {
+      ctx.lineWidth = width / 2;
+      line(false, -width * 0.6);
+      line(false, width * 0.6);
+    } else {
+      if (!start && Math.hypot(p.x - last.x, p.y - last.y) < 14 + width * 0.65) return;
+      stamp(ctx, reference, p.x, p.y, width);
     }
-  };
-
-  const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!drawing.current) return;
-    const ctx = canvasRef.current?.getContext('2d');
-    if (!ctx) return;
-    const p = at(e);
-    ctx.lineTo(p.x, p.y);
-    ctx.stroke();
-  };
-
-  const end = () => {
-    drawing.current = false;
+    previous.current = p;
+    if (start) {
+      strokes.current++;
+      api.sfx('pick');
+      setDirty(true);
+    }
+  }
+  function draw(e: React.PointerEvent<HTMLCanvasElement>, start: boolean) {
+    if (start) {
+      if (pointer.current !== null) return;
+      pointer.current = e.pointerId;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    if (pointer.current !== e.pointerId) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    paint(
+      point(
+        e.currentTarget,
+        (e.clientX - box.left) / box.width,
+        (e.clientY - box.top) / box.height,
+      ),
+      start,
+    );
+  }
+  const end = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (pointer.current === e.pointerId) pointer.current = null;
   };
 
   const clear = () => {
@@ -130,20 +156,72 @@ export function DrawingEngine({
 
   return (
     <div className={s.stage}>
-      {params.prompt ? <div className={d.inspiration}>
-        {params.reference ? <Asset id={params.reference} size={68} /> : null}
-        <p>{params.prompt}</p>
-      </div> : null}
-      <canvas
-        ref={canvasRef}
-        className={d.canvas}
-        onPointerDown={begin}
-        onPointerMove={move}
-        onPointerUp={end}
-        onPointerCancel={end}
-        role="img"
-        aria-label={t('cat.colors')}
-      />
+      {params.prompt ? (
+        <div className={d.inspiration}>
+          {params.reference ? <Asset id={params.reference} size={68} /> : null}
+          <p>{params.prompt}</p>
+        </div>
+      ) : null}
+      {studio && (
+        <div className={d.brushes}>
+          <button type="button" aria-pressed={special} onClick={() => setSpecial(true)}>
+            {studio.tool}
+          </button>
+          <button type="button" aria-pressed={!special} onClick={() => setSpecial(false)}>
+            Молив
+          </button>
+        </div>
+      )}
+      <div className={d.paper} data-scene={studio?.backdrop}>
+        {studio && (
+          <span
+            className={d.prop}
+            aria-hidden
+            style={{ left: studio.x + '%', top: studio.y + '%' }}
+          >
+            <Asset id={studio.prop} size="100%" />
+          </span>
+        )}
+        <canvas
+          ref={canvasRef}
+          className={d.canvas}
+          onPointerDown={(e) => draw(e, true)}
+          onPointerMove={(e) => draw(e, false)}
+          onLostPointerCapture={end}
+          tabIndex={0}
+          onKeyDown={(e) => {
+            const delta: Record<string, [number, number]> = {
+              ArrowLeft: [-5, 0],
+              ArrowRight: [5, 0],
+              ArrowUp: [0, -5],
+              ArrowDown: [0, 5],
+            };
+            const step = delta[e.key];
+            if (step) {
+              e.preventDefault();
+              setCursor(({ x, y }) => ({
+                x: Math.max(3, Math.min(97, x + step[0])),
+                y: Math.max(3, Math.min(97, y + step[1])),
+              }));
+            }
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault();
+              paint(point(e.currentTarget, cursor.x / 100, cursor.y / 100), true);
+            }
+          }}
+          onPointerUp={end}
+          onPointerCancel={end}
+          role="img"
+          aria-label="Рисувай със стрелките и интервал"
+        />
+        <span
+          className={d.cursor}
+          aria-hidden
+          style={{ left: cursor.x + '%', top: cursor.y + '%' }}
+        >
+          ⊕
+        </span>
+      </div>
 
       <div className={c.palette} role="radiogroup" aria-label={t('cat.colors')}>
         {palette.map((name) => (

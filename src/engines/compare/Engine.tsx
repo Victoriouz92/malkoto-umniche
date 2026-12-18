@@ -107,7 +107,11 @@ export function CompareEngine({
     return (
       <button
         type="button"
-        className={cx(c.side, answered && isWinner && c.sideWin, answered && !isWinner && c.sideDim)}
+        className={cx(
+          c.side,
+          answered && isWinner && c.sideWin,
+          answered && !isWinner && c.sideDim,
+        )}
         onClick={() => pick(side)}
         aria-label={`${side === 'left' ? 'лявата' : 'дясната'} страна`}
       >
@@ -125,7 +129,7 @@ export function CompareEngine({
   return (
     <div className={s.stage}>
       <p className={s.prompt}>{PROMPT[params.mode][params.ask]}</p>
-      <div className={c.arena}>
+      <div className={c.arena} data-compare={params.mode}>
         {renderSide('left')}
         <span className={c.versus} aria-hidden="true" />
         {renderSide('right')}

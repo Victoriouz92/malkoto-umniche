@@ -1,3 +1,4 @@
+import { playStyle } from '@/content/playStyle';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
 import { assetLabel } from '@/i18n';
@@ -31,16 +32,18 @@ export function CountingEngine({
   // неговите параметри може да се смени, без задачата да стане друга.
   const params = useMemo(
     () =>
-      variant === 0
-        ? authored
-        : countingVariant(authored, variantRandom(activity.id, variant)),
+      variant === 0 ? authored : countingVariant(authored, variantRandom(activity.id, variant)),
     [authored, activity.id, variant],
   );
 
+  const makeSet = playStyle(activity) === 'collect';
   const [roundIndex, setRoundIndex] = useState(0);
   const [counted, setCounted] = useState<number[]>([]);
   const [answered, setAnswered] = useState<number | null>(null);
 
+  const [hint, setHint] = useState('');
+  const pending = useRef<number>();
+  useEffect(() => () => window.clearTimeout(pending.current), []);
   const startedAt = useRef(Date.now());
   const attempts = useRef(0);
   const correct = useRef(0);
@@ -78,10 +81,12 @@ export function CountingEngine({
   };
 
   const answer = (value: number) => {
-    if (answered !== null || (params.guided && counted.length < round.count)) return;
+    if (answered !== null || (!makeSet && params.guided && counted.length < round.count))
+      return;
     attempts.current += 1;
 
     if (value !== round.count) {
+      if (makeSet) setHint(value < round.count ? 'Добави още.' : 'Върни един.');
       api.sfx('soften');
       return;
     }
@@ -91,7 +96,7 @@ export function CountingEngine({
     api.sfx('correct');
     api.haptic('success');
 
-    window.setTimeout(() => {
+    pending.current = window.setTimeout(() => {
       const nextIndex = roundIndex + 1;
 
       if (nextIndex >= params.rounds.length) {
@@ -112,12 +117,71 @@ export function CountingEngine({
       setRoundIndex(nextIndex);
       setCounted([]);
       setAnswered(null);
+      setHint('');
     }, 900);
   };
 
+  if (makeSet) {
+    const food = activity.themes[0] === 'food';
+    return (
+      <section className={cx(shared.stage, s.collect)} data-bin={food ? 'basket' : 'barn'}>
+        <h2>{food ? 'Напълни кошницата' : 'Събери на поляната'}</h2>
+        <div className={s.request}>
+          <Asset id={round.asset} size={62} />
+          <strong>× {round.count}</strong>
+        </div>
+        <div className={s.bin} aria-live="polite">
+          {Array.from(
+            { length: Math.max(counted.length, params.guided ? round.count : 0) },
+            (_, i) => (
+              <span key={i}>
+                {i < counted.length ? <Asset id={round.asset} size={46} /> : null}
+              </span>
+            ),
+          )}
+        </div>
+        <div className={s.adjust}>
+          <button
+            type="button"
+            aria-label="Върни един"
+            disabled={!counted.length || answered !== null}
+            onClick={() => {
+              setCounted(counted.slice(1));
+              setHint('');
+              api.sfx('drop');
+            }}
+          >
+            −
+          </button>
+          <output>{counted.length}</output>
+          <button
+            type="button"
+            aria-label="Добави един"
+            disabled={counted.length >= round.count + 1 || answered !== null}
+            onClick={() => {
+              setCounted([...counted, 1]);
+              setHint('');
+              api.sfx('pick');
+            }}
+          >
+            ＋
+          </button>
+        </div>
+        <button
+          type="button"
+          className={s.check}
+          disabled={answered !== null}
+          onClick={() => answer(counted.length)}
+        >
+          Провери
+        </button>
+        <div role="status">{answered !== null ? 'Точно толкова!' : hint}</div>
+      </section>
+    );
+  }
   return (
     <div className={shared.stage}>
-      <div className={s.objects}>
+      <div className={s.objects} data-place={activity.themes[0]}>
         {Array.from({ length: round.count }, (_, i) => (
           <button
             key={i}
@@ -132,9 +196,11 @@ export function CountingEngine({
         ))}
       </div>
 
-      {params.guided && <output className={s.tally} aria-live="polite">
-        {counted.length > 0 ? counted.length : ''}
-      </output>}
+      {params.guided && (
+        <output className={s.tally} aria-live="polite">
+          {counted.length > 0 ? counted.length : ''}
+        </output>
+      )}
 
       <div className={s.choices}>
         {choices.map((value) => (
@@ -155,7 +221,11 @@ export function CountingEngine({
       </div>
       {params.guided && counted.length < round.count ? (
         <p className={s.countHint}>Докосни всеки предмет, докато броиш.</p>
-      ) : <p className={s.countHint}>Колко са общо? Можеш да отбелязваш предметите, докато броиш.</p>}
+      ) : (
+        <p className={s.countHint}>
+          Колко са общо? Можеш да отбелязваш предметите, докато броиш.
+        </p>
+      )}
     </div>
   );
 }
