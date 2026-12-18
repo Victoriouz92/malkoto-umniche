@@ -524,11 +524,23 @@ test('sound effects follow the SFX setting and never pile up', async ({ page }) 
   await openMenu(page, { sound: true });
   await settled(page);
   const again = await pointOn(page, 100, 185);
+  // Sample throughout the reaction, including the delayed active phase.
+  await page.evaluate(() => {
+    window.voicePeak = 0;
+    window.voiceSample = setInterval(() => {
+      window.voicePeak = Math.max(window.voicePeak, window.__mascot.voices());
+    }, 16);
+  });
   let peak = 0;
   for (let i = 0; i < 8; i++) {
     await page.mouse.click(again.x, again.y);
     peak = Math.max(peak, await page.evaluate(() => window.__mascot.voices()));
   }
+  await page.waitForTimeout(900);
+  peak = Math.max(peak, await page.evaluate(() => {
+    clearInterval(window.voiceSample);
+    return window.voicePeak;
+  }));
   expect(peak).toBeLessThanOrEqual(2);
   if ((await page.evaluate(() => window.__mascot.audioState())) === 'running') expect(peak).toBeGreaterThan(0);
 });
@@ -624,13 +636,35 @@ test('offline: the panda lives in the installed app without a network', async ({
   await context.setOffline(false);
 });
 
-test('performance: repeated menu navigation leaks no loops, listeners or nodes', async ({ page }) => {
+test('performance: repeated menu navigation leaks no loops, listeners or nodes', async ({ page, browserName }) => {
   test.setTimeout(120000);
   await page.setViewportSize({ width: 1280, height: 800 });
   await openMenu(page);
   await settled(page);
-  const cdp = await page.context().newCDPSession(page);
+  // Chromium exposes native listener counts. Track explicit registrations
+  // during navigation in engines without the DevTools protocol.
+  const cdp = browserName === 'chromium' ? await page.context().newCDPSession(page) : null;
+  if (!cdp) await page.evaluate(() => {
+    const active = new Map();
+    const add = window.addEventListener;
+    const remove = window.removeEventListener;
+    const key = (type, options) => type + ':' + Boolean(typeof options === 'boolean' ? options : options?.capture);
+    window.addEventListener = function(type, fn, options) {
+      const id = key(type, options);
+      if (!options?.once && fn) {
+        if (!active.has(id)) active.set(id, new Set());
+        active.get(id).add(fn);
+      }
+      return add.call(this,type,fn,options);
+    };
+    window.removeEventListener = function(type, fn, options) {
+      active.get(key(type,options))?.delete(fn);
+      return remove.call(this,type,fn,options);
+    };
+    window.listenerCount = () => [...active.values()].reduce((sum,set)=>sum+set.size,0);
+  });
   const listeners = async () => {
+    if (!cdp) return page.evaluate(() => window.listenerCount());
     const { result } = await cdp.send('Runtime.evaluate', { expression: 'window' });
     const { listeners: all } = await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId });
     return all.length;
