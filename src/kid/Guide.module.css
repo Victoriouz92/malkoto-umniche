@@ -1,0 +1,90 @@
+.help,
+.actions button {
+  background: var(--activity-ink);
+  color: var(--activity-bg);
+  border-radius: 2rem;
+  font-weight: 900;
+  min-height: 48px;
+  cursor: pointer;
+}
+.help {
+  width: 48px;
+  flex: none;
+  font-size: 1.55rem;
+}
+.modal {
+  margin: auto;
+  padding: clamp(12px, 4vw, 36px);
+  max-width: min(94vw, 30rem);
+  max-height: 95dvh;
+  text-align: center;
+  border: none;
+  border-radius: 2rem;
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+.modal::backdrop {
+  background: color-mix(in srgb, var(--crayon-black) 54%, transparent);
+}
+.modal p {
+  font-size: clamp(1.1rem, 4vw, 1.45rem);
+  font-weight: 900;
+  margin: 0;
+}
+.example,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.example {
+  margin: 18px auto;
+  font-size: clamp(1.65rem, 7vw, 2.4rem);
+  font-weight: 900;
+}
+.example span {
+  padding: 5px;
+  border-radius: 1rem;
+  background: var(--activity-bg);
+  color: var(--activity-ink);
+}
+.example span:last-child {
+  outline: 3px solid var(--activity-ink);
+}
+.actions button {
+  padding: 8px 18px;
+  font-size: 1.1rem;
+}
+.actions button:first-child:not(:only-child) {
+  background: var(--activity-bg);
+  color: var(--activity-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-reduced-motion])) .example span {
+    animation: point 0.8s ease both;
+  }
+}
+@keyframes point {
+  50% {
+    transform: translateY(-8px) scale(1.14);
+    box-shadow: 0 6px var(--crayon-orange);
+  }
+}
+:global(.playful-game) [data-example='true'] {
+  outline: 5px solid var(--crayon-orange);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px var(--activity-ink);
+}
+
+.help[data-prompt='true'],
+:global(.playful-game)[data-scaffold='retry'] [data-guide='true']:not(:disabled),
+:global(.playful-game)[data-scaffold='early'] [data-counted='true'] {
+  outline: 4px solid var(--crayon-orange);
+  outline-offset: 1px;
+}
+:global(.playful-game)[data-scaffold='retry']
+  [data-guide='true']:not(:disabled)
+  ~ [data-guide='true'] {
+  outline: none;
+}
