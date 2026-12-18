@@ -52,6 +52,13 @@ export default tseslint.config(
     rules: { 'no-restricted-syntax': 'off' },
   },
 
+  // node:test registers tests through returned promises by design.
+  {
+    files: ['tests/unit/**/*.ts'],
+    languageOptions: { globals: globals.node },
+    rules: { '@typescript-eslint/no-floating-promises': 'off', 'no-restricted-syntax': 'off' },
+  },
+
   {
     files: ['scripts/**/*.mjs'],
     ...tseslint.configs.disableTypeChecked,

@@ -43,6 +43,8 @@ const stateSchema = z.object({
     music: z.boolean(),
     voice: z.boolean(),
     reducedMotion: z.boolean(),
+    // По-стари записи и резервни копия нямат полето: пандата е включена.
+    mascot: z.boolean().default(true),
     theme: z.enum(['system', 'light', 'dark']),
     limits: z.object({
       dailyMin: counter.nullable(),

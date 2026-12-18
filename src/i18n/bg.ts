@@ -279,6 +279,7 @@ export const bg = {
   'parent.voice.listen': 'Чуй',
   'parent.voice.micError': 'Не успях да използвам микрофона. Провери разрешението на браузъра.',
   'parent.settings.motion': 'Намалени анимации',
+  'parent.settings.mascot': 'Пандата в менютата',
   'parent.settings.theme': 'Тъмна тема',
 
   'parent.note.label': 'Защо е полезно',

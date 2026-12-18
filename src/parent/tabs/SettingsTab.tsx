@@ -51,6 +51,12 @@ export function SettingsTab() {
             onChange={(on) => updateSettings({ reducedMotion: on })}
           />
           <Toggle
+            label={t('parent.settings.mascot')}
+            hint="Червената панда се разхожда в детските менюта и отговаря на докосване. Не се появява по време на игра."
+            checked={settings.mascot}
+            onChange={(on) => updateSettings({ mascot: on })}
+          />
+          <Toggle
             label={t('parent.settings.theme')}
             checked={settings.theme === 'dark'}
             // Самото прилагане живее в App.tsx, за да важи и след

@@ -1,0 +1,205 @@
+/* ── Rig paint ─────────────────────────────────────────────────── */
+.rig {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.rig * {
+  vector-effect: non-scaling-stroke;
+}
+.stopFurLight { stop-color: var(--panda-fur-light); }
+.stopFur { stop-color: var(--panda-fur); }
+.stopFurShade { stop-color: var(--panda-fur-shade); }
+.stopHoodieLight { stop-color: var(--panda-hoodie-light); }
+.stopHoodie { stop-color: var(--panda-hoodie); }
+.stopLimb { stop-color: var(--panda-limb); }
+.stopLimbShade { stop-color: var(--panda-limb-shade); }
+.stopShadow { stop-color: var(--panda-shadow); }
+.stopShadowEdge { stop-color: var(--panda-shadow); stop-opacity: 0; }
+
+.fur { fill: var(--panda-fur); }
+.furEdge { stroke: var(--panda-fur-shade); stroke-width: 1.2; }
+.cream { fill: var(--panda-cream); }
+.creamFaint { fill: var(--panda-cream); opacity: 0.55; }
+.mark { fill: var(--panda-mark); }
+.markStroke { stroke: var(--panda-mark); fill: none; stroke-linecap: round; }
+.earInner { fill: var(--panda-ear-inner); }
+.hoodieEdge { stroke: var(--panda-hoodie-shade); stroke-width: 1.2; }
+.hoodieShade { fill: var(--panda-hoodie-shade); }
+.hoodieSeam { fill: none; stroke: var(--panda-hoodie-light); stroke-width: 1.4; stroke-linecap: round; opacity: 0.6; }
+.hood { fill: var(--panda-hood); stroke: var(--panda-shorts-seam); stroke-width: 1; }
+.drawstring { fill: none; stroke: var(--panda-hood); stroke-width: 2.4; stroke-linecap: round; }
+.hoodDot { fill: var(--panda-hood); }
+.shorts { fill: var(--panda-shorts); stroke: var(--panda-shorts-seam); stroke-width: 1; }
+.shortsSeam { fill: none; stroke: var(--panda-shorts-seam); stroke-width: 1.4; }
+.toe { fill: none; stroke: var(--panda-limb-shade); stroke-width: 1.4; stroke-linecap: round; opacity: 0.7; }
+.pad { fill: var(--panda-pad); }
+.sclera { fill: var(--panda-sclera); }
+.iris { fill: var(--panda-iris); }
+.pupil { fill: var(--panda-pupil); }
+.shine { fill: var(--panda-sclera); stroke: none; }
+.eyeRing { fill: none; stroke: var(--panda-line); stroke-width: 1.8; }
+.lid { fill: var(--panda-fur); }
+.lineFeature { fill: none; stroke: var(--panda-line); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.nose { fill: var(--panda-nose); }
+.whisker { fill: none; stroke: var(--panda-cream); stroke-width: 1; stroke-linecap: round; opacity: 0.85; }
+.mouthInside { fill: var(--panda-mouth); }
+.tongue { fill: var(--panda-tongue); }
+.blush { fill: var(--panda-blush); opacity: 0.75; }
+.bamboo { fill: var(--panda-bamboo); }
+.bambooRing { fill: none; stroke: var(--panda-bamboo-ring); stroke-width: 2; }
+.leaf { fill: var(--panda-leaf); }
+.string { fill: none; stroke: var(--panda-string); stroke-width: 1.2; }
+.balloonPink { fill: var(--panda-balloon-pink); }
+.balloonBlue { fill: var(--panda-balloon-blue); }
+.dino { fill: var(--panda-dino); stroke: var(--panda-bamboo-ring); stroke-width: 1.2; }
+.dinoSpike { fill: var(--panda-dino-spike); }
+.glassesFrame { fill: var(--panda-glasses); stroke: var(--panda-glasses-frame); stroke-width: 2.6; }
+.glassesFrameLine { fill: none; stroke: var(--panda-glasses-frame); stroke-width: 2.6; stroke-linecap: round; }
+.glassesShine { fill: none; stroke: var(--panda-sclera); stroke-width: 2; stroke-linecap: round; opacity: 0.7; }
+.hit { fill: transparent; stroke: none; pointer-events: none; }
+
+:global(:root[data-theme='dark']) .rig {
+  --panda-shadow: var(--panda-shadow-dark);
+  filter: drop-shadow(0 0 1.5px var(--panda-glow-dark));
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .rig {
+    --panda-shadow: var(--panda-shadow-dark);
+    filter: drop-shadow(0 0 1.5px var(--panda-glow-dark));
+  }
+}
+
+/* ── Menu overlay ───────────────────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 35;
+  contain: strict;
+}
+.mascot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  border-radius: 40% 40% 30% 30%;
+  outline: none;
+}
+.mascot[data-hidden] {
+  visibility: hidden;
+}
+.mascot:focus-visible {
+  box-shadow: var(--ring-focus);
+}
+/* Only the drawn silhouette takes touches; transparent corners never block a button. */
+.mascot .hit {
+  pointer-events: all;
+  touch-action: none;
+  cursor: grab;
+}
+.mascot[data-mascot-state='drag'] .hit {
+  cursor: grabbing;
+}
+.mascot[data-hidden] .hit {
+  pointer-events: none;
+}
+.butterfly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 30px;
+  pointer-events: none;
+  will-change: transform;
+}
+.wingA { fill: var(--panda-butterfly-a); }
+.wingB { fill: var(--panda-butterfly-b); }
+.butterflyBody { fill: var(--panda-line); }
+.particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  font-weight: 800;
+  line-height: 1;
+  will-change: transform, opacity;
+}
+.zzz { color: var(--panda-zzz); font-size: 1.15rem; }
+.heart { color: var(--panda-heart); font-size: 1.35rem; }
+.sparkle { color: var(--panda-hood); font-size: 1.1rem; }
+.dust {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--panda-dust);
+}
+.crumb {
+  width: 7px;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--panda-crumb);
+}
+.puff {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--panda-cream);
+}
+.looseBalloons {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 80px;
+  height: 110px;
+  pointer-events: none;
+}
+
+/* ── Level-completion celebration (same character) ─────────────── */
+.celebration {
+  position: relative;
+  display: inline-block;
+  width: clamp(8rem, 22vw, 11rem);
+  height: clamp(9.6rem, 26.4vw, 13.2rem);
+  flex: 0 0 auto;
+}
+.small {
+  width: 6rem;
+  height: 7.2rem;
+}
+.celebrationSparkle {
+  position: absolute;
+  top: 10%;
+  left: 2%;
+  color: var(--panda-hood);
+  font-size: 1.5rem;
+  animation: cheer 1.2s ease-in-out 3;
+}
+.celebrationSparkle:last-child {
+  left: auto;
+  right: 0;
+  top: 32%;
+  animation-delay: 0.2s;
+}
+@keyframes cheer {
+  0%,
+  100% {
+    transform: scale(0.8) rotate(-12deg);
+  }
+  50% {
+    transform: scale(1.1) rotate(12deg);
+  }
+}
+:global([data-reduced-motion]) .celebrationSparkle {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrationSparkle {
+    animation: none;
+  }
+}

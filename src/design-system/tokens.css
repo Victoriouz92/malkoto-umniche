@@ -557,3 +557,52 @@
   --dur-celebrate: 1ms;
   --ease-spring: var(--ease-out);
 }
+
+/* ── Червената панда ──────────────────────────────────────────────
+   Цветовете на героя са едни и същи в светла и тъмна тема: това е
+   неговата самоличност, не повърхност. Тъмната тема получава само
+   по-плътна сянка и тънък топъл ореол, за да се отделя от фона. */
+:root {
+  --panda-fur: #e8702a;
+  --panda-fur-light: #f7a052;
+  --panda-fur-shade: #c4511b;
+  --panda-cream: #fdf0dc;
+  --panda-mark: #9a3b18;
+  --panda-ear-inner: #6e2a12;
+  --panda-limb: #8c4120;
+  --panda-limb-shade: #63290f;
+  --panda-hoodie: #189886;
+  --panda-hoodie-light: #2cb7a1;
+  --panda-hoodie-shade: #137a6c;
+  --panda-hood: #f7c531;
+  --panda-shorts: #f3bc29;
+  --panda-shorts-seam: #d49b12;
+  --panda-sclera: #ffffff;
+  --panda-iris: #6d3a1d;
+  --panda-pupil: #1e0f08;
+  --panda-line: #3a1d0e;
+  --panda-nose: #3b1d12;
+  --panda-mouth: #7d2621;
+  --panda-tongue: #f2898b;
+  --panda-blush: #ff8fa3;
+  --panda-pad: #f5a7ac;
+  --panda-bamboo: #7cbf4a;
+  --panda-bamboo-ring: #4e8f2c;
+  --panda-leaf: #58a63a;
+  --panda-balloon-pink: #ffb6c9;
+  --panda-balloon-blue: #a8d6ff;
+  --panda-string: #8a7f75;
+  --panda-dino: #6cc56b;
+  --panda-dino-spike: #f6c84b;
+  --panda-glasses: #262433;
+  --panda-glasses-frame: #ff6fa3;
+  --panda-shadow: rgb(70 45 20 / 0.3);
+  --panda-shadow-dark: rgb(0 0 0 / 0.6);
+  --panda-glow-dark: rgb(255 214 170 / 0.28);
+  --panda-butterfly-a: #ffb3d1;
+  --panda-butterfly-b: #ffd76e;
+  --panda-zzz: #8b80b8;
+  --panda-heart: #ff7a99;
+  --panda-dust: #d8c7ae;
+  --panda-crumb: #7cbf4a;
+}
