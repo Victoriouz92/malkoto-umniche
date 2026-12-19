@@ -1,3 +1,4 @@
+import { useMenuMusic } from './GameMusic';
 import { useNavigate } from 'react-router-dom';
 import { Button, Cluster, Page, Stack, cx } from '@/design-system';
 import { useApp, activeProfile } from '@/core/store/app';
@@ -25,6 +26,7 @@ export function StickerAlbum() {
   const earned = profile?.stickers.length ?? 0;
 
   useSessionClock();
+  useMenuMusic('celebrate');
 
   return (
     <Page centered className={s.puzzleAlbumPage}>

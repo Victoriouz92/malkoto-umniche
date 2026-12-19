@@ -113,6 +113,7 @@ export function CompareEngine({
           answered && !isWinner && c.sideDim,
         )}
         onClick={() => pick(side)}
+        data-guide={isWinner||undefined}
         aria-label={`${side === 'left' ? 'лявата' : 'дясната'} страна`}
       >
         <span className={cx(c.group, answered && params.mode === 'count' && c.groupLined)}>

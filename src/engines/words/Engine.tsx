@@ -104,6 +104,7 @@ export function WordsEngine({
             type="button"
             className={c.syllable}
             disabled={built.includes(id)}
+            data-guide={part===parts[built.length]&&!built.includes(id)||undefined}
             onClick={() => pick(part, id)}
           >
             {part}

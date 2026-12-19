@@ -81,7 +81,7 @@ export function SemanticChoiceEngine({
 
   return (
     <div className={s.stage}>
-      <p className={s.prompt}>{round.prompt}</p>
+      <p data-question={roundIndex} className={s.prompt}>{round.prompt}</p>
       <div className={s.row}>
         {choices.map((choice) => (
           <button
@@ -92,6 +92,7 @@ export function SemanticChoiceEngine({
               nudging === choice && s.nudge,
               answered === choice && c.correct,
             )}
+            data-guide={choice===round.answer||undefined}
             aria-label={assetLabel(choice)}
             onClick={() => pick(choice)}
           >

@@ -57,6 +57,8 @@ export type Settings = {
   music: boolean;
   voice: boolean;
   reducedMotion: boolean;
+  /** Живата панда в детските менюта. Родителят може да я скрие. */
+  mascot: boolean;
   theme: 'system' | 'light' | 'dark';
   limits: Limits;
   filter: ContentFilter;
@@ -103,6 +105,7 @@ export const DEFAULT_SETTINGS: Settings = {
   music: false,
   voice: true,
   reducedMotion: false,
+  mascot: true,
   theme: 'system',
   limits: {
     dailyMin: 30,

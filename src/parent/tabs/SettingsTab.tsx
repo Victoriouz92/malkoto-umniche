@@ -31,7 +31,7 @@ export function SettingsTab() {
           />
           <Toggle
             label={t('parent.settings.music')}
-            hint="По желание. Можете да я включите или изключите според предпочитанията на детето."
+            hint="Свири в детското меню, албума и игрите. Спира при задачите за слушане."
             checked={settings.music}
             onChange={(on) => {
               updateSettings({ music: on });
@@ -49,6 +49,12 @@ export function SettingsTab() {
             hint="Ограничава движението и премахва декоративните анимации."
             checked={settings.reducedMotion}
             onChange={(on) => updateSettings({ reducedMotion: on })}
+          />
+          <Toggle
+            label={t('parent.settings.mascot')}
+            hint="Червената панда се разхожда в детските менюта и отговаря на докосване. Не се появява по време на игра."
+            checked={settings.mascot}
+            onChange={(on) => updateSettings({ mascot: on })}
           />
           <Toggle
             label={t('parent.settings.theme')}

@@ -1,3 +1,4 @@
+import { Player } from '@/engines/rhythm/Player';
 import type { CSSProperties } from 'react';
 import { assetUrl } from '@/assets/registry';
 import { Shape } from '@/engines/shared/Shape';
@@ -38,7 +39,9 @@ export function ActivityArtwork({ activity, index }: { activity: Activity; index
           <g key={i} transform={`translate(${x - size / 2} ${y - size / 2}) rotate(${rotation ?? 0} ${size / 2} ${size / 2})`}>
             {['memory', 'letters', 'words', 'sorting'].includes(cover.layout) &&
               <rect x="-8" y="-8" width={size + 16} height={size + 16} rx="13" fill="white" stroke="var(--art-accent)" strokeWidth="2" />}
-            {picture.kind === 'asset' ? <image href={assetUrl(picture.value) ?? undefined}
+            {picture.kind === 'player' ? <svg width={size} height={size}>
+              <Player beat={picture.value} full={size > 50} />
+            </svg> : picture.kind === 'asset' ? <image href={assetUrl(picture.value) ?? undefined}
               width={size} height={size} style={muted ? { filter: 'brightness(0)', opacity: .3 } : undefined} />
               : picture.kind === 'shape' ? <svg width={size} height={size} viewBox="0 0 100 100">
                 <Shape shape={picture.value as ShapeName} color={picture.color as ShapeColor} size={100} />

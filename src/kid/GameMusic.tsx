@@ -10,41 +10,54 @@ import s from './ActivityPlayer.module.css';
 
 const tracks: Record<Category, Mood> = {
   puzzles: 'woodland',
-  memory: 'atelier',
+  memory: 'focus',
   numbers: 'railway',
-  letters: 'atelier',
+  letters: 'calm',
   colors: 'atelier',
-  shapes: 'railway',
+  shapes: 'bounce',
   animals: 'woodland',
   vehicles: 'railway',
-  food: 'woodland',
+  food: 'picnic',
 };
 
-export function GameMusic({ category, paused }: { category: Category; paused: boolean }) {
-  const preference = useApp((store) => store.settings.music);
-  const [playing, setPlaying] = useState(preference);
+export function useMenuMusic(scene: Category | 'home' | 'celebrate') {
+  const enabled = useApp((state) => state.settings.music);
+  useSoundtrack(scene === 'home' || scene === 'celebrate' ? scene : tracks[scene], enabled);
+}
+
+function useSoundtrack(mood: Mood, playing: boolean) {
   const { status } = useTimeState();
   const warned = useSession((store) => store.warned);
-  const allowed = playing && !paused && status !== 'over' && (status !== 'warning' || warned);
+  const allowed = playing && status !== 'over' && (status !== 'warning' || warned);
 
   useEffect(() => {
     if (!allowed) return;
     let mounted = true;
     void unlockAudio().then(() => {
-      if (mounted) startMusic(tracks[category], true);
+      if (mounted) startMusic(mood, true);
     });
     return () => {
       mounted = false;
       stopMusic();
     };
-  }, [allowed, category]);
+  }, [allowed, mood]);
+}
 
+export function GameMusic({ category, paused }: { category: Category; paused: boolean }) {
+  const preference = useApp((store) => store.settings.music);
+  const [playing, setPlaying] = useState(preference);
+  useSoundtrack(tracks[category], playing && !paused);
   return (
-    <button className={s.music} type="button" aria-label={t('kid.activity.music')}
-      aria-pressed={playing} onClick={() => {
+    <button
+      className={s.music}
+      type="button"
+      aria-label={t('kid.activity.music')}
+      aria-pressed={playing}
+      onClick={() => {
         if (!playing) void unlockAudio();
         setPlaying(!playing);
-      }}>
+      }}
+    >
       <span aria-hidden="true">♪</span>
     </button>
   );

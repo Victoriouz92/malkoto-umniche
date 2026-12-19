@@ -143,6 +143,7 @@ export function CountingEngine({
         <div className={s.adjust}>
           <button
             type="button"
+            data-guide={counted.length>round.count||undefined}
             aria-label="Върни един"
             disabled={!counted.length || answered !== null}
             onClick={() => {
@@ -156,6 +157,7 @@ export function CountingEngine({
           <output>{counted.length}</output>
           <button
             type="button"
+            data-guide={counted.length<round.count||undefined}
             aria-label="Добави един"
             disabled={counted.length >= round.count + 1 || answered !== null}
             onClick={() => {
@@ -188,6 +190,7 @@ export function CountingEngine({
             type="button"
             className={cx(s.object, counted.includes(i) && s.counted)}
             aria-label={`${assetLabel(round.asset)} ${i + 1}`}
+            data-guide={!counted.includes(i)||undefined}
             aria-pressed={counted.includes(i)}
             onClick={() => tapObject(i)}
           >
@@ -213,6 +216,8 @@ export function CountingEngine({
               answered === value && s.numeralRight,
             )}
             disabled={params.guided && counted.length < round.count}
+            data-counted={counted.length===round.count&&value===round.count||undefined}
+            data-guide={value===round.count||undefined}
             onClick={() => answer(value)}
           >
             {value}

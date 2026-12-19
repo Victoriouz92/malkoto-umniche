@@ -17,7 +17,10 @@ jobs:
       matrix:
         include:
           - { browser: chromium, shard: '1/1', artifact: chromium }
-          - { browser: firefox, shard: '1/1', artifact: firefox }
+          - { browser: firefox, shard: '1/4', artifact: firefox-1 }
+          - { browser: firefox, shard: '2/4', artifact: firefox-2 }
+          - { browser: firefox, shard: '3/4', artifact: firefox-3 }
+          - { browser: firefox, shard: '4/4', artifact: firefox-4 }
           - { browser: webkit, shard: '1/4', artifact: webkit-1 }
           - { browser: webkit, shard: '2/4', artifact: webkit-2 }
           - { browser: webkit, shard: '3/4', artifact: webkit-3 }

@@ -1,6 +1,31 @@
+import { note, transpose } from './band';
 import { resumeAudio } from './context';
 import { useApp } from '@/core/store/app';
 import type { Beat } from '@/engines/rhythm/schema';
+
+// Keep the same pitch contour for the example, individual taps and the child's answer.
+const phrases = [
+  [0, 4, 7, 9, 7, 4, 2, 0],
+  [7, 4, 2, 0, 4, 7, 9, 7],
+  [4, 7, 9, 7, 4, 2, 4, 0],
+  [0, 7, 4, 9, 7, 2, 4, 0],
+  [9, 7, 4, 2, 0, 4, 7, 4],
+];
+function playBeat(
+  out: AudioNode,
+  beat: Beat,
+  at: number,
+  seconds: number,
+  index: number,
+  phrase: number,
+) {
+  if (beat === 'rest') return [];
+  const step = phrases[phrase % phrases.length]![index % 8]!;
+  const root = transpose([261.63, 293.66, 246.94][phrase % 3]!, step);
+  return beat === 'drum'
+    ? note(out, 'marimba', root, at, seconds * 0.94, 0.34)
+    : note(out, 'flute', root * 2, at, seconds * 0.66, 0.17);
+}
 
 /** Schedule on the audio clock, not on repeated JS timers. Returns immediate cancellation. */
 export function playRhythm(
@@ -8,6 +33,8 @@ export function playRhythm(
   beatMs: number,
   onStep: (index: number) => void,
   onEnd: () => void,
+  phrase = 0,
+  offset = 0,
 ): () => void {
   let cancelled = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -33,29 +60,21 @@ export function playRhythm(
       chain = null;
     }
     if (cancelled) return;
-    const begin = performance.now() + 80;
+    const delay = beats.length === 1 ? 0.008 : 0.06;
+    const begin = performance.now() + delay * 1000;
     if (chain && useApp.getState().settings.sound) {
-      const { ctx, master } = chain;
-      const start = ctx.currentTime + 0.08;
+      const start = chain.ctx.currentTime + delay;
       beats.forEach((beat, i) => {
-        if (beat === 'rest') return;
-        const voice = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const at = start + (i * beatMs) / 1000;
-        voice.type = 'sine';
-        voice.frequency.setValueAtTime(beat === 'drum' ? 180 : 660, at);
-        if (beat === 'drum') voice.frequency.exponentialRampToValueAtTime(65, at + 0.16);
-        gain.gain.setValueAtTime(0, at);
-        gain.gain.linearRampToValueAtTime(0.35, at + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.001, at + 0.28);
-        voice.connect(gain).connect(master);
-        voice.onended = () => {
-          voice.disconnect();
-          gain.disconnect();
-        };
-        voices.push(voice);
-        voice.start(at);
-        voice.stop(at + 0.3);
+        voices.push(
+          ...playBeat(
+            chain.master,
+            beat,
+            start + (i * beatMs) / 1000,
+            beatMs / 1000,
+            i + offset,
+            phrase,
+          ),
+        );
       });
     }
     let previous = -1;

@@ -1,114 +1,85 @@
 import { audio } from './context';
+import { note, transpose } from './band';
 
-/**
- * Фонова музика — генеративна, не лупове.
- *
- * Пентатонична гама: никои два тона не звучат неприятно заедно, каквото и
- * да се падне. Затова случайният избор е безопасен и мелодията никога не се
- * повтаря буквално — за разлика от луп, който се усеща след третата минута.
- *
- * Нула байта в офлайн кеша.
- */
-
-export type Mood = 'home' | 'focus' | 'celebrate' | 'calm' | 'woodland' | 'railway' | 'atelier';
-
-type MoodSpec = {
-  /** Полутонове над основния тон. Пентатоника: 0 2 4 7 9. */
-  scale: number[];
-  /** Основен тон в Hz. */
-  root: number;
-  /** Средно време между нотите в секунди. */
-  interval: number;
-  /** Случайно отклонение от интервала. */
-  jitter: number;
-  gain: number;
-  /** Има ли тих продължителен тон отдолу. */
-  drone: boolean;
-  /** Октави, от които се избира нота. */
-  octaves: number[];
-  /** Semitones for the melody. Null is a rest. */
-  motif?: readonly (number | null)[];
-};
-
-const MOODS: Record<Mood, MoodSpec> = {
-  home: {
-    scale: [0, 2, 4, 7, 9],
-    root: 293.66, // ре
-    interval: 3,
-    jitter: 1.2,
-    gain: 0.16,
-    drone: true,
-    octaves: [0, 1],
-  },
-  // По-рядко и по-тихо: детето мисли, музиката не бива да се бори с него.
-  focus: {
-    scale: [0, 2, 4, 7, 9],
-    root: 261.63, // до
-    interval: 5,
-    jitter: 2,
-    gain: 0.1,
-    drone: true,
-    octaves: [0],
-  },
-  celebrate: {
-    scale: [0, 2, 4, 7, 9],
-    root: 392.0, // сол
-    interval: 0.9,
-    jitter: 0.3,
-    gain: 0.2,
-    drone: false,
-    octaves: [0, 1, 2],
-  },
-  calm: {
-    scale: [0, 2, 7],
-    root: 220.0, // ла
-    interval: 6.5,
-    jitter: 2.5,
-    gain: 0.09,
-    drone: true,
-    octaves: [-1, 0],
-  },
-  woodland: {
-    scale: [0, 2, 4, 7, 9],
-    root: 261.63,
-    interval: 0.57,
-    jitter: 0,
-    gain: 0.095,
-    drone: false,
-    octaves: [0],
-    motif: [0, 4, 7, null, 4, 2, 0, null, 2, 4, 9, 7, 4, 2, 0, null],
-  },
-  railway: {
-    scale: [0, 2, 4, 7, 9],
-    root: 293.66,
-    interval: 0.5,
-    jitter: 0,
-    gain: 0.085,
-    drone: false,
-    octaves: [0],
-    motif: [0, 0, 4, null, 7, 7, 9, null, 7, 4, 2, null, 4, 2, 0, null],
-  },
-  atelier: {
-    scale: [0, 2, 4, 7, 9],
-    root: 246.94,
-    interval: 0.68,
-    jitter: 0,
-    gain: 0.095,
-    drone: false,
-    octaves: [0],
-    motif: [7, null, 4, 2, 4, null, 2, 0, 4, null, 7, 9, 7, 4, 2, null],
-  },
-};
-
-function noteHz(spec: MoodSpec): number {
-  const step = spec.scale[Math.floor(Math.random() * spec.scale.length)] ?? 0;
-  const octave = spec.octaves[Math.floor(Math.random() * spec.octaves.length)] ?? 0;
-  return spec.root * Math.pow(2, step / 12 + octave);
-}
-
+// Two answering phrases per theme. The bass moves through I, IV, V and back home.
+// Negative steps leave room for the other players.
+const scores = {
+  home: [
+    294,
+    116,
+    [
+      4, 7, 9, 7, 12, -1, 9, 7, 5, 9, 12, -1, 9, 5, 4, -1, 2, 7, 11, 14, 12, -1, 11, 7, 4, 7, 2,
+      4, 0, -1, -1, -1,
+    ],
+  ],
+  focus: [
+    262,
+    88,
+    [
+      0, -1, 4, 7, -1, 4, 2, -1, 5, -1, 9, -1, 7, 5, -1, -1, 2, -1, 7, -1, 11, 7, -1, 2, 4, -1,
+      2, -1, 0, -1, -1, -1,
+    ],
+  ],
+  celebrate: [
+    330,
+    128,
+    [
+      0, 4, 7, 12, 16, -1, 12, -1, 9, 12, 14, 12, 9, -1, 5, -1, 7, 11, 14, -1, 7, 11, 14, -1,
+      16, 14, 12, 7, 12, -1, -1, -1,
+    ],
+  ],
+  calm: [
+    220,
+    78,
+    [
+      7, -1, -1, 4, 2, -1, 0, -1, 5, -1, 9, -1, 12, -1, -1, -1, 11, -1, 7, -1, 2, -1, 7, -1, 4,
+      -1, -1, 2, 0, -1, -1, -1,
+    ],
+  ],
+  woodland: [
+    262,
+    109,
+    [
+      0, 4, 7, -1, 9, 7, 4, -1, 5, 9, 12, -1, 9, 7, 5, -1, 2, 7, -1, 11, 14, 11, 7, 2, 4, 2, 0,
+      -1, 7, -1, 0, -1,
+    ],
+  ],
+  railway: [
+    294,
+    124,
+    [
+      0, 0, 4, -1, 7, 7, 9, -1, 12, 12, 9, 7, 5, -1, 9, -1, 11, 7, 11, 7, 2, -1, 7, -1, 4, 2, 4,
+      7, 0, -1, -1, -1,
+    ],
+  ],
+  atelier: [
+    247,
+    98,
+    [
+      7, -1, 4, 2, 4, -1, 2, 0, 5, -1, 9, 12, 9, -1, 5, -1, 7, 11, 14, -1, 11, -1, 7, 2, 4, -1,
+      7, 4, 2, 0, -1, -1,
+    ],
+  ],
+  picnic: [
+    277,
+    112,
+    [
+      4, 4, 7, -1, 12, 7, 4, 2, 5, -1, 5, 9, 7, 5, 9, -1, 7, 7, 2, 7, 11, 14, -1, 11, 12, 7, 4,
+      7, 0, -1, -1, -1,
+    ],
+  ],
+  bounce: [
+    311,
+    118,
+    [
+      7, 4, 0, 4, 7, -1, 12, -1, 9, 5, 9, -1, 12, 9, 5, -1, 2, 7, 2, 7, 14, 11, 7, -1, 4, 7, 4,
+      2, 0, -1, 0, -1,
+    ],
+  ],
+} as const;
+export type Mood = keyof typeof scores;
 let timer: number | null = null;
 let bus: GainNode | null = null;
-let droneOsc: OscillatorNode | null = null;
 let currentMood: Mood | null = null;
 let pendingContext: AudioContext | null = null;
 let pendingStart: (() => void) | null = null;
@@ -131,50 +102,71 @@ function whenRunning(ctx: AudioContext, callback: () => void): void {
   ctx.addEventListener('statechange', pendingStart);
 }
 
-function playNote(
-  ctx: AudioContext,
-  out: GainNode,
-  hz: number,
-  gain: number,
-  short = false,
-): void {
-  const osc = ctx.createOscillator();
-  const env = ctx.createGain();
-  const now = ctx.currentTime;
-
-  osc.type = short ? 'triangle' : 'sine';
-  osc.frequency.value = hz;
-
-  // Бавна атака и дълго затихване — камбанка, не пиукане.
-  env.gain.setValueAtTime(0, now);
-  env.gain.linearRampToValueAtTime(gain, now + (short ? 0.025 : 0.5));
-  env.gain.exponentialRampToValueAtTime(0.0001, now + (short ? 0.65 : 3.2));
-
-  osc.connect(env).connect(out);
-  osc.start(now);
-  osc.stop(now + (short ? 0.72 : 3.4));
-}
-
-function schedule(spec: MoodSpec, beat = 0): void {
-  const a = audio();
-  if (!a || !bus) return;
-  if (a.ctx.state !== 'running') {
-    // A phone call or output-device interruption must not end the melody forever.
-    whenRunning(a.ctx, () => schedule(spec, beat));
+// Look ahead on the audio clock so rendering and touch events cannot bend the tempo.
+function schedule(mood: Mood, beat = 0, next = 0): void {
+  const out = bus;
+  const chain = audio();
+  if (!chain || !out) return;
+  const { ctx } = chain;
+  if (ctx.state !== 'running') {
+    whenRunning(ctx, () => schedule(mood, beat, next));
     return;
   }
-
-  if (spec.motif) {
-    const step = spec.motif[beat % spec.motif.length];
-    if (typeof step === 'number')
-      playNote(a.ctx, bus, spec.root * 2 ** (step / 12), spec.gain, true);
-    if (beat % 4 === 0) playNote(a.ctx, bus, spec.root / 2, spec.gain * 0.28, true);
-  } else {
-    playNote(a.ctx, bus, noteHz(spec), spec.gain);
+  const [root, bpm, melody] = scores[mood];
+  const eighth = 30 / bpm;
+  if (next < ctx.currentTime) next = ctx.currentTime + 0.035;
+  while (next < ctx.currentTime + 0.21) {
+    const bar = Math.floor(beat / 8) % 4;
+    const answering = Math.floor(beat / 32) % 2 === 1;
+    const chord = [0, 5, 7, 0][bar]!;
+    const pulse = beat % 8;
+    const swing = mood === 'railway' ? 0 : 0.13;
+    const at = next + (pulse % 2) * eighth * swing;
+    // Trade the opening and closing bars, then let the upper voice
+    // echo the tune backwards inside each chord before the reprise.
+    const variation = Math.floor(beat / 64) % 4;
+    const sourceBar = variation === 1 && bar % 3 === 0 ? 3 - bar : bar;
+    const sourcePulse = variation === 2 ? 7 - pulse : pulse;
+    const step = melody[sourceBar * 8 + sourcePulse]!;
+    if (step >= 0) {
+      const wind = answering === (bar % 2 === 1);
+      note(
+        out,
+        wind ? 'flute' : 'marimba',
+        transpose(root, step),
+        at,
+        eighth * (wind ? 1.12 : 1.75),
+        wind ? 0.091 : 0.14,
+      );
+    }
+    if (pulse % 4 === 0)
+      note(
+        out,
+        'bass',
+        transpose(root / 2, chord + (pulse === 4 ? 7 : 0)),
+        at,
+        eighth * 2,
+        0.082,
+      );
+    if (variation === 3 && pulse % 2 === 1 && step >= 0) {
+      note(out, 'pluck', transpose(root, step + 12), at + eighth * 0.35, eighth, 0.034);
+    }
+    if (pulse === 2 || pulse === 6) {
+      note(
+        out,
+        'pluck',
+        transpose(root, chord + (answering ? 7 : 4)),
+        at,
+        eighth * 1.25,
+        0.049,
+      );
+    }
+    if (pulse === 7 && step < 0 && answering)
+      note(out, 'marimba', transpose(root, chord + 12), at, eighth, 0.063);
+    beat++;
+    next += eighth;
   }
-
-  const wait = (spec.interval + (Math.random() - 0.5) * 2 * spec.jitter) * 1000;
-  timer = window.setTimeout(() => schedule(spec, beat + 1), Math.max(400, wait));
+  timer = window.setTimeout(() => schedule(mood, beat, next), 90);
 }
 
 /** Пуска настроение. Смяната на настроение прелива, не реже. */
@@ -195,27 +187,14 @@ export function startMusic(mood: Mood, enabled: boolean): void {
     return;
   }
 
-  const spec = MOODS[mood];
   currentMood = mood;
 
   bus = a.ctx.createGain();
   bus.gain.setValueAtTime(0, a.ctx.currentTime);
-  bus.gain.linearRampToValueAtTime(1, a.ctx.currentTime + 2);
+  bus.gain.linearRampToValueAtTime(mood === 'home' ? 1 : 0.72, a.ctx.currentTime + 0.28);
   bus.connect(a.master);
 
-  if (spec.drone) {
-    const osc = a.ctx.createOscillator();
-    const env = a.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = spec.root / 2;
-    env.gain.setValueAtTime(0, a.ctx.currentTime);
-    env.gain.linearRampToValueAtTime(spec.gain * 0.35, a.ctx.currentTime + 3);
-    osc.connect(env).connect(bus);
-    osc.start();
-    droneOsc = osc;
-  }
-
-  schedule(spec);
+  schedule(mood);
 }
 
 export function stopMusic(): void {
@@ -226,9 +205,7 @@ export function stopMusic(): void {
   }
 
   const fading = bus;
-  const drone = droneOsc;
   bus = null;
-  droneOsc = null;
   currentMood = null;
 
   if (!fading) return;
@@ -241,7 +218,6 @@ export function stopMusic(): void {
   fading.gain.linearRampToValueAtTime(0, now + 0.18);
 
   window.setTimeout(() => {
-    drone?.stop();
     fading.disconnect();
   }, 220);
 }

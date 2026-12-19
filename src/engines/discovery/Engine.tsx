@@ -90,7 +90,7 @@ export function DiscoveryEngine({
       data-place={category}
       data-theme={theme}
     >
-      <h2 ref={heading} tabIndex={-1}>
+      <h2 data-question={phase==='choose'&&round.clue?index:undefined} ref={heading} tabIndex={-1}>
         {phase === 'found'
           ? t('discovery.found', { item: assetLabel(round.answer) })
           : locate
@@ -221,6 +221,7 @@ export function DiscoveryEngine({
                     key={item}
                     className={s.choice}
                     type="button"
+                    data-guide={item===round.answer||undefined}
                     aria-label={assetLabel(item)}
                     aria-pressed={kitchen ? picked === item : undefined}
                     onClick={() => {

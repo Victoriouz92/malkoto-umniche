@@ -13,6 +13,19 @@ const ages = [2, 3, 4, 5, 6];
 const minimum = 6;
 const root = new URL('../src/content/activities/', import.meta.url);
 const destination = new URL('./expedition/', root);
+const concertNames = {
+  "expedition-memory-4-11": "Лисичка и Пип",
+  "expedition-memory-5-12": "Танц с чадърче",
+  "expedition-memory-6-17": "Сънливият оркестър",
+  "expedition-memory-3-28": "Три стъпки в гората",
+  "expedition-memory-4-29": "Песен на покрива",
+  "expedition-memory-5-30": "Марш на катеричките",
+  "expedition-memory-6-36": "Пип и тихите стъпки",
+  "expedition-memory-3-48": "Първи концерт",
+  "expedition-memory-4-49": "Полянка за двама",
+  "expedition-memory-5-50": "Валс на гъбките",
+  "expedition-memory-6-51": "Последният бис"
+};
 const translations = new URL('../src/i18n/libraryActivities.ts', import.meta.url);
 const originals = readdirSync(root).filter((file) => file.endsWith('.json'))
   .map((file) => JSON.parse(readFileSync(new URL(file, root), 'utf8')));
@@ -88,7 +101,7 @@ for (const [category, before] of Object.entries(baseline)) {
     const id = ['expedition', category, age, String(index + 1).padStart(2, '0')].join('-');
     const titleKey = 'act.' + id;
     const parentNoteKey = 'note.' + id;
-    dictionary[titleKey] = candidate.title;
+    dictionary[titleKey] = concertNames[id] ?? candidate.title;
     dictionary[parentNoteKey] = candidate.note;
     const sound = candidate.engine === 'sound-match';
     const isArt = candidate.engine === 'coloring' || candidate.engine === 'drawing';

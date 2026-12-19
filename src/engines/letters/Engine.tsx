@@ -132,7 +132,7 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
               const char =
                 leaves[(i + found.length + params.target.charCodeAt(0)) % leaves.length]!;
               return (
-                <button type="button" key={i} onClick={() => tap(found.length, char)}>
+                <button type="button" key={i} data-guide={char===params.target||undefined} onClick={() => tap(found.length, char)}>
                   {char}
                 </button>
               );
@@ -176,6 +176,7 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
               key={index}
               type="button"
               className={cx(l.letter, found.includes(index) && l.found)}
+              data-guide={char===params.target&&!found.includes(index)||undefined}
               aria-label={char}
               onClick={() => tap(index, char)}
             >
@@ -266,6 +267,7 @@ function InitialSound({ params, api, onComplete, onProgress }: Props<'initial'>)
             key={char}
             type="button"
             className={cx(l.letter, answered === char && l.choiceRight)}
+            data-guide={char===round.letter||undefined}
             aria-label={char}
             onClick={() => pick(char)}
           >

@@ -199,6 +199,7 @@ export function RouteProgramEngine({
             <button
               key={dir}
               type="button"
+              data-guide={!commands.length&&routeSolution(mission)?.[0]===dir||undefined}
               aria-label={LABEL[dir]}
               disabled={running || solved || commands.length >= params.maxCommands}
               onClick={() => {

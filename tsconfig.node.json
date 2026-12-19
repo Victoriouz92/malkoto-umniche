@@ -13,5 +13,5 @@
     "lib": ["ES2023"],
     "noEmit": true
   },
-  "include": ["scripts/**/*.ts", "vite.config.ts"]
+  "include": ["scripts/**/*.ts", "tests/unit/**/*.ts", "vite.config.ts"]
 }

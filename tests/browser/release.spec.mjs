@@ -160,7 +160,7 @@ test('a blocked audio resume cannot lock the rhythm game', async ({ page }) => {
   await page.goto('/#/play/rhythm-studio-3');
   await page.getByRole('button', { name: 'Чуй примера', exact: true }).click();
   await page.clock.runFor(10_000);
-  await expect(page.getByRole('button', { name: 'Бум', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Лиси', exact: true })).toBeEnabled();
 });
 
 test('production security headers allow local gameplay without external requests', async ({
@@ -475,9 +475,11 @@ test('all twenty actual recordings decode and play in the browser', async ({ pag
     .toBe(true);
   const assets = await (await page.request.get('/sw.js')).text();
   const names = [
-    ...new Set([...assets.matchAll(/(?:assets\/)?[a-z]+-[\w-]+\.mp3/g)].map((m) => m[0])),
+    ...new Set([...assets.matchAll(/assets\/[a-z]+-[\w-]+\.mp3/g)].map((m) => m[0])),
   ];
   expect(names).toHaveLength(20);
+  const guides = [...new Set([...assets.matchAll(/guides\/[\w-]+\.mp3/g)].map(m=>m[0]))];
+  expect(guides).toHaveLength(101);
   const decoded = await page.evaluate(async (names) => {
     const context = new AudioContext();
     const result = [];

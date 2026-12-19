@@ -1,3 +1,4 @@
+import { useMenuMusic } from './GameMusic';
 import { useNavigate } from 'react-router-dom';
 import { Button, Card, Cluster, HoldButton, Page, ProgressRing, Stack } from '@/design-system';
 import { ACTIVITIES, activitiesInCategory, populatedCategories } from '@/content/registry';
@@ -28,6 +29,7 @@ export function KidHome() {
   const time = useTimeState();
 
   useSessionClock();
+  useMenuMusic('home');
 
   const range = allowedAgeRange(profile, filter);
   const categories = populatedCategories().map((category) => ({

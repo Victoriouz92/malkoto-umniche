@@ -26,7 +26,7 @@ const SRC = join(ROOT, 'src');
 const BASELINE: Readonly<Record<string, number>> = {
   'landing/landing.module.css': 47,
   'kid/kid.module.css': 26,
-  'engines/rhythm/Engine.module.css': 17,
+  'engines/rhythm/Engine.module.css': 6,
   'engines/route-program/Engine.module.css': 12,
   'engines/shopping/Engine.module.css': 12,
   'engines/memory/RecallEngine.module.css': 11,

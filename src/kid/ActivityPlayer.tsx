@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
 
 import { Button, Confetti, ProgressRing, Stack, cx } from '@/design-system';
@@ -25,6 +25,8 @@ import { praise, t } from '@/i18n';
 import { playStyle } from '@/content/playStyle';
 import { LevelScene } from './LevelScene';
 import { SoftStop } from './SoftStop';
+import { supportedParams } from '@/core/adaptive/stages';
+import { Guide } from './Guide';
 import { GameMusic } from './GameMusic';
 import { PandaCelebration } from '@/mascot/PandaCelebration';
 import s from './ActivityPlayer.module.css';
@@ -53,6 +55,12 @@ export function ActivityPlayer() {
 }
 
 function ActivityScreen() {
+  const navigation: unknown = useLocation().state;
+  const guided =
+    !!navigation &&
+    typeof navigation === 'object' &&
+    'guided' in navigation &&
+    navigation.guided === true;
   const navigate = useNavigate();
   const { activityId } = useParams<{ activityId: string }>();
   const activity = activityId ? activityById(activityId) : null;
@@ -119,6 +127,7 @@ function ActivityScreen() {
       activity,
       ACTIVITIES.filter(
         (candidate) =>
+          (!guided || candidate.difficulty <= activity.difficulty) &&
           matchesContentFilter(candidate, filter) &&
           isActivityAllowed(candidate, { min: allowedMin, max: allowedMax }),
       ),
@@ -126,7 +135,7 @@ function ActivityScreen() {
       pass,
       history?.recentGames,
     );
-  }, [activity, allowedMin, allowedMax, filter, history, pass]);
+  }, [activity, allowedMin, allowedMax, filter, history, pass, guided]);
   const totalRounds = bonus ? 2 : 1;
   const roundActivity = round === 2 && bonus && !result ? bonus : activity;
   const roundVariant = pass;
@@ -144,6 +153,26 @@ function ActivityScreen() {
     transitionFocus.current?.focus();
   }, [pendingRound, result, attempt]);
 
+  const [helpNeeded, setHelpNeeded] = useState(false);
+  const errors = useRef(0);
+  const guidedApi = useMemo(
+    () => ({
+      ...api,
+      sfx: (name: Parameters<typeof api.sfx>[0]) => {
+        if (name === 'soften' && ++errors.current >= 2) setHelpNeeded(true);
+        if (name === 'correct') {
+          errors.current = 0;
+          setHelpNeeded(false);
+        }
+        api.sfx(name);
+      },
+    }),
+    [api],
+  );
+  useEffect(() => {
+    errors.current = 0;
+    setHelpNeeded(false);
+  }, [attempt]);
   const progressRound = useCallback(
     (fraction: number) => {
       if (!Number.isFinite(fraction) || settledAttempt.current === attempt) return;
@@ -171,9 +200,11 @@ function ActivityScreen() {
     if (!roundActivity) return null;
     const schema = schemaFor(roundActivity.engine);
     if (!schema) return null;
-    const parsed = schema.paramsSchema.safeParse(roundActivity.params);
+    const parsed = schema.paramsSchema.safeParse(
+      supportedParams(roundActivity, profile?.age ?? roundActivity.ageMin, guided),
+    );
     return parsed.success ? parsed.data : null;
-  }, [roundActivity]);
+  }, [roundActivity, profile?.age, guided]);
 
   const finish = useCallback(
     (r: ActivityResult, assessment: ActivityResult) => {
@@ -343,6 +374,14 @@ function ActivityScreen() {
           onClick={() => void navigate('/kid')}
         />
         <div className={s.titleWrap}>
+          {!result && !pendingRound && (
+            <Guide
+              key={playedActivity.id + attempt}
+              game={playedActivity}
+              sound={soundOn}
+              prompt={helpNeeded || guided}
+            />
+          )}
           <img className={s.guideMascot} src="/icons/icon-192.webp" alt="" aria-hidden="true" />
           <h1 className={s.title}>
             {playStyle(playedActivity) === 'spell' && !result
@@ -449,6 +488,9 @@ function ActivityScreen() {
               className={cx(s.roundShell, 'playful-game')}
               data-activity={playedActivity.id}
               data-game={playedActivity.engine}
+              data-scaffold={
+                helpNeeded ? 'retry' : guided || profile.age <= 3 ? 'early' : undefined
+              }
               onClickCapture={(event) => {
                 if (
                   reducedMotion ||
@@ -481,7 +523,7 @@ function ActivityScreen() {
                 params={params as never}
                 activity={playedActivity}
                 variant={roundVariant}
-                api={api}
+                api={guidedApi}
                 onProgress={progressRound}
                 onComplete={finishRound}
               />

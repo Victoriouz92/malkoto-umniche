@@ -573,3 +573,8 @@
     max-width: 100%;
   }
 }
+
+@media (max-width: 360px) {
+  .title {min-width:0; overflow-wrap:anywhere; line-height:1;}
+  .shell {gap:3px}
+}
