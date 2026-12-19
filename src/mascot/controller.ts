@@ -406,8 +406,16 @@ export class MascotController {
       seen.add(element);
       if (element.matches(STAGE)) {
         const rect = element.getBoundingClientRect();
-        if (rect.width > 1 && rect.bottom > 0 && rect.top < height)
+        if (rect.width > 1 && rect.bottom > 0 && rect.top < height) {
           out.push({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, stage: true });
+          // The painted explorer starts at x=418 in the 600×400 home artwork.
+          // Account for object-fit: cover and the 72% horizontal crop anchor.
+          if (element.getAttribute('data-page-art') === 'kid-home') {
+            const width = Math.max(rect.width, rect.height * 1.5);
+            const left = rect.left + rect.width * 0.72 - width * 0.05;
+            out.push({ left, top: rect.top, right: rect.right, bottom: rect.bottom });
+          }
+        }
         return;
       }
       if (element.closest('[aria-hidden="true"]') && !element.matches('button,a[href]')) return;

@@ -36,4 +36,8 @@ void hydration.then(() => {
  * в който родителят е натиснал „Обнови“, може да се презареди;
  * друга отворена игра запазва текущите ходове.
  */
-if (import.meta.env.PROD) registerOfflineSupport();
+// Keep the full offline download out of the initial page's critical path.
+if (import.meta.env.PROD) {
+  if (document.readyState === 'complete') registerOfflineSupport();
+  else window.addEventListener('load', registerOfflineSupport, { once: true });
+}
