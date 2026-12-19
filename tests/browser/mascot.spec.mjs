@@ -69,6 +69,13 @@ function overlaps(page) {
         if (control.tagName === 'ARTICLE' && control.querySelector('img[data-page-art]')) return;
         hit(control.getBoundingClientRect(), control.textContent?.trim().slice(0, 30) || control.tagName);
       });
+    const home = document.querySelector('img[data-page-art="kid-home"]');
+    if (home) {
+      const rect = home.getBoundingClientRect();
+      const scale = Math.max(rect.width / 600, rect.height / 400);
+      const x = rect.left - (600 * scale - rect.width) * 0.72 + 418 * scale;
+      hit(new DOMRect(x, rect.top, rect.right - x, rect.height), 'painted panda');
+    }
     document.querySelectorAll('h1,h2,h3,p,label').forEach((text) => {
       const range = document.createRange();
       range.selectNodeContents(text);
