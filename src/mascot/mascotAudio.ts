@@ -1,4 +1,4 @@
-import { audio } from '@/core/audio/context';
+import { audio, resumeAudio } from '@/core/audio/context';
 import { useApp } from '@/core/store/app';
 
 /**
@@ -150,15 +150,30 @@ const RECIPES: Record<MascotSound, { length: number; play: (c: Ctx, variant: num
 };
 
 let paused = false;
+let pendingSound = 0;
 /** Silences new panda sounds while the overlay is paused (hidden tab, parent panel, limit). */
 export function setMascotAudioPaused(value: boolean): void {
   paused = value;
+  if (value) pendingSound++;
 }
 
 export function playMascotSound(name: MascotSound, variant = 0): boolean {
   if (paused || !useApp.getState().settings.sound) return false;
   const chain = audio();
-  if (!chain || chain.ctx.state !== 'running') return false;
+  if (!chain) return false;
+  // The first tap can arrive before Firefox finishes opening its audio output.
+  // Keep only the newest reaction and recheck mute/pause before playing it.
+  const request = ++pendingSound;
+  if (chain.ctx.state !== 'running') {
+    if (navigator.userActivation?.hasBeenActive) {
+      void resumeAudio().then((ready) => {
+        if (ready?.ctx.state === 'running' && request === pendingSound) {
+          playMascotSound(name, variant);
+        }
+      });
+    }
+    return false;
+  }
   const now = chain.ctx.currentTime;
   const nowMs = now * 1000;
   if (nowMs - (lastPlayed.get(name) ?? -Infinity) < COOLDOWN[name]) return false;
