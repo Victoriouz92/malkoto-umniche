@@ -1,3 +1,4 @@
+import { World } from './World';
 import { useMenuMusic } from './GameMusic';
 import { useNavigate } from 'react-router-dom';
 import { Button, Card, Cluster, HoldButton, Page, ProgressRing, Stack } from '@/design-system';
@@ -108,6 +109,7 @@ export function KidHome() {
           </Cluster>
         ) : null}
 
+        {time.status!=='over'&&<World key={profile.id} profile={profile} categories={categories}/>}
         <div className={s.tiles}>
           {categories.map(({ category, count }) => (
             <CategoryTile

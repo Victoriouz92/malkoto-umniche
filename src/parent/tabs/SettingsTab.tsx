@@ -29,6 +29,7 @@ export function SettingsTab() {
             checked={settings.sound}
             onChange={(on) => updateSettings({ sound: on })}
           />
+          <Toggle label="Български глас от устройството, ако е наличен" checked={!!settings.localVoice} onChange={(on)=>updateSettings({localVoice:on})}/>
           <Toggle
             label={t('parent.settings.music')}
             hint="Свири в детското меню, албума и игрите. Спира при задачите за слушане."

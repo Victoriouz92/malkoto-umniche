@@ -190,6 +190,7 @@ export const useApp = create<AppStore>()(
             return {
               ...p,
               skillRatings,
+              practice:[{id:activityId, at:Date.now(),score:Math.min(1,Math.max(0,score)),skills},...(p.practice??[])].slice(0,80),
               recentGames: [...new Set([...(bonusId ? [bonusId] : []), activityId, ...(p.recentGames ?? [])])].slice(0, 4),
               completed: {
                 ...p.completed,

@@ -1,0 +1,103 @@
+import { test, expect } from '@playwright/test';
+import { seed } from './support.mjs';
+for (const age of [2, 3, 4, 5, 6]) {
+  test('adventure map and companion age ' + age, async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({
+      width: age === 6 ? 1024 : 320,
+      height: age === 6 ? 768 : 568,
+    });
+    await seed(page, { age, theme: age % 2 ? 'dark' : 'light' });
+    await page.goto('/#/kid');
+    const dialog = page.getByRole('dialog', { name: 'Приключения' });
+    const button = (name) => page.getByRole('button', { name });
+    const fits = async () =>
+      expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth + 1)).toBe(true);
+    await button('🗺️ Карта').click();
+    await expect(dialog.locator('img')).toHaveCount(9);
+    await fits();
+    await dialog.locator('button').nth(1).click();
+    await expect(page).toHaveURL(/#\/c\//);
+    await page.goto('/#/kid');
+    await button('🐾 Рони').click();
+    await button('Корона').click();
+    await button('Малина').click();
+    await button('Фенери').click();
+    await fits();
+    await dialog.locator('input').fill('Лили');
+    await button('Запази име').click();
+    await expect(button('🐾 Лили')).toBeVisible();
+    await page.reload();
+    await button('🐾 Лили').click();
+    await expect(button('Малина')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button('Корона')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button('Фенери')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await button('Мисии').click();
+    await button('Приятели').click();
+    await dialog.getByText(age >= 5 ? '😝' : '😄', { exact: true }).click();
+    await expect(dialog.getByRole('status')).toContainText('Опитай');
+    await dialog.getByRole('button', { name: age >= 5 ? '🤗' : '😢' }).click();
+    await button('Към градината').click();
+    await expect(button('Приятели')).toContainText('🌷');
+    await fits();
+  });
+}
+for (const age of [2, 6]) {
+  test('all family missions ' + age, async ({ page }) => {
+    test.setTimeout(120000);
+    await seed(page, { age });
+    await page.goto('/#/kid');
+    const dialog = page.getByRole('dialog', { name: 'Приключения' });
+    const button = (name) => dialog.getByRole('button', { name, exact: true });
+    await page.getByRole('button', { name: 'Мисии' }).click();
+    const solutions =
+      age === 2
+        ? ['😢', '🧼', '💧', '➡️', '✋', '🔴', '👏', '🐇']
+        : ['🤗', 'Паста', '💧', '⬅️⬅️', 'Възрастен', '🟢', '👏👋👏', '🙌'];
+    for (const [i, answer] of solutions.entries()) {
+      await dialog
+        .locator('button')
+        .nth(i + 1)
+        .click();
+      await button('🔊 Чуй').click();
+      await expect
+        .poll(() => dialog.locator('audio').evaluate((a) => a.currentTime))
+        .toBeGreaterThan(0);
+      const wrong = dialog
+        .locator('button')
+        .nth((await dialog.locator('button').nth(2).innerText()) === answer ? 3 : 2);
+      await wrong.click();
+      await expect(dialog.getByRole('status')).toContainText('Опитай');
+      await button(answer).click();
+      await button('🔊 Чуй').click();
+      await expect
+        .poll(() =>
+          dialog
+            .locator('audio')
+            .evaluate((a) => a.currentSrc.includes('family') && a.currentTime > 0),
+        )
+        .toBe(true);
+      await button('← Към градината').click();
+    }
+    await page.reload();
+    await page.getByRole('button', { name: 'Мисии' }).click();
+    await expect(dialog.locator('button').filter({ hasText: '🌷' })).toHaveCount(8);
+  });
+}
+test('family missions respect sound and parent limits', async ({ page }) => {
+  await seed(page, { age: 4, sound: false });
+  await page.goto('/#/kid');
+  await page.getByRole('button', { name: 'Мисии' }).click();
+  await page.getByRole('button', { name: 'Приятели' }).click();
+  await expect(page.getByRole('button', { name: '🔊 Чуй' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await seed(page, { age: 4, ageOverride: { min: 3, max: 4 } });
+  await page.goto('/#/kid');
+  await expect(page.getByRole('button', { name: 'Карта' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Мисии' })).toHaveCount(0);
+  await seed(page, { age: 4, dailyMin: 10 });
+  await page.goto('/#/kid');
+  await expect(page.getByRole('heading', { name: 'Здравей, Мими!' })).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Карта' })).toHaveCount(0);
+});

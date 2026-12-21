@@ -53,9 +53,30 @@ export function stageMap(games: readonly Activity[], age: number) {
     sorted.map((g, i) => [g.id, Math.min(2, Math.floor((i * 3) / sorted.length))]),
   );
 }
+// Require two observations. Never penalise slow play or lower the age filter.
+export function needsSupport(profile: ChildProfile | null, game: Activity) {
+  const attempts = profile?.practice
+    ?.filter((p) => p.skills.some((skill) => game.skills.includes(skill)))
+    .slice(0, 2);
+  return attempts?.length === 2 && attempts.every((p) => p.score < 0.6);
+}
+
 export function suggestedStage(profile: ChildProfile | null, games: readonly Activity[]) {
   if (!profile) return 0;
   const skills = new Set(games.flatMap((g) => g.skills));
+  const ids = new Set(games.map((g) => g.id));
+  const recent =
+    profile.practice?.filter((p) => p.skills.length > 0 && ids.has(p.id)).slice(0, 5) ?? [];
+  if (recent.length >= 2) {
+    if (recent.slice(0, 2).every((p) => p.score < 0.6)) return 0;
+    if (
+      recent.length === 5 &&
+      new Set(recent.map((p) => p.id)).size >= 3 &&
+      recent.every((p) => p.score >= 0.85)
+    )
+      return 2;
+    if (recent.slice(0, 2).every((p) => p.score >= 0.7)) return 1;
+  }
   const scores = [...skills].flatMap((skill) => profile.skillRatings[skill] ?? []);
   const played = games.reduce((sum, g) => sum + (profile.completed[g.id] ?? 0), 0);
   if (!scores.length || played < 2) return 0;

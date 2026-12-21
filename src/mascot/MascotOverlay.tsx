@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useApp } from '@/core/store/app';
+import { activeProfile, useApp } from '@/core/store/app';
 import { useTimeState } from '@/core/time/session';
 import { PandaRig } from './PandaRig';
 import { MascotController, mascotStats } from './controller';
@@ -94,6 +94,7 @@ function sessionEncounter(seed: number, forced: EncounterKind | undefined): Enco
 const LivingPanda = memo(function LivingPanda({ calm }: { calm: boolean }) {
   const overlay = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const outfit = useApp(state=>activeProfile(state)?.companion);
   const svg = useRef<SVGSVGElement>(null);
   const butterfly = useRef<SVGSVGElement>(null);
   const particles = useRef<HTMLDivElement>(null);
@@ -168,7 +169,7 @@ const LivingPanda = memo(function LivingPanda({ calm }: { calm: boolean }) {
         data-hidden=""
         data-calm={calm ? '' : undefined}
       >
-        <PandaRig ref={svg} />
+        <PandaRig outfit={outfit} ref={svg} />
       </div>
     </div>
   );

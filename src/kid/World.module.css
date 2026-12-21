@@ -1,0 +1,217 @@
+.launch,
+.row,
+.answers,
+.house form {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.launch button,
+.world button,
+.house input {
+  font: inherit;
+  font-weight: 900;
+  color: var(--c-secondary-ink);
+  background: var(--c-secondary-soft);
+  border: none;
+  border-radius: 2rem;
+  padding: 0.65rem 0.85rem;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px var(--c-border);
+  cursor: pointer;
+}
+.launch button:nth-child(2),
+.world button[aria-pressed='true'] {
+  background: var(--c-primary-soft);
+  color: var(--c-primary-ink);
+}
+.launch button:last-child {
+  background: var(--cat-memory-bg);
+  color: var(--cat-memory-ink);
+}
+.world button[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--c-primary-strong);
+}
+.world button:active,
+.launch button:active {
+  transform: translateY(3px);
+}
+.world {
+  width: min(96vw, 36rem);
+  max-width: 96vw;
+  max-height: 92dvh;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  margin: auto;
+  border: 0;
+  border-radius: 2rem;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+.world::backdrop {
+  background: color-mix(in srgb, var(--c-ink) 48%, transparent);
+}
+.world header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: var(--c-surface);
+  z-index: 3;
+  overflow-wrap: anywhere;
+  font-size: 1.2rem;
+}
+.world header button {
+  min-width: 48px;
+}
+.map {
+  position: relative;
+  isolation: isolate;
+  padding: 1rem;
+  background: linear-gradient(
+    var(--cat-vehicles-bg),
+    var(--cat-animals-bg) 32%,
+    var(--cat-food-bg) 68%,
+    var(--cat-letters-bg)
+  );
+  overflow: hidden;
+}
+.map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.map button {
+  display: flex;
+  align-items: center;
+  width: 90%;
+  text-align: left;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0.35rem 0;
+}
+.map button:nth-of-type(even) {
+  margin-left: auto;
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.map img {
+  width: 53%;
+  aspect-ratio: 1.36;
+  object-fit: cover;
+  border-radius: 44% 56% 61% 39% / 49% 34% 66% 51%;
+  box-shadow: 0 6px var(--c-border);
+  border: 4px solid var(--c-surface);
+}
+.map span {
+  background: var(--c-surface);
+  color: var(--c-ink);
+  border-radius: 1.4rem;
+  z-index: 1;
+  margin-inline: -7%;
+  padding: 0.55rem 0.85rem;
+  max-width: 54%;
+  line-height: 1.15;
+  font-size: clamp(1rem, 4vw, 1.35rem);
+}
+.house {
+  text-align: center;
+  padding: 1rem;
+  display: grid;
+  gap: 1.2rem;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.window {
+  width: 100%;
+  height: clamp(135px, 28vh, 240px);
+  background-size: cover;
+  background-position: center;
+  border-radius: 50% 50% 2rem 2rem;
+  position: relative;
+}
+.window button {
+  margin-right: 28%;
+  height: 95%;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+.window b {
+  position: absolute;
+  top: 10%;
+  right: 2%;
+  border-radius: 1rem;
+  padding: 0.45rem;
+  background: var(--c-bg);
+}
+.house input {
+  width: 9rem;
+  background: var(--c-surface-2);
+  color: var(--c-ink);
+}
+.row {
+  gap: 0.7rem;
+}
+.garden {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-content: end;
+  width: 100%;
+  border-radius: 2rem;
+  min-height: 9rem;
+  padding: 1rem;
+  background: center/cover url('/page-art/album-garden-600.webp');
+  font-size: clamp(1rem, 4vw, 1.75rem);
+}
+.house .mission {
+  width: 95%;
+  font-size: 1.25rem;
+}
+.house .mission:nth-child(even) {
+  color: var(--cat-memory-ink);
+  background: var(--cat-memory-bg);
+}
+.picture {
+  font-size: clamp(2rem, 10vw, 4rem);
+}
+.answers button {
+  font-size: clamp(1.3rem, 5vw, 2rem);
+  min-width: 6rem;
+  min-height: 5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .world[data-still='false'] .map img {
+    animation: drift 4s ease-in-out infinite alternate;
+  }
+  .world[data-still='false'] .window button[data-pet='0'] {
+    animation: drift 0.4s ease-in-out alternate 2;
+  }
+  .world[data-still='false'] .window button[data-pet='1'] {
+    animation: hop 0.5s ease-out;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateY(-5px) rotate(2deg);
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-1rem) rotate(9deg);
+  }
+}
+.decor {
+  position: absolute;
+  bottom: 0.4rem;
+  left: 8%;
+  font-size: 2rem;
+  pointer-events: none;
+}

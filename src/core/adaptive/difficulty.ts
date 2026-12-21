@@ -114,6 +114,17 @@ export function pickNext(
     Number(previous.some((a) => a.engine === game.engine)) * 2 +
     Number(previous.some((a) => a.category === game.category));
   const best = Math.min(...fresh.map(variety));
+  // Revisit skills after a break through a different game of the same kind.
+  const now = Date.now();
+  const due = new Set<Skill>();
+  const seen = new Set<Skill>();
+  for (const sample of profile.practice ?? []) {
+    for (const skill of sample.skills) {
+      if (seen.has(skill)) continue;
+      seen.add(skill);
+      if (now - sample.at >= (sample.score < 0.7 ? 1 : 4) * 86400000) due.add(skill);
+    }
+  }
   const scored = fresh
     .filter((game) => variety(game) === best)
     .map((activity) => {
@@ -132,7 +143,14 @@ export function pickNext(
 
       const jitter = Math.random() * 0.15;
 
-      return { activity, weight: fit * 0.5 + overlap * 0.2 + jitter };
+      return {
+        activity,
+        weight:
+          Number(activity.skills.some((s) => due.has(s))) * 0.32 +
+          fit * 0.5 +
+          overlap * 0.2 +
+          jitter,
+      };
     });
 
   scored.sort((a, b) => b.weight - a.weight);

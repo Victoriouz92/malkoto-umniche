@@ -36,6 +36,22 @@ const scores = {
       -1, -1, 2, 0, -1, -1, -1,
     ],
   ],
+  safari: [
+    247,
+    112,
+    [
+      0, 7, 9, -1, 7, 4, 0, -1, 5, 9, 12, 9, 5, -1, 9, -1, 7, 11, 14, -1, 11, 7, 2, 7, 12, 9, 7,
+      4, 0, -1, -1, -1,
+    ],
+  ],
+  counting: [
+    262,
+    100,
+    [
+      0, -1, 4, -1, 7, 9, 12, -1, 5, -1, 9, -1, 12, 14, 17, -1, 14, 11, 7, -1, 2, 7, 11, -1, 12,
+      -1, 7, -1, 4, -1, 0, -1,
+    ],
+  ],
   woodland: [
     262,
     109,
@@ -220,6 +236,18 @@ export function stopMusic(): void {
   window.setTimeout(() => {
     fading.disconnect();
   }, 220);
+}
+
+export function lowerMusic(quiet: boolean) {
+  const a = bus && audio();
+  if (!bus || !a) return;
+  const gain = bus.gain;
+  gain.cancelScheduledValues(a.ctx.currentTime);
+  gain.setTargetAtTime(
+    quiet ? 0.12 : currentMood === 'home' ? 1 : 0.72,
+    a.ctx.currentTime,
+    0.07,
+  );
 }
 
 export function activeMood(): Mood | null {

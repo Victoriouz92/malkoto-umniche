@@ -606,3 +606,25 @@
   --panda-dust: #d8c7ae;
   --panda-crumb: #7cbf4a;
 }
+
+/* Companion wardrobe and adventure trail */
+:root {
+  --friend-berry: #bc457c;
+  --friend-berry-light: #ffabbc;
+  --friend-berry-dark: #843357;
+  --friend-iris: #5351bc;
+  --friend-iris-light: #acaaff;
+  --friend-iris-dark: #39367f;
+  --friend-honey: #d67816;
+  --friend-honey-light: #ffe178;
+  --friend-honey-dark: #96401b;
+  --friend-ribbon: #f25782;
+  --friend-ribbon-edge: #9e3254;
+  --friend-knot: #ffdb58;
+  --friend-crown: #ffd550;
+  --friend-crown-edge: #bd6914;
+  --friend-cap: #6758bc;
+  --friend-button: #ffc957;
+  --friend-sand: #fff1bc;
+  --friend-trail: #b78242;
+}

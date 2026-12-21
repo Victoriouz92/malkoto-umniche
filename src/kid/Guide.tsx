@@ -1,3 +1,6 @@
+import { useApp } from '@/core/store/app';
+import { say, stopSpeech } from '@/core/audio/localVoice';
+import { lowerMusic } from '@/core/audio/music';
 import { useEffect, useRef, useState } from 'react';
 import { playStyle } from '@/content/playStyle';
 import type { Activity } from '@/content/schema/activity';
@@ -29,10 +32,20 @@ export function Guide({
   const player = useRef<HTMLAudioElement>(null);
   const [failed, setFailed] = useState(false);
   const key = lesson(game);
-  const [text, ...steps] = lessons[key as keyof typeof lessons];
+  const [text = 'Виж примера', ...steps] = lessons[key as keyof typeof lessons];
   const [question, setQuestion] = useState<{ clip: string; text: string }>();
-  const stop = () => player.current?.pause();
-  function speak(clip: string) {
+  const local = useApp((st) => st.settings.localVoice);
+  const stop = () => {
+    player.current?.pause();
+    stopSpeech();
+  };
+  function speak(clip: string, line: string) {
+    stop();
+    if (!sound) return;
+    if (local) say(line, () => recording(clip));
+    else recording(clip);
+  }
+  function recording(clip: string) {
     const audio = player.current;
     if (!audio || !sound) return;
     setFailed(false);
@@ -44,12 +57,16 @@ export function Guide({
   }
   useEffect(() => {
     const audio = player.current;
-    const pause = () => audio?.pause();
+    const pause = () => {
+      audio?.pause();
+      stopSpeech();
+    };
     window.addEventListener('blur', pause);
     document.addEventListener('visibilitychange', pause);
     if (!sound) pause();
     return () => {
       pause();
+      lowerMusic(false);
       window.removeEventListener('blur', pause);
       document.removeEventListener('visibilitychange', pause);
     };
@@ -67,7 +84,7 @@ export function Guide({
             : undefined;
           setQuestion(q);
           dialog.current?.showModal();
-          speak(q?.clip ?? key);
+          speak(q?.clip ?? key, q?.text ?? text);
         }}
       >
         ?
@@ -99,11 +116,22 @@ export function Guide({
         )}
         {failed && <p>Звукът не тръгна. Виж примера.</p>}
         <div className={s.actions}>
-          {sound && <button onClick={() => speak(question?.clip ?? key)}>Чуй пак</button>}
+          {sound && (
+            <button onClick={() => speak(question?.clip ?? key, question?.text ?? text)}>
+              Чуй пак
+            </button>
+          )}
           <button onClick={() => dialog.current?.close()}>Играй</button>
         </div>
       </dialog>
-      <audio ref={player} preload="none" />
+      <audio
+        onPlaying={() => lowerMusic(true)}
+        onPause={() => lowerMusic(false)}
+        onEnded={() => lowerMusic(false)}
+        onError={() => lowerMusic(false)}
+        ref={player}
+        preload="none"
+      />
     </>
   );
 }

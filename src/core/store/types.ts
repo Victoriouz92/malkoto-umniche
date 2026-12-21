@@ -24,7 +24,12 @@ export type ChildProfile = {
    */
   skillRatings: Partial<Record<Skill, number>>;
 
-  /** Колко пъти е завършена всяка активност. */
+  /** Индекси на откритите цветя в семейната градина. */
+  seeds?: number[] | undefined;
+  companion?:
+    | { name: string; coat: number; hat: number; room: number; decor?: number | undefined }
+    | undefined;
+  practice?: { id: string; at: number; score: number; skills: Skill[] }[] | undefined;
   recentGames?: string[] | undefined;
   completed: Record<string, number>;
 
@@ -54,6 +59,7 @@ export type Limits = {
 
 export type Settings = {
   sound: boolean;
+  localVoice?: boolean | undefined;
   music: boolean;
   voice: boolean;
   reducedMotion: boolean;

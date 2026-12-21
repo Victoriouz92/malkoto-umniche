@@ -14,6 +14,9 @@ for file in (root/'src/content/activities').rglob('*.json'):
             question=r.get('prompt') or r.get('clue')
             if question:
                 lines[f"{game['id']}-{index}"]=question
+import sys
+if '--missions' in sys.argv:
+    lines=json.load(sys.stdin)
 out=root/'public/guides'
 out.mkdir(exist_ok=True)
 lib=loader.load_library()

@@ -431,6 +431,8 @@ export const bg = {
   'mood.celebrate': 'празнуване',
   'mood.calm': 'спокойствие',
   'mood.woodland': 'горска мелодия',
+  'mood.counting': 'танц на числата',
+  'mood.safari': 'разходка в джунглата',
   'mood.railway': 'весело влакче',
   'mood.bounce': 'подскачащи форми',
   'mood.picnic': 'пикник',

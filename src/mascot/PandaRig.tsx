@@ -30,7 +30,9 @@ import s from './mascot.module.css';
  * `design-source/mascot/panda-rig.svg` by `npm run export:mascot`.
  */
 
+const coats = [undefined,['var(--friend-berry)','var(--friend-berry-light)','var(--friend-berry-dark)'],['var(--friend-iris)','var(--friend-iris-light)','var(--friend-iris-dark)'],['var(--friend-honey)','var(--friend-honey-light)','var(--friend-honey-dark)']];
 type Props = {
+  outfit?: {coat:number;hat:number} | undefined;
   className?: string;
   /** Initial pose for static rendering (server export, reduced motion). */
   pose?: Pose;
@@ -38,9 +40,10 @@ type Props = {
 };
 
 export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
-  { className, pose = NEUTRAL, accessory = 'none' },
+  { outfit, className, pose = NEUTRAL, accessory = 'none' },
   ref,
 ) {
+  const paint = coats[outfit?.coat??0];
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const id = (name: string) => `${name}-${uid}`;
   const tf = partTransforms(pose);
@@ -56,6 +59,8 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
       overflow="visible"
       aria-hidden="true"
       focusable="false"
+      style={paint ? {'--panda-hoodie':paint[0],'--panda-hoodie-light':paint[1],'--panda-hoodie-shade':paint[2]} as React.CSSProperties:undefined}
+      data-outfit={outfit?.coat}
       data-panda-rig
     >
       <defs>
@@ -87,7 +92,7 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
       {/* groundShadow: anchored to the floor, counter-moved by the controller. */}
       <ellipse
         data-part="groundShadow"
-        id="groundShadow"
+        id={id('groundShadow')}
         cx="100"
         cy="233"
         rx="50"
@@ -96,9 +101,9 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
         transform={tf.groundShadow}
       />
 
-      <g data-part="bodyRoot" id="root" transform={tf.bodyRoot}>
+      <g data-part="bodyRoot" id={id('root')} transform={tf.bodyRoot}>
         {/* tail — behind everything, its own sway pivot at the hip */}
-        <g data-part="tail" id="tail" transform={tf.tail}>
+        <g data-part="tail" id={id('tail')} transform={tf.tail}>
           <path
             className={s.fur}
             d="M116 194 C142 204 172 190 172 158 C172 132 156 118 142 126 C136 130 136 138 142 146 C150 160 146 176 118 180 Z"
@@ -118,15 +123,15 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
         </g>
 
         {/* legs, hip pivots */}
-        <g data-part="leftLeg" id="leftLeg" transform={tf.leftLeg}>
+        <g data-part="leftLeg" id={id('leftLeg')} transform={tf.leftLeg}>
           <Leg x={86} limb={id('limb')} />
         </g>
-        <g data-part="rightLeg" id="rightLeg" transform={tf.rightLeg}>
+        <g data-part="rightLeg" id={id('rightLeg')} transform={tf.rightLeg}>
           <Leg x={114} limb={id('limb')} />
         </g>
 
         {/* torso: hoodie, kangaroo pocket (the belly), shorts */}
-        <g data-part="bodyGroup" id="bodyGroup" transform={tf.bodyGroup}>
+        <g data-part="bodyGroup" id={id('bodyGroup')} transform={tf.bodyGroup}>
           <path
             className={s.shorts}
             d="M64 184 Q100 192 136 184 L139 207 Q122 212 103 206 L97 206 Q78 212 61 207 Z"
@@ -149,7 +154,7 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
           </g>
           <circle className={s.hoodDot} cx="91" cy="164" r="2.6" />
           <circle className={s.hoodDot} cx="109" cy="164" r="2.6" />
-          <g data-part="accessory-body" id="accessory-body">
+          <g data-part="accessory-body" id={id('accessory-body')}>
             <g display={show(accessory === 'dino')}>
               <path className={s.dino} d="M128 140 L136 132 L138 144 L146 140 L144 152 L136 150 Z" />
             </g>
@@ -157,12 +162,12 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
         </g>
 
         {/* head, neck pivot */}
-        <g data-part="headGroup" id="headGroup" transform={tf.headGroup}>
-          <g data-part="leftEar" id="leftEar" transform={tf.leftEar}>
+        <g data-part="headGroup" id={id('headGroup')} transform={tf.headGroup}>
+          <g data-part="leftEar" id={id('leftEar')} transform={tf.leftEar}>
             <path className={s.cream} d="M44 66 Q36 26 64 16 Q84 22 84 46 Z" />
             <path className={s.earInner} d="M51 60 Q47 34 64 26 Q76 31 76 46 Z" />
           </g>
-          <g data-part="rightEar" id="rightEar" transform={tf.rightEar}>
+          <g data-part="rightEar" id={id('rightEar')} transform={tf.rightEar}>
             <path className={s.cream} d="M156 66 Q164 26 136 16 Q116 22 116 46 Z" />
             <path className={s.earInner} d="M149 60 Q153 34 136 26 Q124 31 124 46 Z" />
           </g>
@@ -175,7 +180,7 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
           {/* little crown tuft */}
           <path className={s.fur} d="M90 38 Q94 26 99 36 Q103 24 108 37 Q112 30 113 40 Z" fill={`url(#${id('fur')})`} />
 
-          <g data-part="face" id="face" transform={tf.face}>
+          <g data-part="face" id={id('face')} transform={tf.face}>
             {/* cheek ruffs and fluffy sides */}
             <path className={s.cream} d="M47 96 C40 108 46 124 62 128 C72 130 80 124 80 116 C74 110 62 104 47 96 Z" />
             <path className={s.cream} d="M153 96 C160 108 154 124 138 128 C128 130 120 124 120 116 C126 110 138 104 153 96 Z" />
@@ -191,13 +196,13 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
             <path className={s.cream} d="M78 108 C78 96 90 92 100 92 C110 92 122 96 122 108 C122 120 112 126 100 126 C88 126 78 120 78 108 Z" />
 
             {/* cheeks: blush */}
-            <g data-part="cheeks" id="cheeks" opacity={pose.blush}>
+            <g data-part="cheeks" id={id('cheeks')} opacity={pose.blush}>
               <ellipse className={s.blush} cx="63" cy="108" rx="9.5" ry="5.6" />
               <ellipse className={s.blush} cx="137" cy="108" rx="9.5" ry="5.6" />
             </g>
 
             {/* eyes */}
-            <g data-part="eyes" id="eyes">
+            <g data-part="eyes" id={id('eyes')}>
               <g data-eyes="open" display={show(eyeSet === 'open')}>
                 <g data-part="eyeScale" transform={pose.eyes === 'wide' ? 'translate(100 86) scale(1.12) translate(-100 -86)' : undefined}>
                   <SoftEye cx={80} side="L" gaze={tf.leftPupil} lid={tf.eyelids} clip={id('softEyeL')} />
@@ -219,7 +224,7 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
             </g>
 
             {/* snout & nose */}
-            <g data-part="nose" id="nose" transform={tf.nose}>
+            <g data-part="nose" id={id('nose')} transform={tf.nose}>
               <path className={s.nose} d="M90.5 96 Q100 91 109.5 96 Q108 103.5 100 107 Q92 103.5 90.5 96 Z" />
               <ellipse className={s.shine} cx="96.5" cy="96" rx="3" ry="1.6" opacity="0.7" />
             </g>
@@ -231,7 +236,7 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
             </g>
 
             {/* mouth variants */}
-            <g data-part="mouth" id="mouth">
+            <g data-part="mouth" id={id('mouth')}>
               <g data-mouth="smile" className={s.lineFeature} display={show(pose.mouth === 'smile')}>
                 <path d="M100 107 L100 111 M91.5 110 Q95.8 116 100 111 Q104.2 116 108.5 110" />
               </g>
@@ -259,7 +264,7 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
               </g>
             </g>
 
-            <g data-part="accessory-eyes" id="accessory-eyes">
+            <g data-part="accessory-eyes" id={id('accessory-eyes')}>
               <g display={show(accessory === 'sunglasses')}>
                 <path className={s.glassesFrame} d="M64 78 Q80 72 92 78 L92 88 Q90 98 78 98 Q66 96 64 86 Z" />
                 <path className={s.glassesFrame} d="M136 78 Q120 72 108 78 L108 88 Q110 98 122 98 Q134 96 136 86 Z" />
@@ -269,7 +274,12 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
             </g>
           </g>
 
-          <g data-part="accessory-head" id="accessory-head">
+          <g className={s.customHat}>
+           {outfit?.hat===1 && <g transform="translate(134 44) rotate(25)" fill="var(--friend-ribbon)" stroke="var(--friend-ribbon-edge)" strokeWidth="2"><path d="M0 0 Q-29 -25 -21 7 Q-18 17 0 0 Q29 -25 21 7 Q18 17 0 0"/><circle r="6" fill="var(--friend-knot)"/></g>}
+           {outfit?.hat===2 && <path d="M76 45 L69 15 L88 28 L100 6 L112 28 L131 15 L124 45 Q100 39 76 45" fill="var(--friend-crown)" stroke="var(--friend-crown-edge)" strokeWidth="3" strokeLinejoin="round"/>}
+           {outfit?.hat===3 && <g fill="var(--friend-cap)"><path d="M59 50 Q100 -18 141 50 Q99 42 59 50"/><ellipse cx="110" cy="48" rx="53" ry="7"/><circle cx="100" cy="17" r="6" fill="var(--friend-button)"/></g>}
+          </g>
+          <g data-part="accessory-head" id={id('accessory-head')}>
             <g display={show(accessory === 'dino')}>
               <path
                 className={s.dino}
@@ -285,12 +295,12 @@ export const PandaRig = forwardRef<SVGSVGElement, Props>(function PandaRig(
         </g>
 
         {/* arms in front: hugs, waves and bamboo pass in front of the face */}
-        <g data-part="leftArm" id="leftArm" transform={tf.leftArm} display={show(pose.turn <= 0.35)}>
+        <g data-part="leftArm" id={id('leftArm')} transform={tf.leftArm} display={show(pose.turn <= 0.35)}>
           <Arm side="L" limb={id('limb')} hoodie={id('hoodie')} />
         </g>
-        <g data-part="rightArm" id="rightArm" transform={tf.rightArm}>
+        <g data-part="rightArm" id={id('rightArm')} transform={tf.rightArm}>
           <Arm side="R" limb={id('limb')} hoodie={id('hoodie')} />
-          <g data-part="prop-hand" id="prop-hand" transform={tf['prop-hand']}>
+          <g data-part="prop-hand" id={id('prop-hand')} transform={tf['prop-hand']}>
             <g data-prop="bamboo" display={show(pose.prop === 'bamboo')}>
               <rect className={s.bamboo} x="126" y="171" width="8.5" height="56" rx="3.5" />
               <path className={s.bambooRing} d="M126 188 L134.5 188 M126 206 L134.5 206" />

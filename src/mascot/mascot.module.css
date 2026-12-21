@@ -202,3 +202,5 @@
     animation: none;
   }
 }
+
+:global([data-mascot-accessory='dino']) .customHat { display: none; }

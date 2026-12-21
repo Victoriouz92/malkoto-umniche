@@ -11,11 +11,11 @@ import s from './ActivityPlayer.module.css';
 const tracks: Record<Category, Mood> = {
   puzzles: 'woodland',
   memory: 'focus',
-  numbers: 'railway',
+  numbers: 'counting',
   letters: 'calm',
   colors: 'atelier',
   shapes: 'bounce',
-  animals: 'woodland',
+  animals: 'safari',
   vehicles: 'railway',
   food: 'picnic',
 };

@@ -25,7 +25,7 @@ import { praise, t } from '@/i18n';
 import { playStyle } from '@/content/playStyle';
 import { LevelScene } from './LevelScene';
 import { SoftStop } from './SoftStop';
-import { supportedParams } from '@/core/adaptive/stages';
+import { needsSupport, supportedParams } from '@/core/adaptive/stages';
 import { Guide } from './Guide';
 import { GameMusic } from './GameMusic';
 import { PandaCelebration } from '@/mascot/PandaCelebration';
@@ -56,7 +56,7 @@ export function ActivityPlayer() {
 
 function ActivityScreen() {
   const navigation: unknown = useLocation().state;
-  const guided =
+  const requestedGuide =
     !!navigation &&
     typeof navigation === 'object' &&
     'guided' in navigation &&
@@ -119,6 +119,7 @@ function ActivityScreen() {
   const { min: allowedMin, max: allowedMax } = ageRange;
   // Saving progress must not switch the second task while the child is playing.
   const [history, setHistory] = useState(profile);
+  const guided = requestedGuide || (!!activity && needsSupport(history, activity));
   const bonus = useMemo(() => {
     if (!activity) return;
     const target = history ? targetFor(history, activity.skills) : activity.difficulty;

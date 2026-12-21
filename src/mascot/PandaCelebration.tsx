@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useApp } from '@/core/store/app';
+import { activeProfile, useApp } from '@/core/store/app';
 import { PandaRig } from './PandaRig';
 import { applyPose } from './rigPose';
 import { MascotMachine } from './engine/stateMachine';
@@ -15,6 +15,7 @@ const HAPPY: Pose = { ...NEUTRAL, eyes: 'happy', mouth: 'grin', blush: 0.5, armL
  * finishing. With reduced motion it is a still, smiling panda.
  */
 export function PandaCelebration({ small = false }: { small?: boolean }) {
+  const outfit = useApp(state=>activeProfile(state)?.companion);
   const svg = useRef<SVGSVGElement>(null);
   const reducedSetting = useApp((state) => state.settings.reducedMotion);
 
@@ -76,7 +77,7 @@ export function PandaCelebration({ small = false }: { small?: boolean }) {
 
   return (
     <span className={`${s.celebration} ${small ? s.small : ''}`} aria-hidden="true" data-panda-dance>
-      <PandaRig ref={svg} pose={HAPPY} />
+      <PandaRig outfit={outfit} ref={svg} pose={HAPPY} />
       <span className={s.celebrationSparkle}>✦</span>
       <span className={s.celebrationSparkle}>✧</span>
     </span>

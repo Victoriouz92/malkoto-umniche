@@ -58,6 +58,7 @@ export function StatsTab() {
   const strongest = sorted.slice(0, 3);
   const weakest = [...sorted].reverse().slice(0, 3);
 
+  const week = profile.practice?.filter((p) => Date.now() - p.at < 7 * 86400000) ?? [];
   const minutes = (ms: number) => Math.round(ms / 60_000);
 
   if (completedCount === 0 && weekMs === 0) {
@@ -70,6 +71,31 @@ export function StatsTab() {
 
   return (
     <div className={s.section}>
+      {profile.practice?.length ? (
+        <Card>
+          <Stack gap={2}>
+            <strong>Последните 7 дни</strong>
+            <p>Завършени игри сред последните 80 опита: {week.length}</p>
+            <p>Различни игри за седмицата: {new Set(week.map((p) => p.id)).size}</p>
+            {profile.practice.slice(0, 3).some((p) => p.skills.length && p.score < 0.6) ? (
+              <p>
+                Опитайте отново заедно. Покажете първата стъпка и оставете детето да продължи.
+              </p>
+            ) : (
+              <p>Нека детето ви покаже как се играе любимата му игра с предмети от дома.</p>
+            )}
+            <p>Резултатите описват играта на това устройство. Те не са оценка на развитието.</p>
+            <button onClick={() => window.print()}>Печат на отчет и грамота</button>
+            <div className={s.diploma}>
+              <h2>Грамота за любопитство</h2>
+              <strong>{profile.name}</strong>
+              <p>
+                За {Object.keys(profile.completed).length} изследвани игри и смели открития!
+              </p>
+            </div>
+          </Stack>
+        </Card>
+      ) : null}
       <Cluster gap={3}>
         <div className={s.stat}>
           <span className={s.statValue}>{minutes(todayMs)}</span>

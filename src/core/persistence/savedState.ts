@@ -29,6 +29,27 @@ const profile = z.object({
   avatar: z.string().nullable().default(null),
   createdAt: counter,
   skillRatings: z.partialRecord(z.enum(SKILLS), z.number().min(0).max(1)),
+  seeds: z.array(z.number().int().min(0).max(7)).max(8).optional(),
+  companion: z
+    .object({
+      name: z.string().trim().min(1).max(16),
+      coat: z.number().int().min(0).max(3),
+      hat: z.number().int().min(0).max(3),
+      decor: z.number().int().min(0).max(3).optional(),
+      room: z.number().int().min(0).max(2),
+    })
+    .optional(),
+  practice: z
+    .array(
+      z.object({
+        id: z.string(),
+        at: counter,
+        score: z.number().min(0).max(1),
+        skills: z.array(z.enum(SKILLS)),
+      }),
+    )
+    .max(80)
+    .optional(),
   recentGames: z.array(z.string()).max(4).optional(),
   completed: z.record(z.string(), counter),
   stickers: z.array(z.string()),
@@ -40,6 +61,7 @@ const stateSchema = z.object({
   activeProfileId: z.string().nullable(),
   settings: z.object({
     sound: z.boolean(),
+    localVoice: z.boolean().optional(),
     music: z.boolean(),
     voice: z.boolean(),
     reducedMotion: z.boolean(),
