@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { playStyle } from '@/content/playStyle';
 import { useEffect, useRef, useState } from 'react';
 import { loadLineart } from '@/assets/registry';
@@ -11,17 +12,17 @@ import s from './Engine.module.css';
 
 const SIZE = 768;
 const COLOR_NAMES: Record<Crayon, string> = {
-  red: 'Червено',
-  orange: 'Оранжево',
-  yellow: 'Жълто',
-  green: 'Зелено',
-  teal: 'Тюркоазено',
-  blue: 'Синьо',
-  purple: 'Лилаво',
-  pink: 'Розово',
-  brown: 'Кафяво',
-  grey: 'Сиво',
-  black: 'Черно',
+  red: (english ? "Red" : 'Червено'),
+  orange: (english ? "Orange" : 'Оранжево'),
+  yellow: (english ? "Yellow" : 'Жълто'),
+  green: (english ? "Green" : 'Зелено'),
+  teal: (english ? "Turquoise" : 'Тюркоазено'),
+  blue: (english ? "Blue" : 'Синьо'),
+  purple: (english ? "Purple" : 'Лилаво'),
+  pink: (english ? "Pink" : 'Розово'),
+  brown: (english ? "Brown" : 'Кафяво'),
+  grey: (english ? "Grey" : 'Сиво'),
+  black: (english ? "Black" : 'Черно'),
 };
 type Drawing = ReturnType<typeof findRegions> & {
   original: ImageData;
@@ -153,8 +154,8 @@ export function ColoringEngine({
     <div className={shared.stage}>
       <p className={s.instruction}>
         {wheel
-          ? 'Докосвай зоните. След всяка идва нов цвят!'
-          : 'Избери цвят и докосни вътре в очертанията.'}
+          ? (english ? "Touch the areas, after each comes a new color!" : 'Докосвай зоните. След всяка идва нов цвят!')
+          : (english ? "Choose a color and tap inside the lines." : 'Избери цвят и докосни вътре в очертанията.')}
       </p>
       {wheel && (
         <div className={s.rainbow} aria-live="polite">
@@ -165,14 +166,14 @@ export function ColoringEngine({
           {COLOR_NAMES[crayon]}
         </div>
       )}
-      {error && <p role="alert">Рисунката не се зареди. Отвори играта отново.</p>}
+      {error && <p role="alert">{english ? "Could not load the picture. Please try again." : "Рисунката не се зареди. Отвори играта отново."}</p>}
       {patterned && (
-        <div className={s.patterns} role="group" aria-label="Шарка">
+        <div className={s.patterns} role="group" aria-label={(english ? "Pattern" : "Шарка")}>
           {Object.entries({
-            dots: 'Точки',
-            waves: 'Вълни',
-            checks: 'Каре',
-            plain: 'Гладко',
+            dots: (english ? "Dots" : 'Точки'),
+            waves: (english ? "Waves" : 'Вълни'),
+            checks: (english ? "Squares" : 'Каре'),
+            plain: (english ? "Smooth" : 'Гладко'),
           }).map(([id, name]) => (
             <button
               key={id}
@@ -194,7 +195,7 @@ export function ColoringEngine({
           role="img"
           aria-label={
             ready
-              ? 'Рисунка за оцветяване — докосни отделна затворена област'
+              ? (english ? "Coloring drawing" : 'Рисунка за оцветяване — докосни отделна затворена област')
               : t('sys.loading')
           }
           onClick={(event) => {
@@ -225,23 +226,23 @@ export function ColoringEngine({
         )}
       </div>
       <details onToggle={(event) => setKeyboardMode(event.currentTarget.open)}>
-        <summary>Оцветяване с клавиатура</summary>
+        <summary>{english ? "Keyboard coloring" : "Оцветяване с клавиатура"}</summary>
         <div className={s.actions}>
           <label>
             <select
-              aria-label="Зона"
+              aria-label={(english ? "Zone" : "Зона")}
               value={selectedRegion}
               onChange={(event) => setSelectedRegion(Number(event.target.value))}
             >
               {drawing.current?.regions.map((_, i) => (
                 <option key={i} value={i + 1}>
-                  Зона {i + 1}
+                  {english ? "Zone" : "Зона"} {i + 1}
                 </option>
               ))}
             </select>
           </label>
           <button type="button" disabled={!ready} onClick={() => paintRegion(selectedRegion)}>
-            Оцвети избраната зона
+            {english ? "Color the selected area" : "Оцвети избраната зона"}
           </button>
         </div>
       </details>
@@ -265,13 +266,14 @@ export function ColoringEngine({
       <div className={s.actions}>
         <button
           type="button"
+          aria-label={english ? "Undo" : "Върни последния цвят"}
           disabled={!history.current.length}
           onClick={() => {
             const last = history.current.pop();
             if (last) renderRegion(last.region, last.previous);
           }}
         >
-          Върни последния цвят
+          {english ? "Undo" : "Върни"}
         </button>
         <button
           type="button"
@@ -290,7 +292,7 @@ export function ColoringEngine({
             });
           }}
         >
-          Готово!
+          {english ? "Done!" : "Готово!"}
         </button>
       </div>
     </div>

@@ -1,9 +1,9 @@
 import { bg } from './bg';
 import type { TranslationKey } from './bg';
 
-export type { TranslationKey };
-
-export type Locale = 'bg';
+import { locale, type Locale } from './language';
+import en from './en.json';
+export type { Locale, TranslationKey };
 
 /**
  * Базовите ключове на двойките за множествено число.
@@ -14,9 +14,9 @@ export type PluralKey = PluralBaseOf<TranslationKey>;
 
 type Dict = Record<string, string>;
 
-const DICTS: Record<Locale, Dict> = { bg };
+const DICTS: Record<Locale, Dict> = { bg, en: en satisfies Record<TranslationKey, string> };
 
-let current: Locale = 'bg';
+let current: Locale = locale;
 
 export function getLocale(): Locale {
   return current;
@@ -93,13 +93,7 @@ export function themeLabel(theme: string): string {
  * Случайна похвала. Никога една и съща две поредни точки — повторението
  * убива Juicy Feedback точка 8 („свежо“).
  */
-const PRAISE: TranslationKey[] = [
-  'praise.1',
-  'praise.2',
-  'praise.3',
-  'praise.4',
-  'praise.5',
-];
+const PRAISE: TranslationKey[] = ['praise.1', 'praise.2', 'praise.3', 'praise.4', 'praise.5'];
 const NUDGE: TranslationKey[] = ['nudge.1', 'nudge.2', 'nudge.3'];
 
 let lastPraise = -1;

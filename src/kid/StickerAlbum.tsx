@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useMenuMusic } from './GameMusic';
 import { useNavigate } from 'react-router-dom';
 import { Button, Cluster, Page, Stack, cx } from '@/design-system';
@@ -13,10 +14,10 @@ const ROWS = 3;
 const PIECES_PER_PUZZLE = COLS * ROWS;
 
 const PUZZLE_ALBUM = [
-  { src: '/page-art/album-garden-600.webp', title: 'Градината на приятелите' },
-  { src: '/page-art/album-stream-600.webp', title: 'Приключение по поточето' },
-  { src: '/page-art/album-clouds-600.webp', title: 'Над пухкавите облаци' },
-  { src: '/page-art/album-lanterns-600.webp', title: 'Вечерта на фенерите' },
+  { src: '/page-art/album-garden-600.webp', title: (english ? "The Garden of Friends" : 'Градината на приятелите') },
+  { src: '/page-art/album-stream-600.webp', title: (english ? "Creek Adventure" : 'Приключение по поточето') },
+  { src: '/page-art/album-clouds-600.webp', title: (english ? "Above the fluffy clouds" : 'Над пухкавите облаци') },
+  { src: '/page-art/album-lanterns-600.webp', title: (english ? "The Night of the Lanterns" : 'Вечерта на фенерите') },
 ] as const;
 
 /** Всяка уникално завършена активност разкрива едно ново парче. */
@@ -36,15 +37,15 @@ export function StickerAlbum() {
           <Button variant="quiet" iconOnly glyph="←" aria-label={t('action.back')} onClick={() => void navigate('/kid')} />
           <div className={s.albumHeading}>
             <img src="/icons/icon-192.webp" alt="" aria-hidden="true" />
-            <div><span>Малкото Умниче</span><h1>{t('kid.stickers.title')}</h1></div>
+            <div><span>{english ? "Little Whiz" : "Малкото Умниче"}</span><h1>{t('kid.stickers.title')}</h1></div>
           </div>
           <span style={{ width: 'var(--tap)' }} aria-hidden="true" />
         </Cluster>
 
         <div className={s.albumIntro}>
           <PageArtwork scene="album" className={s.albumScene} />
-          <strong>{earned} открити парчета</strong>
-          <p>Всяка нова завършена игра разкрива част от следващата картина.</p>
+          <strong>{earned} {english ? "pieces found" : "открити парчета"}</strong>
+          <p>{english ? "Each new finished game reveals part of the next picture." : "Всяка нова завършена игра разкрива част от следващата картина."}</p>
         </div>
 
         <div className={s.puzzleGallery}>
@@ -54,10 +55,10 @@ export function StickerAlbum() {
             return (
               <article key={puzzle.src} className={cx(s.puzzleBoard, complete && s.puzzleComplete)}>
                 <div className={s.puzzleMeta}>
-                  <div><span>Картина {puzzleIndex + 1}</span><h2>{puzzle.title}</h2></div>
-                  <strong>{complete ? 'Готова!' : `${revealed} / ${PIECES_PER_PUZZLE}`}</strong>
+                  <div><span>{english ? "Picture" : "Картина"} {puzzleIndex + 1}</span><h2>{puzzle.title}</h2></div>
+                  <strong>{complete ? (english ? "Ready!" : 'Готова!') : `${revealed} / ${PIECES_PER_PUZZLE}`}</strong>
                 </div>
-                <div className={s.puzzlePieces} aria-label={`${revealed} от ${PIECES_PER_PUZZLE} открити парчета`}>
+                <div className={s.puzzlePieces} aria-label={(english ? `${revealed} of ${PIECES_PER_PUZZLE} exposed pieces` : `${revealed} от ${PIECES_PER_PUZZLE} открити парчета`)}>
                   {Array.from({ length: PIECES_PER_PUZZLE }, (_, pieceIndex) => {
                     const row = Math.floor(pieceIndex / COLS);
                     const col = pieceIndex % COLS;

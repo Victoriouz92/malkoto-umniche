@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useId } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { cx } from './cx';
@@ -130,7 +131,7 @@ export function Stepper({
           size="sm"
           iconOnly
           glyph="−"
-          aria-label={`Намали: ${label}`}
+          aria-label={(english ? `Reduce: ${label}` : `Намали: ${label}`)}
           disabled={value <= min}
           onClick={() => onChange(clamp(value - step))}
         />
@@ -142,7 +143,7 @@ export function Stepper({
           size="sm"
           iconOnly
           glyph="+"
-          aria-label={`Увеличи: ${label}`}
+          aria-label={(english ? `Increase: ${label}` : `Увеличи: ${label}`)}
           disabled={value >= max}
           onClick={() => onChange(clamp(value + step))}
         />

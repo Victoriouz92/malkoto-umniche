@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useCallback, useEffect, useState } from 'react';
 import { PageArtwork } from '@/artwork/PageArtwork';
 import { Button, Card, Cluster, Page, Stack, TextInput } from '@/design-system';
@@ -80,7 +81,7 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
           })
           .catch(() => {
             setBusy(false);
-            fail('PIN-ът не можа да се провери. Опитайте отново.');
+            fail((english ? "The PIN couldn't be checked. Try again." : 'PIN-ът не можа да се провери. Опитайте отново.'));
           });
         return;
       }
@@ -116,7 +117,7 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
           })
           .catch(() => {
             setBusy(false);
-            fail('PIN-ът не можа да се запази. Опитайте отново.');
+            fail((english ? "The PIN couldn't be saved. Try again." : 'PIN-ът не можа да се запази. Опитайте отново.'));
           });
       }
     },
@@ -160,7 +161,7 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
       })
       .catch(() => {
         setBusy(false);
-        setMessage('Кодът не можа да се провери. Опитайте отново.');
+        setMessage((english ? "The code couldn't be checked." : 'Кодът не можа да се провери. Опитайте отново.'));
       });
   };
 
@@ -195,7 +196,7 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
                   onClick={() =>
                     void navigator.clipboard
                       ?.writeText(recoveryCode)
-                      .catch(() => setMessage('Копирането не успя. Запишете показания код.'))
+                      .catch(() => setMessage((english ? "Copying failed." : 'Копирането не успя. Запишете показания код.')))
                   }
                 >
                   {t('action.copy')}
@@ -234,7 +235,7 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
             {message ? (
               <p className={s.error} role="alert">
                 {message}
-                {locked ? ` (${Math.ceil((lockedUntil - Date.now()) / 1000)} сек)` : ''}
+                {locked ? (english ? `(${Math.ceil((lockedUntil - Date.now()) / 1000)} sec)` : ` (${Math.ceil((lockedUntil - Date.now()) / 1000)} сек)`) : ''}
               </p>
             ) : null}
 

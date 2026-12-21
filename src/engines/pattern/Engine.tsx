@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '@/design-system';
 import { shuffle } from '../shared/random';
@@ -113,7 +114,7 @@ export function PatternEngine({
 
   return (
     <div className={s.stage}>
-      <h2 className={s.prompt}>{double ? 'Продължи още два пъти' : 'Кое следва?'}</h2>
+      <h2 className={s.prompt}>{double ? (english ? "Add the next two." : 'Продължи още два пъти') : (english ? "What's next?" : 'Кое следва?')}</h2>
       <div className={p.strip} data-trail={activity.themes[0]}>
         {shown.map((token, i) => {
           const isGap = i === gap;
@@ -123,7 +124,7 @@ export function PatternEngine({
               className={cx(p.cell, isGap && !solved && p.cellGap, isGap && solved && s.pop)}
             >
               {isGap && !solved ? (
-                <span className={p.question} aria-label="липсва">
+                <span className={p.question} aria-label={(english ? "missing" : "липсва")}>
                   ?
                 </span>
               ) : (

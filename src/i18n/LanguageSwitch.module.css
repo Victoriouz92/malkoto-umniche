@@ -1,0 +1,14 @@
+button.toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .3rem;
+  font-size: 1rem;
+  font-weight: 900;
+  background: var(--c-secondary-soft);
+  color: var(--c-secondary-ink);
+  border-radius: 2rem;
+  border: none;
+  cursor: pointer;
+}

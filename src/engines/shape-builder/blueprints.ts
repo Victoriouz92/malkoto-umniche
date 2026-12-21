@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 /** The same assembly coordinates drive the game and its catalogue preview. */
 export type BuildingPiece = {
   shape: 'square' | 'triangle' | 'circle' | 'heart' | 'star';
@@ -9,7 +10,7 @@ export type BuildingPiece = {
 };
 export const BLUEPRINTS = {
   'expedition-shapes-4-22': {
-    label: 'балон с кош',
+    label: (english ? "Basket balloon" : 'балон с кош'),
     pieces: [
       { shape: 'heart', color: 'pink', x: 50, y: 34, size: 66 },
       { shape: 'square', color: 'orange', x: 50, y: 75, size: 28 },
@@ -17,7 +18,7 @@ export const BLUEPRINTS = {
     ],
   },
   'expedition-shapes-5-06': {
-    label: 'звездна рибка',
+    label: (english ? "Starfish" : 'звездна рибка'),
     pieces: [
       { shape: 'triangle', color: 'orange', x: 20, y: 53, size: 35, rotation: 90 },
       { shape: 'circle', color: 'teal', x: 56, y: 52, size: 60 },
@@ -26,7 +27,7 @@ export const BLUEPRINTS = {
     ],
   },
   'expedition-shapes-5-18': {
-    label: 'вагонче с подарък',
+    label: (english ? "wagon with gift" : 'вагонче с подарък'),
     pieces: [
       { shape: 'heart', color: 'red', x: 50, y: 29, size: 49 },
       { shape: 'square', color: 'blue', x: 50, y: 56, size: 47 },
@@ -35,7 +36,7 @@ export const BLUEPRINTS = {
     ],
   },
   'expedition-shapes-6-02': {
-    label: 'замък на обичта',
+    label: (english ? "Castle of Love" : 'замък на обичта'),
     pieces: [
       { shape: 'triangle', color: 'purple', x: 29, y: 23, size: 45 },
       { shape: 'square', color: 'pink', x: 29, y: 59, size: 39 },
@@ -45,7 +46,7 @@ export const BLUEPRINTS = {
     ],
   },
   'expedition-shapes-6-07': {
-    label: 'нощен град',
+    label: (english ? "night town" : 'нощен град'),
     pieces: [
       { shape: 'square', color: 'blue', x: 28, y: 64, size: 42 },
       { shape: 'square', color: 'teal', x: 70, y: 68, size: 34 },
@@ -55,7 +56,7 @@ export const BLUEPRINTS = {
     ],
   },
   'expedition-shapes-6-15': {
-    label: 'вълшебна корона',
+    label: (english ? "Magic crown" : 'вълшебна корона'),
     pieces: [
       { shape: 'star', color: 'orange', x: 21, y: 36, size: 33 },
       { shape: 'star', color: 'yellow', x: 50, y: 21, size: 37 },
@@ -65,7 +66,7 @@ export const BLUEPRINTS = {
     ],
   },
   house: {
-    label: 'къщичка',
+    label: (english ? "house" : 'къщичка'),
     pieces: [
       { shape: 'square', color: 'yellow', x: 50, y: 59, size: 48 },
       { shape: 'triangle', color: 'red', x: 50, y: 30, size: 61 },
@@ -75,7 +76,7 @@ export const BLUEPRINTS = {
     ],
   },
   rocket: {
-    label: 'ракета',
+    label: (english ? "rocket" : 'ракета'),
     pieces: [
       { shape: 'triangle', color: 'orange', x: 50, y: 82, size: 29, rotation: 180 },
       { shape: 'triangle', color: 'red', x: 32, y: 67, size: 33 },
@@ -86,7 +87,7 @@ export const BLUEPRINTS = {
     ],
   },
   flower: {
-    label: 'цвете',
+    label: (english ? "flower" : 'цвете'),
     pieces: [
       { shape: 'heart', color: 'green', x: 64, y: 74, size: 31, rotation: 45 },
       { shape: 'heart', color: 'green', x: 36, y: 80, size: 31, rotation: -45 },

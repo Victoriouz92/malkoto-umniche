@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { playStyle } from '@/content/playStyle';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
@@ -95,18 +96,18 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
   return (
     <div className={cx(s.stage, balloon && l.sky, pond && l.marsh)}>
       {/* Търсената буква стои видима през цялото време — не се разчита на памет. */}
-      <div className={l.target} aria-label={`търси буквата ${params.target}`}>
+      <div className={l.target} aria-label={(english ? `Look for the letter ${params.target}` : `търси буквата ${params.target}`)}>
         {params.target}
       </div>
 
       <p className={l.instruction}>
         {pond
-          ? 'Скочи на листото с'
+          ? (english ? "Jump on the leaf with" : 'Скочи на листото с')
           : balloon
-            ? 'Спукай балона с'
+            ? (english ? "Pop the balloon with" : 'Спукай балона с')
             : train
-              ? 'Спри вагончето с'
-              : 'Намери всички букви'}{' '}
+              ? (english ? "Stop the wagon with" : 'Спри вагончето с')
+              : (english ? "Find every" : 'Намери всички букви')}{' '}
         <strong>{params.target}</strong>
       </p>
 
@@ -119,11 +120,11 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
             setArmed(true);
           }}
         >
-          🧲 {armed ? 'Избери буква' : 'Включи магнита'}
+          🧲 {armed ? (english ? "Choose a Letter" : 'Избери буква') : (english ? "Turn on the magnet." : 'Включи магнита')}
         </button>
       )}
       <output className={l.tally} aria-live="polite">
-        {retry ? 'Потърси пак ' + params.target : found.length + ' / ' + total}
+        {retry ? (english ? "Try again with " : 'Потърси пак ') + params.target : found.length + ' / ' + total}
       </output>
 
       {pond ? (
@@ -177,14 +178,14 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
                 setCar((car + 1) % params.grid.length);
               }}
             >
-              Напред →
+              {english ? "Forward →" : "Напред →"}
             </button>
             <button
               type="button"
               disabled={found.includes(car)}
               onClick={() => tap(car, params.grid[car]!)}
             >
-              Спри
+              {english ? "Stop." : "Спри"}
             </button>
           </div>
         </div>
@@ -269,7 +270,7 @@ function InitialSound({ params, api, onComplete, onProgress }: Props<'initial'>)
 
   return (
     <div className={s.stage}>
-      <p className={l.instruction}>С коя буква започва думата?</p>
+      <p className={l.instruction}>{english ? "Which letter does the word start with?" : "С коя буква започва думата?"}</p>
       <div className={l.picture}>
         <Asset id={round.asset} size="100%" label={word} />
       </div>

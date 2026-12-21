@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { BLUEPRINTS } from '@/engines/shape-builder/blueprints';
 import type { BlueprintId, BuildingPiece } from '@/engines/shape-builder/blueprints';
 /** Pure cover descriptions: reusable by the UI and the catalogue checker. */
@@ -43,8 +44,8 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
       row(examples, 59, 56);
       row(array(first.choices).slice(0, 4), 127, 30);
       if (first.sign) put(text(str(first.sign)), 245, 47, 50);
-      model.caption = p.mode === 'recall' ? 'Виж, скрий и си спомни'
-        : p.mode === 'group' ? str(first.clue) : 'Открий същата картинка';
+      model.caption = p.mode === 'recall' ? (english ? "Look, hide and remember." : 'Виж, скрий и си спомни')
+        : p.mode === 'group' ? str(first.clue) : (english ? "Find the same picture" : 'Открий същата картинка');
       break;
     }
     case 'adventure': {
@@ -54,15 +55,15 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
       const images = source.assets;
       put(asset(images[(level-1)%images.length]!), 105, 78, 92);
       put(text(marks[modes.indexOf(str(p.mode))]!), 207, 78, 57);
-      model.caption = 'Приключение · ' + level;
+      model.caption = (english ? "Adventure · " : 'Приключение · ') + level;
       break;
     }
     case 'garden': {
       put(asset(str(p.crop)), 144, 77, 78);
       put(text('☀'), 230, 47, 44);
       put(text('💧'), 62, 105, 42);
-      model.caption = p.mode === 'grow' ? 'Полей и наблюдавай' :
-        p.factor === 'light' ? 'Сравни слънце и сянка' : 'Сравни със и без вода';
+      model.caption = p.mode === 'grow' ? (english ? "Water and watch" : 'Полей и наблюдавай') :
+        p.factor === 'light' ? (english ? "Compare the sun and the shadow" : 'Сравни слънце и сянка') : (english ? "Compare with and without water" : 'Сравни със и без вода');
       break;
     }
     case 'rhythm': {
@@ -74,7 +75,7 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
         if (beat === 'drum' || beat === 'bell' || beat === 'rest')
           put({ kind: 'player', value: beat }, 150 + (i - (beats.length - 1) / 2) * 32, 111, 30);
       });
-      model.caption = `${beats.length} стъпки · звуци${array(p.choices).includes('rest') ? ' и паузи' : ''}`;
+      model.caption = (english ? `${beats.length} steps · sounds${array(p.choices).includes('rest') ? (english ? " and pauses" : ' и паузи') : ''}` : `${beats.length} стъпки · звуци${array(p.choices).includes('rest') ? ' и паузи' : ''}`);
       break;
     }
     case 'route-program': {
@@ -88,7 +89,7 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
       if (mission.stop !== undefined) put(text('★'), ...cell(mission.stop), 26);
       put(asset('vehicle.train'), ...cell(mission.start), 42);
       put(text('⚑'), ...cell(mission.goal), 34);
-      model.caption = `Планирай маршрут · ${num(mission.size)} × ${num(mission.size)}`;
+      model.caption = (english ? `Plan route · ${num(mission.size)} × ${num(mission.size)}` : `Планирай маршрут · ${num(mission.size)} × ${num(mission.size)}`);
       break;
     }
     case 'shopping': {
@@ -98,7 +99,7 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
         put(asset(str(item.asset)), 90 + i * 110, 70, 63);
         put(text(`×${num(item.count)}`), 90 + i * 110, 124, 29);
       });
-      model.caption = 'Напълни кошницата по списък';
+      model.caption = (english ? "Shop from the list" : 'Напълни кошницата по списък');
       break;
     }
     case 'road-builder':
@@ -106,7 +107,7 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
         (i ? 'L' : 'M') + (75 + (Number(cell) % 3) * 75) + ' ' + (42 + Math.floor(Number(cell) / 3) * 35)).join(' ');
       put(asset(str(p.vehicle)), 51, 106, 47);
       put(text('⚑'), 251, 93, 36);
-      model.caption = 'Завърти и свържи пътя';
+      model.caption = (english ? "Rotate and connect the road" : 'Завърти и свържи пътя');
       break;
     case 'counting': {
       const n = num(first.count);
@@ -114,7 +115,7 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
       for (let i = 0; i < n; i++) put(asset(str(first.asset)),
         113 + ((i % columns) - (columns - 1) / 2) * 33, n > 5 ? 57 + Math.floor(i / columns) * 38 : 78, 31);
       put(text(String(n)), 248, 78, 52);
-      model.caption = 'Преброй и избери';
+      model.caption = (english ? "Count and choose" : 'Преброй и избери');
       break;
     }
     case 'memory': {
@@ -122,12 +123,12 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
       if (p.mode && p.mode !== 'pairs') {
         row([items[0], p.mode === 'missing' ? '?' : items[1], items[2]], 70, 48);
         put(text(p.mode === 'reverse' ? '←' : p.mode === 'missing' ? '?' : '→'), 150, 126, 30);
-        model.caption = `${p.mode === 'missing' ? 'Кой се скри?' : p.mode === 'reverse' ? 'Отзад напред' : 'Запомни реда'} · ${num(p.length)} картинки`;
+        model.caption = (english ? `${p.mode === 'missing' ? (english ? "Who's hiding?" : 'Кой се скри?') : p.mode === 'reverse' ? (english ? "Backwards" : 'Отзад напред') : (english ? "Remember the order." : 'Запомни реда')} · ${num(p.length)} pictures` : `${p.mode === 'missing' ? 'Кой се скри?' : p.mode === 'reverse' ? 'Отзад напред' : 'Запомни реда'} · ${num(p.length)} картинки`);
         break;
       }
       const sample = items[0] ?? '';
       [70, 150, 230].forEach((x, i) => put(i === 2 ? text('?') : asset(sample), x, 77, 54));
-      model.caption = `${items.length} двойки`;
+      model.caption = (english ? `${items.length} pairs` : `${items.length} двойки`);
       // Show another real card to distinguish themed sets with the same first card.
       if (items[1]) put(asset(items[1]), 246, 128, 24);
       break;
@@ -137,29 +138,29 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
         const target = str(p.target);
         const others = [...new Set(array(p.grid).map(String))].filter(v => v !== target).slice(0, 2);
         row([others[0] ?? target, target, others[1] ?? target], 77, 48);
-        model.caption = `Открий ${target}`;
+        model.caption = (english ? `Discover ${target}` : `Открий ${target}`);
       } else {
         put(asset(str(first.asset)), 99, 76, 79);
         put(text(str(first.letter)), 217, 76, 60);
-        model.caption = 'С коя буква започва?';
+        model.caption = (english ? "Which letter does it start with?" : 'С коя буква започва?');
       }
       break;
     case 'math':
       row([String(first.a), p.op === 'sub' ? '−' : '+', String(first.b)], 75, 45);
       if (first.asset) put(asset(str(first.asset)), 150, 126, 29);
-      model.caption = p.op === 'sub' ? 'Колко остават?' : 'Колко са общо?';
+      model.caption = p.op === 'sub' ? (english ? "How many to go?" : 'Колко остават?') : (english ? "How many are there?" : 'Колко са общо?');
       break;
     case 'words':
       put(asset(str(p.picture)), 150, 56, 68);
       row(array(p.syllables), 120, 38);
-      model.caption = 'Сглоби думата';
+      model.caption = (english ? "Put the word together." : 'Сглоби думата');
       break;
     case 'matching': {
       const pair = record(array(p.pairs)[0]);
       put(asset(str(pair.left)), 77, 77, 62);
       put(text('↔'), 150, 77, 30);
       put(asset(str(pair.right)), 224, 77, 62, p.rightMode === 'silhouette');
-      model.caption = `${p.rightMode === 'silhouette' ? 'Открий сянката' : 'Свържи'} · ${array(p.pairs).length} двойки`;
+      model.caption = (english ? `${p.rightMode === 'silhouette' ? (english ? "Discover the Shadow" : 'Открий сянката') : (english ? "Connect." : 'Свържи')} · ${array(p.pairs).length} pairs` : `${p.rightMode === 'silhouette' ? 'Открий сянката' : 'Свържи'} · ${array(p.pairs).length} двойки`);
       break;
     }
     case 'compare': {
@@ -176,20 +177,20 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
       }
       put(text('?'), 150, 76, 25);
       model.caption = p.mode === 'count'
-        ? (p.ask === 'less' ? 'Къде са по-малко?' : 'Къде са повече?')
-        : (p.ask === 'less' ? 'Кое е по-малко?' : 'Кое е по-голямо?');
+        ? (p.ask === 'less' ? (english ? "Which side has fewer?" : 'Къде са по-малко?') : (english ? "Which side has more?" : 'Къде са повече?'))
+        : (p.ask === 'less' ? (english ? "Which is smaller?" : 'Кое е по-малко?') : (english ? "What's bigger?" : 'Кое е по-голямо?'));
       break;
     }
     case 'pattern': {
       const seq = array(p.sequence);
       row(seq.slice(0, 4).map((v, i) => i === Math.min(num(p.gapIndex, seq.length - 1), 3) ? '?' : v), 80, 44);
-      model.caption = 'Продължи редицата';
+      model.caption = (english ? "Continue the sequence" : 'Продължи редицата');
       break;
     }
     case 'sequencing': {
       const items = array(p.items).slice(0, 4);
       items.forEach((v, i) => put(picture(v), 63 + i * 58, 80, 62 * num(record(v).scale)));
-      model.caption = p.kind === 'size-desc' ? 'От голямо към малко' : 'От малко към голямо';
+      model.caption = p.kind === 'size-desc' ? (english ? "From big to small" : 'От голямо към малко') : (english ? "From small to large" : 'От малко към голямо');
       break;
     }
     case 'odd-one-out': {
@@ -199,42 +200,42 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
       const shown = items.slice(0, 4);
       if (oddIndex >= 4) shown[3] = items[oddIndex];
       shown.forEach((v, i) => put(picture(v), 150 + (i - (shown.length - 1) / 2) * 54, 80, 44 * num(record(v).scale)));
-      model.caption = 'Открий различното';
+      model.caption = (english ? "Odd one out" : 'Открий различното');
       break;
     }
     case 'coloring':
       put(asset(str(p.lineart)), 150, 75, 104);
       array(p.palette).slice(0, 6).forEach((color, i) =>
         put({ kind: 'shape', value: 'circle', color: str(color) }, 78 + i * 29, 148, 15));
-      model.caption = 'Оцвети по свой начин';
+      model.caption = (english ? "Color in your own way" : 'Оцвети по свой начин');
       break;
     case 'drawing':
       model.path = 'M55 104 Q75 22 113 88 T182 70 T245 53';
       if (p.reference) put(asset(str(p.reference)), 155, 60, 72);
-      model.caption = str(p.prompt, 'Твоето малко ателие');
+      model.caption = str(p.prompt, (english ? "Your little studio." : 'Твоето малко ателие'));
       break;
     case 'maze':
       model.path = 'M65 104 H105 V' + (40 + num(p.seed) % 22) + ' H165 V108 H231 V63';
       put(asset(str(p.travellerAsset)), 57, 111, 42);
       put(asset(str(p.goalAsset)), 232, 47, 44);
-      model.caption = `Намери пътя · ${num(p.cols)} × ${num(p.rows)}`;
+      model.caption = (english ? `Find the way · ${num(p.cols)} × ${num(p.rows)}` : `Намери пътя · ${num(p.cols)} × ${num(p.rows)}`);
       break;
     case 'tracing':
     case 'connect-dots': {
       const pts = array(p.points).map(record);
       model.path = pts.map((v, i) => `${i ? 'L' : 'M'}${45 + num(v.x) * 2.1} ${20 + num(v.y) * 1.12}`).join(' ');
       if (source.engine === 'tracing') put(text(str(p.guide)), 259, 115, 28);
-      model.caption = source.engine === 'tracing' ? 'Следвай линията' : `Свържи ${pts.length} точки`;
+      model.caption = source.engine === 'tracing' ? (english ? "Trace" : 'Следвай линията') : (english ? `Connect ${pts.length} dots` : `Свържи ${pts.length} точки`);
       break;
     }
     case 'sorting':
       row(array(p.bins).map(v => record(v).asset), 77, 52);
-      model.caption = 'Всяко нещо на мястото си';
+      model.caption = (english ? "Everything in place." : 'Всяко нещо на мястото си');
       break;
     case 'sound-match':
       row(array(first.choices).slice(0, 3), 78, 60);
       put(text('♪'), 252, 42, 32);
-      model.caption = `Чуй и познай · ${array(first.choices).length} избора`;
+      model.caption = (english ? `Listen and guess · ${array(first.choices).length} choice` : `Чуй и познай · ${array(first.choices).length} избора`);
       break;
     case 'shape-builder': {
       const key = str(p.blueprint,source.id);
@@ -247,7 +248,7 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
           rotation: piece.rotation ?? 0,
         }));
       } else row(array(p.model), 79, 48);
-      model.caption = blueprint ? 'Построй ' + blueprint.label : 'Построй от форми';
+      model.caption = blueprint ? (english ? "Build " : 'Построй ') + blueprint.label : (english ? "Build with shapes" : 'Построй от форми');
       break;
     }
     case 'semantic-choice':
@@ -256,11 +257,11 @@ export function describeCover(source: CoverSource, palette: number): CoverModel 
       break;
     case 'spot-difference':
       row(array(p.targets).slice(0, 3).map(v => record(v).id), 77, 58);
-      model.caption = 'Открий скритите съкровища';
+      model.caption = (english ? "Discover Hidden Treasures" : 'Открий скритите съкровища');
       break;
     default:
       row(source.assets.slice(0, 3), 78, 60);
-      model.caption = 'Подреди картинката';
+      model.caption = (english ? "Arrange the image" : 'Подреди картинката');
   }
   return model;
 }

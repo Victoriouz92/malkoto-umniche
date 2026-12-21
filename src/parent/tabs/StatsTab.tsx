@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { Card, Stack } from '@/design-system';
 import { useApp, activeProfile } from '@/core/store/app';
 import type { Skill } from '@/content/schema/constants';
@@ -12,7 +13,9 @@ import s from '../parent.module.css';
  * деца: единственият ориентир е самото дете отпреди седмица.
  */
 
-const DAY_NAMES = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+const DAY_NAMES = english
+  ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  : ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 
 function dayKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -79,23 +82,48 @@ export function StatsTab() {
       {profile.practice?.length ? (
         <Card>
           <Stack gap={2}>
-            <strong>Последните 7 дни</strong>
-            <p>Завършени игри сред последните 80 опита: {week.length}</p>
-            <p>Различни игри сред тези опити: {new Set(week.map((p) => p.id)).size}</p>
+            <strong>{english ? 'Last 7 days' : 'Последните 7 дни'}</strong>
+            <p>
+              {english
+                ? 'Completed games among the last 80 attempts:'
+                : 'Завършени игри сред последните 80 опита:'}{' '}
+              {week.length}
+            </p>
+            <p>
+              {english
+                ? 'Various games among these attempts:'
+                : 'Различни игри сред тези опити:'}{' '}
+              {new Set(week.map((p) => p.id)).size}
+            </p>
             {week.slice(0, 3).some((p) => p.skills.length && p.score < 0.6) ? (
               <p>
-                Опитайте отново заедно. Покажете първата стъпка и оставете детето да продължи.
+                {english
+                  ? 'Try again together. Show the first step and let the child continue.'
+                  : 'Опитайте отново заедно. Покажете първата стъпка и оставете детето да продължи.'}
               </p>
             ) : (
-              <p>Нека детето ви покаже как се играе любимата му игра с предмети от дома.</p>
+              <p>
+                {english
+                  ? 'Let the child show you how to play his favorite game with objects from home.'
+                  : 'Нека детето ви покаже как се играе любимата му игра с предмети от дома.'}
+              </p>
             )}
-            <p>Резултатите описват играта на това устройство. Те не са оценка на развитието.</p>
-            <button onClick={() => window.print()}>Печат на отчет и грамота</button>
+            <p>
+              {english
+                ? 'These results show play on this device. They do not measure child development.'
+                : 'Резултатите описват играта на това устройство. Те не са оценка на развитието.'}
+            </p>
+            <button onClick={() => window.print()}>
+              {english ? 'Print report and certificate' : 'Печат на отчет и грамота'}
+            </button>
             <div className={s.diploma}>
-              <h2>Грамота за любопитство</h2>
+              <h2>{english ? 'Certificate of Curiosity' : 'Грамота за любопитство'}</h2>
               <strong>{profile.name}</strong>
               <p>
-                За {Object.keys(profile.completed).length} изследвани игри и смели открития!
+                {english ? 'For exploring' : 'За'} {Object.keys(profile.completed).length}{' '}
+                {english
+                  ? 'games and making bold discoveries!'
+                  : 'изследвани игри и смели открития!'}
               </p>
             </div>
           </Stack>
@@ -104,11 +132,15 @@ export function StatsTab() {
       <div className={s.stats}>
         <div className={s.stat}>
           <span className={s.statValue}>{minutes(todayMs)}</span>
-          <span className={s.statLabel}>{t('parent.stats.today')} (мин)</span>
+          <span className={s.statLabel}>
+            {t('parent.stats.today')} {english ? '(min)' : '(мин)'}
+          </span>
         </div>
         <div className={s.stat}>
           <span className={s.statValue}>{minutes(weekMs)}</span>
-          <span className={s.statLabel}>{t('parent.stats.week')} (мин)</span>
+          <span className={s.statLabel}>
+            {t('parent.stats.week')} {english ? '(min)' : '(мин)'}
+          </span>
         </div>
         <div className={s.stat}>
           <span className={s.statValue}>{completedCount}</span>

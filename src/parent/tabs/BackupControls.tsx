@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useState } from 'react';
 import { Button, Card, Cluster, Stack } from '@/design-system';
 import { useApp } from '@/core/store/app';
@@ -12,10 +13,9 @@ export function BackupControls() {
   return (
     <Card variant="flat">
       <Stack gap={3}>
-        <h2>Резервно копие</h2>
+        <h2>{english ? "Backup" : "Резервно копие"}</h2>
         <p className={s.muted}>
-          Запазете профилите, напредъка, настройките и родителския PIN във файл. Пазете го
-          лично. Гласовите записи не се включват. Данните не се изпращат към сървър.
+          {english ? "Save profiles, progress, settings and parental PIN in a file. Keep it personal. Voice records are not included. The data is not sent to a server." : "Запазете профилите, напредъка, настройките и родителския PIN във файл. Пазете го лично. Гласовите записи не се включват. Данните не се изпращат към сървър."}
         </p>
         <Cluster>
           <Button
@@ -33,10 +33,10 @@ export function BackupControls() {
               );
             }}
           >
-            Изтегли резервно копие
+            {english ? "Download backup" : "Изтегли резервно копие"}
           </Button>
           <label className={s.backupFile}>
-            Възстанови от файл
+            {english ? "Restore from File" : "Възстанови от файл"}
             <input
               type="file"
               accept=".json,application/json"
@@ -47,7 +47,7 @@ export function BackupControls() {
                 setMessage('');
                 if (!file) return;
                 if (file.size > 2_000_000) {
-                  setMessage('Файлът е твърде голям. Изберете резервно копие до 2 MB.');
+                  setMessage((english ? "The file is too large. Choose a backup up to 2 MB." : 'Файлът е твърде голям. Изберете резервно копие до 2 MB.'));
                   return;
                 }
                 void file
@@ -68,7 +68,7 @@ export function BackupControls() {
                   })
                   .catch(() =>
                     setMessage(
-                      'Този файл не е валидно резервно копие. Текущите данни са запазени.',
+                      (english ? "This file is not a valid backup. Current data is saved." : 'Този файл не е валидно резервно копие. Текущите данни са запазени.'),
                     ),
                   );
               }}
@@ -78,9 +78,7 @@ export function BackupControls() {
         {pending ? (
           <Stack gap={3}>
             <p>
-              Копието съдържа {pending.profiles.length} профила. Възстановяването заменя
-              текущите профили, напредък, настройки и PIN. Първо изтеглете копие на текущите
-              данни.
+              {english ? "Profiles in backup:" : "Копието съдържа"} {pending.profiles.length} {english ? "Restoring replaces current profiles, progress, settings and PIN. Download a backup first." : "профила. Възстановяването заменя текущите профили, напредък, настройки и PIN. Първо изтеглете копие на текущите данни."}
             </p>
             <Cluster>
               <Button
@@ -89,14 +87,14 @@ export function BackupControls() {
                   useApp.setState(pending);
                   setPending(null);
                   setMessage(
-                    'Резервното копие е възстановено. При следващ вход използвайте PIN-а от копието.',
+                    (english ? "The backup copy is restored. Use the PIN on the next entry." : 'Резервното копие е възстановено. При следващ вход използвайте PIN-а от копието.'),
                   );
                 }}
               >
-                Потвърди възстановяването
+                {english ? "Confirm recovery" : "Потвърди възстановяването"}
               </Button>
               <Button variant="quiet" onClick={() => setPending(null)}>
-                Отказ
+                {english ? "Cancel" : "Отказ"}
               </Button>
             </Cluster>
           </Stack>

@@ -1,8 +1,9 @@
+import { english } from '@/i18n/language';
 import { rule } from '../../content/variety';
 import type { Activity } from '../../content/schema/activity';
 import type { ChildProfile } from '../store/types';
 
-export const stages = ['Откривател', 'Изследовател', 'Малък гений'] as const;
+export const stages = [(english ? "Explorer" : 'Откривател'), (english ? "Adventurer" : 'Изследовател'), (english ? "Little Genius" : 'Малък гений')] as const;
 
 // Relative demands within one age and subject. Counts are task sizes, not developmental norms.
 function demand(game: Activity, age: number) {

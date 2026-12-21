@@ -1,3 +1,4 @@
+import { locale, english } from './i18n/language';
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
@@ -12,6 +13,8 @@ import { App } from './app/App';
 import { hydration } from '@/core/persistence/hydration';
 import { getHydrationFailure } from '@/core/store/app';
 
+document.documentElement.lang = locale;
+if (english) document.title = 'Little Whiz · Learning games for ages 2–6';
 const container = document.getElementById('root');
 if (!container) throw new Error('Липсва #root в index.html');
 
@@ -21,7 +24,11 @@ void hydration.then(() => {
       <App />
     </StrictMode>
   );
-  if ((!window.location.hash || window.location.hash === '#/') && !getHydrationFailure()) {
+  if (
+    !english &&
+    (!window.location.hash || window.location.hash === '#/') &&
+    !getHydrationFailure()
+  ) {
     // Finish adopting public HTML before a hash navigation can change the route.
     flushSync(() => {
       hydrateRoot(container, app);

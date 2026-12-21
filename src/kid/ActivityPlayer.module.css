@@ -364,7 +364,7 @@
 }
 
 /* Reserve space for the actual board, including browser bars and notches. */
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .shell {
     --tap-gap: clamp(8px, 1.4dvh, 14px);
     --tap: clamp(56px, min(17vw, 9dvh), 80px);

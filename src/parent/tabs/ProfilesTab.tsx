@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useState } from 'react';
 import { Button, Card, Cluster, Stack, Stepper, TextInput } from '@/design-system';
 import { AGE_BANDS, bandForAge } from '@/design-system';
@@ -48,9 +49,9 @@ export function ProfilesTab() {
                     ) : null}
                   </span>
                   <span className={s.muted}>
-                    {profile.age} г. · {AGE_BANDS[bandForAge(profile.age)].label} ·{' '}
-                    {Object.keys(profile.completed).length} завършени ·{' '}
-                    {profile.stickers.length} стикера
+                    {profile.age} {english ? "yrs ·" : "г. ·"} {AGE_BANDS[bandForAge(profile.age)].label} ·{' '}
+                    {Object.keys(profile.completed).length} {english ? "completed ·" : "завършени ·"}{' '}
+                    {profile.stickers.length} {english ? "stickers" : "стикера"}
                   </span>
                 </div>
 
@@ -91,7 +92,7 @@ export function ProfilesTab() {
                       removeProfile(id);
                       setConfirming(null);
                     })
-                    .catch(() => setError('Изтриването не успя. Опитайте отново.'))
+                    .catch(() => setError((english ? "Delete failed. Try again." : 'Изтриването не успя. Опитайте отново.')))
                     .finally(() => setDeleting(false));
                 }}
               >
@@ -122,7 +123,7 @@ export function ProfilesTab() {
             value={age}
             min={2}
             max={6}
-            format={(v) => `${v} години`}
+            format={(v) => (english ? `${v} years` : `${v} години`)}
             onChange={setAge}
           />
 
@@ -158,7 +159,7 @@ export function ProfilesTab() {
                   value={p.age}
                   min={2}
                   max={6}
-                  format={(v) => `${v} години`}
+                  format={(v) => (english ? `${v} years` : `${v} години`)}
                   onChange={(next) => {
                     updateProfile(p.id, {
                       age: next,

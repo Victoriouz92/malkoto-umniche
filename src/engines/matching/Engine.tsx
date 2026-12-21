@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { playStyle } from '@/content/playStyle';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
@@ -109,10 +110,10 @@ export function MatchingEngine({
     <div className={shared.stage}>
       <h2 className={shared.prompt}>
         {halves
-          ? 'Събери двете половинки.'
+          ? (english ? "Match the two halves." : 'Събери двете половинки.')
           : shadow
-            ? 'Коя е правилната сянка?'
-            : 'Свържи еднаквите картинки.'}
+            ? (english ? "What's the right shadow?" : 'Коя е правилната сянка?')
+            : (english ? "Connect the same pictures." : 'Свържи еднаквите картинки.')}
       </h2>
       <div className={cx(s.columns, halves && s.split, shadow && s.theatre)}>
         <div className={s.column}>
@@ -155,7 +156,7 @@ export function MatchingEngine({
                 )}
                 aria-label={
                   params.rightMode === 'silhouette'
-                    ? `сянка: ${assetLabel(pair.right)}`
+                    ? (english ? `shade: ${assetLabel(pair.right)}` : `сянка: ${assetLabel(pair.right)}`)
                     : assetLabel(pair.right)
                 }
                 aria-pressed={isSelected('right', pair.key)}

@@ -1,3 +1,4 @@
+import { locale } from '../../i18n/language';
 import { lowerMusic } from './music';
 
 let current: SpeechSynthesisUtterance | null = null;
@@ -12,7 +13,9 @@ export function stopSpeech() {
 export function say(text: string, fallback: () => void) {
   stopSpeech();
   const synth = window.speechSynthesis;
-  const voice = synth?.getVoices().find((v) => v.localService && /^bg(-|_|$)/i.test(v.lang));
+  const voice = synth
+    ?.getVoices()
+    .find((v) => v.localService && v.lang.split(/[-_]/)[0]?.toLowerCase() === locale);
   if (!voice) return fallback();
   const line = new SpeechSynthesisUtterance(text);
   current = line;

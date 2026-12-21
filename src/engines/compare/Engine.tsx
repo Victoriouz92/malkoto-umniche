@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '@/design-system';
 import { TokenView } from '../shared/TokenView';
@@ -10,8 +11,8 @@ import s from '../shared/engine.module.css';
 import c from './Engine.module.css';
 
 const PROMPT: Record<'count' | 'size', Record<'more' | 'less', string>> = {
-  count: { more: 'Къде са повече?', less: 'Къде са по-малко?' },
-  size: { more: 'Кое е по-голямо?', less: 'Кое е по-малко?' },
+  count: { more: (english ? "Which side has more?" : 'Къде са повече?'), less: (english ? "Which side has fewer?" : 'Къде са по-малко?') },
+  size: { more: (english ? "What's bigger?" : 'Кое е по-голямо?'), less: (english ? "Which is smaller?" : 'Кое е по-малко?') },
 };
 
 /**
@@ -114,7 +115,7 @@ export function CompareEngine({
         )}
         onClick={() => pick(side)}
         data-guide={isWinner||undefined}
-        aria-label={`${side === 'left' ? 'лявата' : 'дясната'} страна`}
+        aria-label={(english ? `${side === 'left' ? (english ? "left" : 'лявата') : (english ? "Right" : 'дясната')} side` : `${side === 'left' ? 'лявата' : 'дясната'} страна`)}
       >
         <span className={cx(c.group, answered && params.mode === 'count' && c.groupLined)}>
           {Array.from({ length: data.count }, (_, i) => (

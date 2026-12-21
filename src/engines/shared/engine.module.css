@@ -161,7 +161,7 @@
   }
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .zone {
     padding: 6px;
     min-width: clamp(86px, 26vw, 115px);

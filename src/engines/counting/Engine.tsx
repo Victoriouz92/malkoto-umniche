@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { playStyle } from '@/content/playStyle';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
@@ -86,7 +87,7 @@ export function CountingEngine({
     attempts.current += 1;
 
     if (value !== round.count) {
-      if (makeSet) setHint(value < round.count ? 'Добави още.' : 'Върни един.');
+      if (makeSet) setHint(value < round.count ? (english ? "Add more." : 'Добави още.') : (english ? "Take one away" : 'Върни един.'));
       api.sfx('soften');
       return;
     }
@@ -125,7 +126,7 @@ export function CountingEngine({
     const food = activity.themes[0] === 'food';
     return (
       <section className={cx(shared.stage, s.collect)} data-bin={food ? 'basket' : 'barn'}>
-        <h2>{food ? 'Напълни кошницата' : 'Събери на поляната'}</h2>
+        <h2>{food ? (english ? "Fill the basket." : 'Напълни кошницата') : (english ? "Gather on the lawn" : 'Събери на поляната')}</h2>
         <div className={s.request}>
           <Asset id={round.asset} size={62} />
           <strong>× {round.count}</strong>
@@ -144,7 +145,7 @@ export function CountingEngine({
           <button
             type="button"
             data-guide={counted.length>round.count||undefined}
-            aria-label="Върни един"
+            aria-label={(english ? "Take one away" : "Върни един")}
             disabled={!counted.length || answered !== null}
             onClick={() => {
               setCounted(counted.slice(1));
@@ -158,7 +159,7 @@ export function CountingEngine({
           <button
             type="button"
             data-guide={counted.length<round.count||undefined}
-            aria-label="Добави един"
+            aria-label={(english ? "Add one." : "Добави един")}
             disabled={counted.length >= round.count + 1 || answered !== null}
             onClick={() => {
               setCounted([...counted, 1]);
@@ -175,9 +176,9 @@ export function CountingEngine({
           disabled={answered !== null}
           onClick={() => answer(counted.length)}
         >
-          Провери
+          {english ? "Check" : "Провери"}
         </button>
-        <div role="status">{answered !== null ? 'Точно толкова!' : hint}</div>
+        <div role="status">{answered !== null ? (english ? "That’s right!" : 'Точно толкова!') : hint}</div>
       </section>
     );
   }
@@ -225,10 +226,10 @@ export function CountingEngine({
         ))}
       </div>
       {params.guided && counted.length < round.count ? (
-        <p className={s.countHint}>Докосни всеки предмет, докато броиш.</p>
+        <p className={s.countHint}>{english ? "Touch every item while you count." : "Докосни всеки предмет, докато броиш."}</p>
       ) : (
         <p className={s.countHint}>
-          Колко са общо? Можеш да отбелязваш предметите, докато броиш.
+          {english ? "How many are there?" : "Колко са общо? Можеш да отбелязваш предметите, докато броиш."}
         </p>
       )}
     </div>

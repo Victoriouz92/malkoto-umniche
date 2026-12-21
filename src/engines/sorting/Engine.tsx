@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
 import { assetLabel } from '@/i18n';
@@ -173,7 +174,7 @@ export function SortingEngine({
                 (isOver(bin.id) || armedBin === bin.id) && s.zoneOver,
                 count > 0 && s.zoneFull,
               )}
-              aria-label={`кошница: ${assetLabel(bin.asset)}`}
+              aria-label={(english ? `basket: ${assetLabel(bin.asset)}` : `кошница: ${assetLabel(bin.asset)}`)}
               aria-pressed={armedBin === bin.id}
               onClick={() => {
                 if (selected) {

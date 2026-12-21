@@ -1,3 +1,5 @@
+import { english } from '../i18n/language';
+import { englishBoard } from '../i18n/boards';
 import type { Activity } from './schema/activity';
 import type { Category } from './schema/constants';
 
@@ -38,7 +40,7 @@ function load(): Activity[] {
   return out.sort((a, b) => a.difficulty - b.difficulty || a.id.localeCompare(b.id));
 }
 
-export const ACTIVITIES: readonly Activity[] = load();
+export const ACTIVITIES: readonly Activity[] = english ? load().map(englishBoard) : load();
 const byId = new Map(ACTIVITIES.map((activity) => [activity.id, activity]));
 
 export function activityById(id: string): Activity | null {

@@ -1,14 +1,15 @@
+import { english } from '@/i18n/language';
 import { del, delMany, get, set } from 'idb-keyval';
 
 export const PRAISE_PHRASES = [
-  { id: 'bravo', text: 'Бравооо!' },
-  { id: 'very-good', text: 'Много добре!' },
-  { id: 'wonderful', text: 'Страхотно се справи!' },
-  { id: 'you-did-it', text: 'Успя!' },
-  { id: 'exactly', text: 'Точно така!' },
-  { id: 'super', text: 'Супер!' },
-  { id: 'proud', text: 'Гордея се с теб!' },
-  { id: 'keep-going', text: 'Продължавай така!' },
+  { id: 'bravo', text: (english ? "Bravo!" : 'Бравооо!') },
+  { id: 'very-good', text: (english ? "Very good!" : 'Много добре!') },
+  { id: 'wonderful', text: (english ? "You did great!" : 'Страхотно се справи!') },
+  { id: 'you-did-it', text: (english ? "You did it!" : 'Успя!') },
+  { id: 'exactly', text: (english ? "That's right!" : 'Точно така!') },
+  { id: 'super', text: (english ? "Great!" : 'Супер!') },
+  { id: 'proud', text: (english ? "I'm proud of you!" : 'Гордея се с теб!') },
+  { id: 'keep-going', text: (english ? "Keep it up!" : 'Продължавай така!') },
 ] as const;
 
 export type PraiseId = (typeof PRAISE_PHRASES)[number]['id'];

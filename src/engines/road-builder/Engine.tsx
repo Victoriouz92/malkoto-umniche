@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Asset } from '@/assets/Asset';
@@ -22,7 +23,7 @@ export function RoadBuilderEngine({ params, api, onProgress, onComplete }: Engin
     setTurns(next);
     api.sfx('tap');
     if (roadSolved(path, next)) {
-      lock.current = true; setSolved(true); api.sfx('correct'); api.announce('Пътят е готов!');
+      lock.current = true; setSolved(true); api.sfx('correct'); api.announce((english ? "The road is ready!" : 'Пътят е готов!'));
       timer.current = setTimeout(() => {
         if (round + 1 === params.paths.length) {
           api.celebrate();
@@ -36,12 +37,12 @@ export function RoadBuilderEngine({ params, api, onProgress, onComplete }: Engin
     }
   }
   return <div className={s.workshop}>
-    <span className={s.eyebrow}>ПЪТНИ СТРОИТЕЛИ · {round + 1} / {params.paths.length}</span>
-    <h2>{solved ? 'Пътят е готов!' : 'Да свържем пътя!'}</h2>
-    <p role="status">{solved ? 'Колата вече може да стигне до флагчето.' : 'Докосвай отсечките, за да ги завъртиш. Свържи колата с флагчето.'}</p>
+    <span className={s.eyebrow}>{english ? "ROAD BUILDERS ·" : "ПЪТНИ СТРОИТЕЛИ ·"} {round + 1} / {params.paths.length}</span>
+    <h2>{solved ? (english ? "The road is ready!" : 'Пътят е готов!') : (english ? "Let's connect the road!" : 'Да свържем пътя!')}</h2>
+    <p role="status">{solved ? (english ? "The car can reach the flag now." : 'Колата вече може да стигне до флагчето.') : (english ? "Tap to turn the pieces. Connect the car to the flag." : 'Докосвай отсечките, за да ги завъртиш. Свържи колата с флагчето.')}</p>
     <div className={s.map}>
       <span className={s.departure}><Asset id={params.vehicle} size="100%" /></span>
-      <div className={s.roads} role="group" aria-label="Завърти пътните отсечки">
+      <div className={s.roads} role="group" aria-label={(english ? "Rotate the road sections" : "Завърти пътните отсечки")}>
         {Array.from({ length: 9 }, (_, cell) => {
           const index = path.indexOf(cell);
           if (index < 0) return <span key={cell} className={s.grass} aria-hidden="true">✿</span>;
@@ -50,7 +51,7 @@ export function RoadBuilderEngine({ params, api, onProgress, onComplete }: Engin
           const from = ends[ports[0]!]!, to = ends[ports[1]!]!;
           const line = `M${from[0]} ${from[1]} L50 50 L${to[0]} ${to[1]}`;
           return <button key={cell} type="button" className={s.tile} disabled={solved}
-            onClick={() => rotate(index)} aria-label={`Завърти отсечка ${cell + 1}`}
+            onClick={() => rotate(index)} aria-label={(english ? `Rotate segment ${cell + 1}` : `Завърти отсечка ${cell + 1}`)}
             style={{ '--turn': `${(turns[index] ?? 0) * 90}deg` } as CSSProperties}>
             <svg viewBox="0 0 100 100" aria-hidden="true">
               <path d={line} fill="none" stroke={solved ? 'var(--cat-numbers-ink)' : 'var(--cat-vehicles-ink)'} strokeWidth="30" strokeLinejoin="round" />
@@ -59,8 +60,8 @@ export function RoadBuilderEngine({ params, api, onProgress, onComplete }: Engin
           </button>;
         })}
       </div>
-      <span className={s.destination} aria-label="Край на пътя">{solved ? '✓' : '⚑'}</span>
+      <span className={s.destination} aria-label={(english ? "End of the road" : "Край на пътя")}>{solved ? '✓' : '⚑'}</span>
     </div>
-    <p className={s.hint}>Пътят трябва да се допира по краищата на всяка отсечка.</p>
+    <p className={s.hint}>{english ? "The road has to touch the ends of each segment." : "Пътят трябва да се допира по краищата на всяка отсечка."}</p>
   </div>;
 }

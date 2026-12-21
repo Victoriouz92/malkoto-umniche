@@ -1,3 +1,5 @@
+import { LanguageSwitch } from '@/i18n/LanguageSwitch';
+import { english } from '@/i18n/language';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSyncExternalStore } from 'react';
 import { getPwaStatus, getServerPwaStatus, watchPwa } from '@/core/pwa';
@@ -7,15 +9,15 @@ import { t } from '@/i18n';
 import s from './landing.module.css';
 
 const CATEGORIES = [
-  ['🧩', 'Пъзели', 'puzzles'],
-  ['🎨', 'Цветове', 'colors'],
-  ['△○□', 'Форми', 'shapes'],
-  ['123', 'Числа', 'numbers'],
-  ['АБВ', 'Букви', 'letters'],
-  ['🐻', 'Животни', 'animals'],
-  ['🧠', 'Памет', 'memory'],
-  ['🚂', 'Превозни средства', 'vehicles'],
-  ['🍎', 'Храна', 'food'],
+  ['🧩', (english ? "Puzzles" : 'Пъзели'), 'puzzles'],
+  ['🎨', (english ? "Colors" : 'Цветове'), 'colors'],
+  ['△○□', (english ? "Shapes" : 'Форми'), 'shapes'],
+  ['123', (english ? "Numbers" : 'Числа'), 'numbers'],
+  [(english ? "ABC" : 'АБВ'), (english ? "Letters" : 'Букви'), 'letters'],
+  ['🐻', (english ? "Animals" : 'Животни'), 'animals'],
+  ['🧠', (english ? "Memory" : 'Памет'), 'memory'],
+  ['🚂', (english ? "Vehicles" : 'Превозни средства'), 'vehicles'],
+  ['🍎', (english ? "Food" : 'Храна'), 'food'],
 ] as const;
 
 export function LandingPage() {
@@ -42,22 +44,23 @@ export function LandingPage() {
           </span>
           <span>{t('app.name')}</span>
         </button>
-        <nav className={s.nav} aria-label="Основна навигация">
+        <nav className={s.nav} aria-label={(english ? "Main navigation" : "Основна навигация")}>
+          <LanguageSwitch />
           <button className={s.navLink} type="button" onClick={() => scrollTo('games')}>
-            Игри
+            {english ? "Games" : "Игри"}
           </button>
           <button className={s.navLink} type="button" onClick={() => scrollTo('parents')}>
-            За родители
+            {english ? "Parents" : "За родители"}
           </button>
           <button className={s.navLink} type="button" onClick={() => scrollTo('support')}>
-            Контакт
+            {english ? "Contact" : "Контакт"}
           </button>
           <button
             className={s.loginButton}
             type="button"
             onClick={() => void navigate('/parent')}
           >
-            Вход
+            {english ? "Sign in" : "Вход"}
           </button>
         </nav>
       </header>
@@ -70,26 +73,26 @@ export function LandingPage() {
           width="1536"
           height="1024"
           {...{ fetchpriority: 'high' }}
-          alt="Весела червена панда играе с пъзел и форми"
+          alt={(english ? "Merry Red Panda plays with puzzle and shapes" : "Весела червена панда играе с пъзел и форми")}
         />
         <div className={s.heroCopy}>
-          <span className={s.eyebrow}>За деца от 2 до 6 години</span>
+          <span className={s.eyebrow}>{english ? "For ages 2 to 6" : "За деца от 2 до 6 години"}</span>
           <h1>
-            Малки игри.
+            {english ? "Little games." : "Малки игри."}
             <br />
-            <em>Големи открития.</em>
+            <em>{english ? "Big discoveries." : "Големи открития."}</em>
           </h1>
-          <p>Забавни образователни игри на български, които растат заедно с детето.</p>
+          <p>{english ? "Playful learning in English and Bulgarian that grows with your child." : "Образователни игри на български и английски, които растат заедно с детето."}</p>
           <div className={s.heroActions}>
             <button className={s.primary} type="button" onClick={start}>
-              {profile ? `Продължи като ${profile.name}` : 'Започнете безплатно'}
+              {profile ? (english ? `Continue as ${profile.name}` : `Продължи като ${profile.name}`) : (english ? "Start for free" : 'Започнете безплатно')}
             </button>
             <button className={s.howButton} type="button" onClick={() => scrollTo('parents')}>
-              Как работи?
+              {english ? "How does it work?" : "Как работи?"}
             </button>
           </div>
           <div className={s.trust}>
-            Без реклами <span>•</span> Без абонамент <span>•</span> Работи офлайн
+            {english ? "No ads" : "Без реклами"} <span>•</span> {english ? "No subscription" : "Без абонамент"} <span>•</span> {english ? "Works offline" : "Работи офлайн"}
           </div>
         </div>
       </section>
@@ -104,13 +107,13 @@ export function LandingPage() {
             height="941"
             loading="lazy"
             decoding="async"
-            alt="Горски животни край водопад с цветни числа"
+            alt={(english ? "Forest animals near the waterfall with colorful numbers" : "Горски животни край водопад с цветни числа")}
           />
         </div>
         <div className={s.slideContent}>
-          <span className={s.kicker}>Избираме, играем, учим</span>
-          <h2>По нещо любимо за всяко малко умниче</h2>
-          <p className={s.lead}>Игрите се подбират автоматично според възрастта на детето.</p>
+          <span className={s.kicker}>{english ? "Choose, play, learn" : "Избираме, играем, учим"}</span>
+          <h2>{english ? "A world for every little explorer" : "По нещо любимо за всяко малко умниче"}</h2>
+          <p className={s.lead}>{english ? "Games are tailored to your child’s age." : "Игрите се подбират автоматично според възрастта на детето."}</p>
           <div className={s.categoryGrid}>
             {CATEGORIES.map(([icon, label, category], index) => (
               <button
@@ -126,7 +129,7 @@ export function LandingPage() {
             ))}
           </div>
           <button className={s.textButton} type="button" onClick={start}>
-            Вижте всички категории →
+            {english ? "See all categories →" : "Вижте всички категории →"}
           </button>
         </div>
       </section>
@@ -141,33 +144,33 @@ export function LandingPage() {
             height="941"
             loading="lazy"
             decoding="async"
-            alt="Горски приятели четат книга заедно"
+            alt={(english ? "Forest friends read a book together" : "Горски приятели четат книга заедно")}
           />
         </div>
         <div className={s.parentContent}>
           <div>
-            <span className={s.kicker}>Спокойствие за родителя</span>
-            <h2>Развитие без натиск и без излишен екранен шум</h2>
+            <span className={s.kicker}>{english ? "For parents" : "Спокойствие за родителя"}</span>
+            <h2>{english ? "Room to grow at their own pace" : "Развитие без натиск и без излишен екранен шум"}</h2>
           </div>
           <div className={s.benefits}>
             <article>
               <span>🌱</span>
-              <h3>Расте с детето</h3>
+              <h3>{english ? "Grows with your child" : "Расте с детето"}</h3>
               <p>
-                Съдържанието се филтрира по възраст, а следващото ниво се отключва от родител.
+                {english ? "Games are filtered by age. Parents can unlock the next level." : "Съдържанието се филтрира по възраст, а следващото ниво се отключва от родител."}
               </p>
             </article>
             <article>
               <span>🔒</span>
-              <h3>Данните остават у дома</h3>
+              <h3>{english ? "The data stays at home" : "Данните остават у дома"}</h3>
               <p>
-                Профилите, прогресът и записаният родителски глас се пазят само на устройството.
+                {english ? "Profiles, progress and recorded parental voice are kept only on the device." : "Профилите, прогресът и записаният родителски глас се пазят само на устройството."}
               </p>
             </article>
             <article>
               <span>☀️</span>
-              <h3>Спокойно време за игра</h3>
-              <p>Без реклами, класации и покупки. Родителят определя времето за игра.</p>
+              <h3>{english ? "Peaceful play" : "Спокойно време за игра"}</h3>
+              <p>{english ? "No ads, rankings or purchases." : "Без реклами, класации и покупки. Родителят определя времето за игра."}</p>
             </article>
           </div>
         </div>
@@ -175,11 +178,10 @@ export function LandingPage() {
 
       <section className={s.support} id="support">
         <div className={s.supportCopy}>
-          <span className={s.kicker}>Нека го развиваме заедно</span>
-          <h2>Ще се радваме да ни пишете</h2>
+          <span className={s.kicker}>{english ? "Let’s grow together" : "Нека го развиваме заедно"}</span>
+          <h2>{english ? "We’d love to hear from you" : "Ще се радваме да ни пишете"}</h2>
           <p>
-            Ако имате идея, предложение, забележка или просто искате да ни подкрепите, можете да
-            се свържете с нас.
+            {english ? "If you have an idea, a suggestion, a remark or just want to support us, you can contact us." : "Ако имате идея, предложение, забележка или просто искате да ни подкрепите, можете да се свържете с нас."}
           </p>
           <a
             className={s.contactButton}
@@ -189,7 +191,7 @@ export function LandingPage() {
               ✉
             </span>
             <span>
-              <small>Пишете ни на</small>
+              <small>{english ? "Write to us." : "Пишете ни на"}</small>
               <strong>support@vvlabs.eu</strong>
             </span>
           </a>
@@ -203,7 +205,7 @@ export function LandingPage() {
             height="941"
             loading="lazy"
             decoding="async"
-            alt="Горски животни играят с големи цветни букви"
+            alt={(english ? "Forest animals play in large colored letters" : "Горски животни играят с големи цветни букви")}
           />
         </div>
       </section>
@@ -213,23 +215,23 @@ export function LandingPage() {
           <img src="/icons/icon-192.webp" alt="" aria-hidden="true" />
           <div>
             <strong>{t('app.name')}</strong>
-            <span>Създадено с грижа за малките откриватели в България.</span>
+            <span>{english ? "Created with care for the small discoverers in Bulgaria." : "Създадено с грижа за малките откриватели в България."}</span>
           </div>
         </div>
         <button type="button" onClick={() => void navigate('/parent')}>
-          Родителски вход
+          {english ? "Parent access" : "Родителски вход"}
         </button>
-        <nav className={s.footerLinks} aria-label="Информация за родители">
-          <Link to="/help">Как се играе</Link>
-          <Link to="/privacy">Поверителност</Link>
-          <Link to="/credits">Автори и материали</Link>
+        <nav className={s.footerLinks} aria-label={(english ? "For parents" : "Информация за родители")}>
+          <Link to="/help">{english ? "How to play" : "Как се играе"}</Link>
+          <Link to="/privacy">{english ? "Privacy" : "Поверителност"}</Link>
+          <Link to="/credits">{english ? "Authors and materials" : "Автори и материали"}</Link>
         </nav>
         <p className={s.offlineStatus}>
           {offline.offlineReady
-            ? '✓ Готово за игра без интернет'
+            ? (english ? "Ready for offline play" : '✓ Готово за игра без интернет')
             : offline.unavailable
-              ? 'Играта работи онлайн. Офлайн съхранението не е достъпно в този браузър.'
-              : 'Подготвяме игрите за работа без интернет…'}
+              ? (english ? "The game works online. Offline storage is not available in this browser." : 'Играта работи онлайн. Офлайн съхранението не е достъпно в този браузър.')
+              : (english ? "Getting ready for offline play…" : 'Подготвяме игрите за работа без интернет…')}
         </p>
       </footer>
     </main>

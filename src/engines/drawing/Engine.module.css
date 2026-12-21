@@ -146,7 +146,7 @@
   background: var(--cat-colors-ink);
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .tools {
     gap: 6px;
     max-width: 100%;
@@ -180,7 +180,7 @@
   }
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .paper .canvas {
     height: clamp(164px, calc(100dvh - 465px), 60dvh);
   }

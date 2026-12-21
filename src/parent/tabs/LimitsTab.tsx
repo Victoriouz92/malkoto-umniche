@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { Button, Card, Cluster, Stack, Stepper, Toggle } from '@/design-system';
 import { useApp } from '@/core/store/app';
 import { useSession, useTimeState, formatRemaining } from '@/core/time/session';
@@ -22,7 +23,7 @@ export function LimitsTab() {
   const set = (patch: Partial<typeof limits>) =>
     updateSettings({ limits: { ...limits, ...patch } });
 
-  const minutes = (ms: number) => `${Math.round(ms / 60_000)} мин`;
+  const minutes = (ms: number) => (english ? `${Math.round(ms / 60_000)} min` : `${Math.round(ms / 60_000)} мин`);
 
   return (
     <div className={s.section}>
@@ -33,7 +34,7 @@ export function LimitsTab() {
         </div>
         <div className={s.stat}>
           <span className={s.statValue}>{minutes(sessionMs)}</span>
-          <span className={s.statLabel}>Тази сесия</span>
+          <span className={s.statLabel}>{english ? "This session" : "Тази сесия"}</span>
         </div>
         <div className={s.stat}>
           <span className={s.statValue}>{formatRemaining(time.remainingMs)}</span>
@@ -69,7 +70,7 @@ export function LimitsTab() {
               min={5}
               max={180}
               step={5}
-              format={(v) => `${v} мин`}
+              format={(v) => (english ? `${v} min` : `${v} мин`)}
               onChange={(v) => set({ dailyMin: v })}
             />
           ) : null}
@@ -87,7 +88,7 @@ export function LimitsTab() {
               min={5}
               max={60}
               step={5}
-              format={(v) => `${v} мин`}
+              format={(v) => (english ? `${v} min` : `${v} мин`)}
               onChange={(v) => set({ sessionMin: v })}
             />
           ) : null}
@@ -98,7 +99,7 @@ export function LimitsTab() {
             value={limits.softStopMin}
             min={0}
             max={5}
-            format={(v) => (v === 0 ? 'без предупреждение' : `${v} мин преди края`)}
+            format={(v) => (v === 0 ? (english ? "without warning" : 'без предупреждение') : (english ? `${v} min before end` : `${v} мин преди края`))}
             onChange={(v) => set({ softStopMin: v })}
           />
         </Stack>

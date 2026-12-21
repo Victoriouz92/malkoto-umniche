@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import { Button, Page, Stack } from '@/design-system';
@@ -20,7 +21,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('[Малкото Умниче] Необработена грешка:', error, info.componentStack);
+    console.error((english ? "[Little Whiz] Unsubstantiated error:" : '[Малкото Умниче] Необработена грешка:'), error, info.componentStack);
   }
 
   override render(): ReactNode {

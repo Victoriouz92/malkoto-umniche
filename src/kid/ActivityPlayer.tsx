@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
@@ -393,7 +394,7 @@ function ActivityScreen() {
           <img className={s.guideMascot} src="/icons/icon-192.webp" alt="" aria-hidden="true" />
           <h1 className={s.title}>
             {playStyle(playedActivity) === 'spell' && !result
-              ? 'Тайната дума'
+              ? (english ? "The Secret Word" : 'Тайната дума')
               : t(playedActivity.titleKey as never)}
             <small>
               {t(`cat.${activity.category}`)} ·{' '}
@@ -466,8 +467,8 @@ function ActivityScreen() {
             </h2>
             {bonus && (
               <p>
-                Следва „
-                {playStyle(bonus) === 'spell' ? 'Тайната дума' : t(bonus.titleKey as never)}“
+                {english ? "Next up “" : "Следва „"}
+                {playStyle(bonus) === 'spell' ? (english ? "The Secret Word" : 'Тайната дума') : t(bonus.titleKey as never)}{english ? "”" : "“"}
               </p>
             )}
             <span className={s.breakDots} aria-hidden="true">

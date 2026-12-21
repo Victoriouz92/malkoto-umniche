@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, HoldButton, Sheet, Stack } from '@/design-system';
@@ -75,14 +76,14 @@ export function SoftStop() {
         <div className={s.stopScene}>
           <div className={s.stopCard}>
             <img src="/icons/icon-192.webp" alt="" aria-hidden="true" />
-            <span className={s.stopEyebrow}>Малкото Умниче</span>
+            <span className={s.stopEyebrow}>{english ? "Little Whiz" : "Малкото Умниче"}</span>
             <h2>{t('stop.now.title')}</h2>
             <p>{t('stop.now.body')}</p>
-            <div className={s.goodbye}>Днес открихме нещо ново. Сега е време за почивка.</div>
+            <div className={s.goodbye}>{english ? "We found something new today." : "Днес открихме нещо ново. Сега е време за почивка."}</div>
 
             {/* Задържането пази родителската врата от случаен детски тап. */}
             <div className={s.parentGate}>
-              <span>Само за възрастни</span>
+              <span>{english ? "For adults only" : "Само за възрастни"}</span>
               <HoldButton label={t('stop.parentUnlock')} onComplete={() => void navigate('/parent')} />
             </div>
           </div>

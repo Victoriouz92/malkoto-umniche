@@ -95,7 +95,7 @@
   padding: 10px;
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .stage {
     gap: 6px;
   }
@@ -155,7 +155,7 @@
   }
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .stage {
     gap: 4px;
   }
@@ -215,7 +215,7 @@
 .sequence {
   display: none;
 }
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .stage[data-long='true'] .commands[data-editing='false'] button:not(.edit) {
     display: none;
   }

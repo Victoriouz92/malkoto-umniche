@@ -142,7 +142,7 @@
   outline: 0.32rem solid var(--cat-shapes-ink);
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .tray {
     padding: 4px;
     gap: 8px;

@@ -246,7 +246,7 @@ button.sign {
   background: var(--crayon-teal);
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .scene {
     padding: 12px;
     gap: 8px;

@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { Card, Chips, Stack, Stepper, Toggle } from '@/design-system';
 import { useApp, activeProfile } from '@/core/store/app';
 import { SKILLS, THEMES } from '@/content/schema/constants';
@@ -29,7 +30,7 @@ export function ContentTab() {
   const unlockedAgeMax = Math.max(profile?.age ?? 2, profile?.unlockedAgeMax ?? profile?.age ?? 2);
 
   return (
-    <div className={s.section}><p>При ограничение по възраст, тема или умение семейните мисии се скриват.</p>
+    <div className={s.section}><p>{english ? "With age limits, subject or skill, family missions are hidden." : "При ограничение по възраст, тема или умение семейните мисии се скриват."}</p>
       {profile ? (
         <Card variant="flat">
           <Stack gap={4}>
@@ -68,7 +69,7 @@ export function ContentTab() {
               range
                 ? t('parent.content.ageHint')
                 : profile
-                  ? `${t('parent.content.followProfile')} — ${profile.age} г.`
+                  ? (english ? `${t('parent.content.followProfile')} — age ${profile.age}` : `${t('parent.content.followProfile')} — ${profile.age} г.`)
                   : t('parent.content.ageHint')
             }
             checked={range !== null}
@@ -82,19 +83,19 @@ export function ContentTab() {
           {range ? (
             <>
               <Stepper
-                label="От възраст"
+                label={(english ? "Age" : "От възраст")}
                 value={range.min}
                 min={2}
                 max={range.max}
-                format={(v) => `${v} години`}
+                format={(v) => (english ? `${v} years` : `${v} години`)}
                 onChange={(v) => set({ ageOverride: { ...range, min: v } })}
               />
               <Stepper
-                label="До възраст"
+                label={(english ? "Until age" : "До възраст")}
                 value={range.max}
                 min={range.min}
                 max={6}
-                format={(v) => `${v} години`}
+                format={(v) => (english ? `${v} years` : `${v} години`)}
                 onChange={(v) => set({ ageOverride: { ...range, max: v } })}
               />
             </>

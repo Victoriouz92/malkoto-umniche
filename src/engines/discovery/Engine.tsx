@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { playStyle } from '@/content/playStyle';
 import { useEffect, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
@@ -101,25 +102,25 @@ export function DiscoveryEngine({
         {phase === 'found'
           ? t('discovery.found', { item: assetLabel(round.answer) })
           : post
-            ? 'Избери картинка и я изпрати.'
+            ? (english ? "Pick a picture and send it." : 'Избери картинка и я изпрати.')
             : torch && phase === 'choose'
-              ? 'Освети картинката и я провери.'
+              ? (english ? "Shine a light on the picture and check." : 'Освети картинката и я провери.')
               : locate
                 ? phase === 'look'
-                  ? 'Запомни къде е.'
-                  : 'Къде се скри?'
+                  ? (english ? "Remember where it is." : 'Запомни къде е.')
+                  : (english ? "Where is it hiding?" : 'Къде се скри?')
                 : phase === 'look'
                   ? t('discovery.look')
                   : recall
                     ? t('discovery.remember')
                     : (round.clue ??
                       (garage
-                        ? 'Кой да потегли?'
+                        ? (english ? "Which one goes next?" : 'Кой да потегли?')
                         : kitchen
-                          ? 'Сложи същото в чинията.'
+                          ? (english ? "Put the matching food on the plate." : 'Сложи същото в чинията.')
                           : letters
-                            ? 'Коя картинка е за буквата?'
-                            : 'Намери приятеля.'))}
+                            ? (english ? "Which picture starts with this letter?" : 'Коя картинка е за буквата?')
+                            : (english ? "Find the friend." : 'Намери приятеля.')))}
       </h2>
       {locate && phase !== 'found' ? (
         <div className={s.doors}>
@@ -129,7 +130,7 @@ export function DiscoveryEngine({
               key={side}
               disabled={phase === 'look'}
               aria-label={
-                (side ? 'Вдясно' : 'Вляво') +
+                (side ? (english ? "Right" : 'Вдясно') : (english ? "Left" : 'Вляво')) +
                 (phase === 'look' && side === position ? ' · ' + assetLabel(round.answer) : '')
               }
               onClick={() => choose(side === position ? round.answer : '')}
@@ -167,7 +168,7 @@ export function DiscoveryEngine({
             <button
               type="button"
               className={s.sign}
-              aria-label={'Буква ' + round.sign + ' · чуй думата'}
+              aria-label={(english ? "Letter " : 'Буква ') + round.sign + (english ? " · Listen to the word" : ' · чуй думата')}
               onClick={() => {
                 api.sfx('tap');
                 api.speak(assetLabel(round.answer));
@@ -196,7 +197,7 @@ export function DiscoveryEngine({
               <div className={s.track}>
                 <button
                   type="button"
-                  aria-label="Предишно"
+                  aria-label={(english ? "Previous" : "Предишно")}
                   onClick={() => {
                     setWrong(false);
                     setCursor((cursor + choices.length - 1) % choices.length);
@@ -210,7 +211,7 @@ export function DiscoveryEngine({
                 </span>
                 <button
                   type="button"
-                  aria-label="Следващо"
+                  aria-label={(english ? "Next" : "Следващо")}
                   onClick={() => {
                     setWrong(false);
                     setCursor((cursor + 1) % choices.length);
@@ -221,7 +222,7 @@ export function DiscoveryEngine({
                 </button>
               </div>
               <Button variant="primary" size="kid" onClick={() => choose(current)}>
-                Потегли
+                {english ? "Go!" : "Потегли"}
               </Button>
             </>
           ) : (
@@ -253,14 +254,14 @@ export function DiscoveryEngine({
                   className={s.plate}
                   disabled={!picked}
                   onClick={() => choose(picked)}
-                  aria-label={post ? 'Изпрати' : torch ? 'Провери' : 'Сервирай'}
+                  aria-label={post ? (english ? "Send" : 'Изпрати') : torch ? (english ? "Check" : 'Провери') : (english ? "Serve" : 'Сервирай')}
                 >
                   {post ? (
-                    '📮 Изпрати'
+                    (english ? "📮 Send" : '📮 Изпрати')
                   ) : torch ? (
-                    '🔦 Провери'
+                    (english ? "🔦 Check" : '🔦 Провери')
                   ) : (
-                    <>{picked ? <Asset id={picked} size={54} /> : <span>＋</span>} Сервирай</>
+                    <>{picked ? <Asset id={picked} size={54} /> : <span>＋</span>} {english ? "Serve" : "Сервирай"}</>
                   )}
                 </button>
               )}
@@ -269,9 +270,9 @@ export function DiscoveryEngine({
           <span className={s.feedback} role="status">
             {wrong
               ? garage
-                ? 'Смени със стрелките.'
+                ? (english ? "Use the arrows to change your choice." : 'Смени със стрелките.')
                 : kitchen
-                  ? 'Опитай с друга храна.'
+                  ? (english ? "Try another meal." : 'Опитай с друга храна.')
                   : t('discovery.retry')
               : ''}
           </span>

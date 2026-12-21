@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { say, stopSpeech } from '@/core/audio/localVoice';
 import { lowerMusic } from '@/core/audio/music';
 import { useState, useRef, useEffect } from 'react';
@@ -41,10 +42,14 @@ export function Missions({ profile }: { profile: ChildProfile }) {
   if (!m)
     return (
       <div className={s.house}>
-        <div className={s.garden} aria-label="Моята градина">
+        <div className={s.garden} aria-label={english ? 'My garden.' : 'Моята градина'}>
           {seeds.length ? seeds.map((i) => <span key={i}>{missions[i]?.[0]}🌷 </span>) : '🌱'}
         </div>
-        <p>Играй с възрастен. Всяка мисия подарява цвете.</p>
+        <p>
+          {english
+            ? 'Play with an adult, every mission gives you a flower.'
+            : 'Играй с възрастен. Всяка мисия подарява цвете.'}
+        </p>
         {missions.map(([icon, title], i) => (
           <button
             className={s.mission}
@@ -70,7 +75,9 @@ export function Missions({ profile }: { profile: ChildProfile }) {
       player.volume = 0.65;
       void player.play().catch(() => lowerMusic(false));
     };
-    if (localVoice) say(text, play);
+    if (english) {
+      if (localVoice !== false) say(text, () => lowerMusic(false));
+    } else if (localVoice) say(text, play);
     else play();
   }
   const done = state === 'done';
@@ -79,7 +86,7 @@ export function Missions({ profile }: { profile: ChildProfile }) {
     <div className={s.quest} data-done={done}>
       <div className={s.prompt}>
         <div className={s.picture}>{picture}</div>
-        {sound && (
+        {sound && (!english || localVoice !== false) && (
           <button
             onClick={() =>
               listen(
@@ -88,7 +95,7 @@ export function Missions({ profile }: { profile: ChildProfile }) {
               )
             }
           >
-            🔊 Чуй
+            {english ? '🔊 Listen' : '🔊 Чуй'}
           </button>
         )}
       </div>
@@ -100,7 +107,9 @@ export function Missions({ profile }: { profile: ChildProfile }) {
       />
       {state === 'done' ? (
         <section aria-live="polite">
-          <h2 tabIndex={-1}>🌷 Заедно извън екрана</h2>
+          <h2 tabIndex={-1}>
+            {english ? '🌷 Play together offline' : '🌷 Заедно извън екрана'}
+          </h2>
           <p>{m[6]}</p>
         </section>
       ) : (
@@ -124,11 +133,15 @@ export function Missions({ profile }: { profile: ChildProfile }) {
               </button>
             ))}
             {sound &&
+              (!english || localVoice !== false) &&
               options.map((choice) => (
                 <button
                   key={'hear' + choice}
                   className={s.hear}
-                  aria-label={'Чуй отговора ' + (options.indexOf(choice) + 1)}
+                  aria-label={
+                    (english ? 'Listen to the answer ' : 'Чуй отговора ') +
+                    (options.indexOf(choice) + 1)
+                  }
                   onClick={() =>
                     listen(spoken[choice] ?? choice, 'choice-' + answerWords.indexOf(choice))
                   }
@@ -137,11 +150,17 @@ export function Missions({ profile }: { profile: ChildProfile }) {
                 </button>
               ))}
           </div>
-          <p role="status">{state === 'again' ? 'Опитай пак заедно с мен!' : ''}</p>
+          <p role="status">
+            {state === 'again'
+              ? english
+                ? 'Try again with me!'
+                : 'Опитай пак заедно с мен!'
+              : ''}
+          </p>
         </>
       )}
       <button className={s.back} onClick={() => select(-1)}>
-        ← Към градината
+        {english ? '← To the Garden' : '← Към градината'}
       </button>
     </div>
   );

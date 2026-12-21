@@ -265,3 +265,13 @@
   .page *, .page *::before, .page *::after { transition: none !important; animation: none !important; }
   .page button:hover, .page a:hover { transform: none; }
 }
+
+@media (max-width: 930px) {
+  .navLink { display: none; }
+}
+@media (max-width: 430px) {
+  .nav { gap: .15rem; }
+  .header .nav button { padding: .35rem .5rem; min-height: 44px; }
+  .brand { gap: .35rem; line-height: 1.05; }
+  .brandMark { flex-shrink: 0; }
+}

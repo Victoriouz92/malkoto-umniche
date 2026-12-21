@@ -101,7 +101,7 @@
   border-bottom: 9px solid var(--cat-numbers-accent);
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   [data-compare='count'] .unit {
     width: min(14vw, 7.5dvh);
     height: auto;

@@ -1,3 +1,5 @@
+import { say } from './audio/localVoice';
+import { english } from '../i18n/language';
 import { useMemo } from 'react';
 import { useApp, activeProfile } from '@/core/store/app';
 import { playEffect } from '@/core/audio';
@@ -93,9 +95,10 @@ export function useEngineApi(options: {
         if (voice && profileId) void playRandomPraise(profileId).catch(() => undefined);
       },
 
-      // Няма синтетичен говор. Инструкцията винаги присъства визуално;
-      // записаният близък човек се използва само за насърчение.
-      speak: () => undefined,
+      speak: (text) => {
+        const { sound, localVoice } = useApp.getState().settings;
+        if (sound && (localVoice ?? english)) say(text, () => undefined);
+      },
 
       announce: announceTo,
     }),

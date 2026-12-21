@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
 
@@ -160,20 +161,19 @@ export function App() {
       {startupError ? (
         <Page narrow>
           <Stack gap={4}>
-            <h1>Данните не могат да се отворят</h1>
+            <h1>{english ? "Unable to open data" : "Данните не могат да се отворят"}</h1>
             <p>
-              Запазените профили не са изтрити. Проверете дали браузърът разрешава съхранение на
-              данни и опитайте отново.
+              {english ? "Saved profiles have not been deleted. Check if the browser allows data storage and try again." : "Запазените профили не са изтрити. Проверете дали браузърът разрешава съхранение на данни и опитайте отново."}
             </p>
             <Button variant="primary" onClick={() => window.location.reload()}>
-              Опитай отново
+              {english ? "Try again." : "Опитай отново"}
             </Button>
             {originalSavedData() ? (
               <Button
                 variant="soft"
                 onClick={() => downloadJson(originalSavedData(), 'umniche-recovery.json')}
               >
-                Изтегли копие на данните
+                {english ? "Download a copy" : "Изтегли копие на данните"}
               </Button>
             ) : null}
             <Button
@@ -185,7 +185,7 @@ export function App() {
                 );
               }}
             >
-              Продължи временно без запазване
+              {english ? "Continue without saving" : "Продължи временно без запазване"}
             </Button>
           </Stack>
         </Page>

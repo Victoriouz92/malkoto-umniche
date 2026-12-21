@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '@/design-system';
 import { playEffect } from '@/core/audio';
@@ -98,7 +99,7 @@ export function PinPad({ onComplete, shakeSignal = 0, disabled = false }: Props)
   return (
     <div>
       <span className="tm-sr-only" role="status">
-        Въведени {value.length} от {PIN_LENGTH} цифри
+        {english ? "Entered" : "Въведени"} {value.length} {english ? "of" : "от"} {PIN_LENGTH} {english ? "digits" : "цифри"}
       </span>
       <div className={cx(s.dots, shaking && s.shake)} aria-hidden="true">
         {Array.from({ length: PIN_LENGTH }, (_, i) => (
@@ -126,7 +127,7 @@ export function PinPad({ onComplete, shakeSignal = 0, disabled = false }: Props)
           type="button"
           className={cx(s.key, s.wide)}
           disabled={disabled || value.length === 0}
-          aria-label="Изтрий последната цифра"
+          aria-label={(english ? "Delete the last digit" : "Изтрий последната цифра")}
           onClick={back}
         >
           ⌫

@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useSession, useTimeState } from '@/core/time/session';
 import { stopSpeech, say } from '@/core/audio/localVoice';
 import { useState, useRef, useEffect } from 'react';
@@ -13,17 +14,17 @@ import { Missions } from './Missions';
 import s from './World.module.css';
 
 const places: Record<Category, string> = {
-  numbers: 'Замъкът на числата',
-  letters: 'Гората на буквите',
-  colors: 'Заливът на дъгата',
-  shapes: 'Скалите на формите',
-  food: 'Вкусната градина',
-  vehicles: 'Веселата гара',
-  animals: 'Дивата джунгла',
-  memory: 'Езерото на спомените',
-  puzzles: 'Островът на загадките',
+  numbers: english ? 'Number Castle' : 'Замъкът на числата',
+  letters: english ? 'Letter Forest' : 'Гората на буквите',
+  colors: english ? 'Rainbow Bay' : 'Заливът на дъгата',
+  shapes: english ? 'Shape Cliffs' : 'Скалите на формите',
+  food: english ? 'Tasty Garden' : 'Вкусната градина',
+  vehicles: english ? 'Happy Station' : 'Веселата гара',
+  animals: english ? 'Wild Jungle' : 'Дивата джунгла',
+  memory: english ? 'Memory Lake' : 'Езерото на спомените',
+  puzzles: english ? 'Puzzle Island' : 'Островът на загадките',
 };
-const defaults = { name: 'Рони', coat: 0, hat: 0, room: 0, decor: 0 };
+const defaults = { name: english ? 'Roni' : 'Рони', coat: 0, hat: 0, room: 0, decor: 0 };
 const seasons = ['❄️', '🌷', '🌻', '🍂'];
 const seasonIndex = Math.floor(((new Date().getMonth() + 1) % 12) / 3);
 const season = seasons[seasonIndex];
@@ -37,10 +38,29 @@ const greetings: Partial<Pose>[] = [
 const secrets = ['🐟', '🦋', '🐢', '🐿️', '🦉'];
 const decor = ['', '🪴', '🧸', '🎁'];
 const choices = {
-  decor: ['Без украса', 'Цвете', 'Мече', 'Подарък'],
-  coat: ['Мента', 'Малина', 'Боровинка', 'Мед'],
-  hat: ['Без шапка', 'Панделка', 'Корона', 'Козирка'],
-  room: ['Градина', 'Облаци', 'Фенери'],
+  decor: [
+    english ? 'No decor' : 'Без украса',
+    english ? 'Flower' : 'Цвете',
+    english ? 'Bear' : 'Мече',
+    english ? 'Gift' : 'Подарък',
+  ],
+  coat: [
+    english ? 'Mint' : 'Мента',
+    english ? 'Raspberry' : 'Малина',
+    english ? 'Blueberry' : 'Боровинка',
+    english ? 'Honey' : 'Мед',
+  ],
+  hat: [
+    english ? 'No hat' : 'Без шапка',
+    english ? 'Bow' : 'Панделка',
+    english ? 'Crown' : 'Корона',
+    english ? 'Cap' : 'Козирка',
+  ],
+  room: [
+    english ? 'Garden' : 'Градина',
+    english ? 'Clouds' : 'Облаци',
+    english ? 'Lanterns' : 'Фенери',
+  ],
 };
 export function World({
   profile,
@@ -65,16 +85,28 @@ export function World({
   const [story, setStory] = useState(0);
   const storyLines = [
     [
-      'Снежинка кацна на нослето на ' + friend.name + '.',
-      'Можеш ли да я духнеш?',
-      'Снежинката полетя към облака.',
+      (english ? 'A snowflake landed on the nose of ' : 'Снежинка кацна на нослето на ') +
+        friend.name +
+        '.',
+      english ? 'Can you blow it?' : 'Можеш ли да я духнеш?',
+      english ? 'The snowflake flew into the cloud.' : 'Снежинката полетя към облака.',
     ],
-    ['Едно семенце се събуди.', 'Покажи с ръце как расте.', 'Отвори се първото цвете!'],
-    ['Една светулка търси приятел.', 'Примигни като нея.', 'Виж, вече сте две светулки!'],
     [
-      'Вятърът завъртя жълт лист.',
-      'Завърти пръстче като листото.',
-      'Листото кацна на нослето на ' + friend.name + '!',
+      english ? 'A seed has awakened.' : 'Едно семенце се събуди.',
+      english ? 'Show how it grows with your hands.' : 'Покажи с ръце как расте.',
+      english ? 'The first flower opened!' : 'Отвори се първото цвете!',
+    ],
+    [
+      english ? 'A firefly is looking for a friend.' : 'Една светулка търси приятел.',
+      english ? 'Blink like her.' : 'Примигни като нея.',
+      english ? "Look, you're two fireflies now!" : 'Виж, вече сте две светулки!',
+    ],
+    [
+      english ? 'The wind turned a yellow leaf.' : 'Вятърът завъртя жълт лист.',
+      english ? 'Twist your finger like the leaf.' : 'Завърти пръстче като листото.',
+      (english ? 'The leaf landed on the nose of ' : 'Листото кацна на нослето на ') +
+        friend.name +
+        '!',
     ],
   ][seasonIndex]!;
   const [found, discover] = useState<number[]>([]);
@@ -93,7 +125,7 @@ export function World({
       <div className={s.launch}>
         {categories.length > 0 && (
           <button onClick={() => open('map')}>
-            <span>🗺️</span> Карта
+            <span>🗺️</span> {english ? 'Map' : 'Карта'}
           </button>
         )}
         {mascot && (
@@ -103,7 +135,7 @@ export function World({
         )}
         {unrestricted && (
           <button onClick={() => open('play')}>
-            <span>🌱</span> Мисии
+            <span>🌱</span> {english ? 'Missions' : 'Мисии'}
           </button>
         )}
       </div>
@@ -115,18 +147,25 @@ export function World({
         ref={ref}
         className={s.world}
         data-still={reducedMotion}
-        aria-label="Приключения"
+        aria-label={english ? 'Adventures' : 'Приключения'}
       >
         <header>
           <strong>
             {season}{' '}
             {view === 'home'
-              ? 'У дома с ' + friend.name
+              ? (english ? 'Home with ' : 'У дома с ') + friend.name
               : view === 'play'
-                ? 'Малки мисии'
-                : 'Избери посока'}
+                ? english
+                  ? 'Little missions'
+                  : 'Малки мисии'
+                : english
+                  ? 'Pick a place'
+                  : 'Избери посока'}
           </strong>
-          <button onClick={close} aria-label="Затвори приключенията">
+          <button
+            onClick={close}
+            aria-label={english ? 'Close the Adventures' : 'Затвори приключенията'}
+          >
             ✕
           </button>
         </header>
@@ -189,7 +228,11 @@ export function World({
               <div key={category} className={s.stop}>
                 <button
                   key={category}
-                  aria-label={`${places[category]} · ${count} за ${age} г. · ${total} общо`}
+                  aria-label={
+                    english
+                      ? `${places[category]} · ${count} for age ${age} · ${total} total`
+                      : `${places[category]} · ${count} за ${age} г. · ${total} общо`
+                  }
                   onClick={() => {
                     close();
                     void nav('/c/' + category);
@@ -199,14 +242,16 @@ export function World({
                   <span>
                     {places[category]}
                     <small>
-                      {count} за {age} г.{total !== count && ' · ' + total + ' общо'}
+                      {count} {english ? '· age' : 'за'} {age}
+                      {english ? '' : ' г.'}
+                      {total !== count && ' · ' + total + (english ? ' total' : ' общо')}
                     </small>
                   </span>
                 </button>
                 {i % 2 === 0 && (
                   <button
                     className={s.secret}
-                    aria-label={'Горски приятел ' + (i / 2 + 1)}
+                    aria-label={(english ? 'Forest friend ' : 'Горски приятел ') + (i / 2 + 1)}
                     aria-pressed={found.includes(i)}
                     onClick={() => {
                       discover((old) => (old.includes(i) ? old : [...old, i]));
@@ -220,8 +265,10 @@ export function World({
             ))}
             <p className={s.treasure} aria-live="polite">
               {found.length === Math.ceil(categories.length / 2)
-                ? 'Откри всички приятели!'
-                : 'Потърси животинките · ' +
+                ? english
+                  ? 'You found all the friends!'
+                  : 'Откри всички приятели!'
+                : (english ? 'Look for the animals · ' : 'Потърси животинките · ') +
                   found.length +
                   ' / ' +
                   Math.ceil(categories.length / 2)}
@@ -241,11 +288,19 @@ export function World({
             >
               <button
                 data-pet={pet % 2}
-                aria-label="Погали пандата"
+                aria-label={english ? 'Pet the panda' : 'Погали пандата'}
                 onClick={() => {
                   setPet((p) => p + 1);
-                  if (sound && localVoice)
-                    say(['Гуш!', 'Пак!', 'Боц!', 'Хи-хи!'][pet % 4]!, () => {});
+                  if (sound && (localVoice ?? english))
+                    say(
+                      [
+                        english ? 'Hug!' : 'Гуш!',
+                        english ? 'Again!' : 'Пак!',
+                        english ? 'Boop!' : 'Боц!',
+                        english ? 'Hee-hee!' : 'Хи-хи!',
+                      ][pet % 4]!,
+                      () => {},
+                    );
                   playEffect('tap');
                 }}
               >
@@ -257,7 +312,7 @@ export function World({
               {friend.decor ? (
                 <button
                   className={s.decor}
-                  aria-label="Играй с украсата"
+                  aria-label={english ? 'Play with the decorations' : 'Играй с украсата'}
                   onClick={() => {
                     playEffect('chime');
                     setPet((p) => p + 1);
@@ -271,20 +326,30 @@ export function World({
               ) : null}
               <b aria-live="polite">
                 {pet
-                  ? ['Хи-хи!', 'Гуш!', 'Пак!', 'Боц!'][pet % 4]
+                  ? [
+                      english ? 'Hee-hee!' : 'Хи-хи!',
+                      english ? 'Hug!' : 'Гуш!',
+                      english ? 'Again!' : 'Пак!',
+                      english ? 'Boop!' : 'Боц!',
+                    ][pet % 4]
                   : new Date().getHours() < 12
-                    ? 'Добро утро!'
-                    : 'Здравей!'}
+                    ? english
+                      ? 'Good morning!'
+                      : 'Добро утро!'
+                    : english
+                      ? 'Hi!'
+                      : 'Здравей!'}
               </b>
             </div>
             <button
               onClick={() => {
                 const next = story % 3;
                 setStory(next + 1);
-                if (sound && localVoice) say(storyLines[next]!, () => {});
+                if (sound && (localVoice ?? english)) say(storyLines[next]!, () => {});
               }}
             >
-              {season} {story ? storyLines[story - 1] : 'Приказка заедно'} ➜
+              {season}{' '}
+              {story ? storyLines[story - 1] : english ? 'Story time' : 'Приказка заедно'} ➜
             </button>
             <form
               onSubmit={(e) => {
@@ -296,12 +361,12 @@ export function World({
               }}
             >
               <input
-                aria-label="Име на пандата"
+                aria-label={english ? 'Panda name' : 'Име на пандата'}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 maxLength={16}
               />
-              <button disabled={!name.trim()}>Запази име</button>
+              <button disabled={!name.trim()}>{english ? 'Save name' : 'Запази име'}</button>
             </form>
             {(['coat', 'hat', 'room', 'decor'] as const).map((key) => (
               <div
@@ -310,7 +375,12 @@ export function World({
                 role="group"
                 data-options={choices[key].length}
                 aria-label={
-                  { coat: 'Дрешка', hat: 'Шапка', room: 'Място', decor: 'Украса' }[key]
+                  {
+                    coat: english ? 'Clothes' : 'Дрешка',
+                    hat: english ? 'Hat' : 'Шапка',
+                    room: english ? 'Place' : 'Място',
+                    decor: english ? 'Decoration' : 'Украса',
+                  }[key]
                 }
               >
                 {choices[key].map((label, i) => (

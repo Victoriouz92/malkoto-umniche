@@ -85,7 +85,7 @@
   }
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .stage {
     gap: 6px;
   }

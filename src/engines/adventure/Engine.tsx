@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
 import { Button } from '@/design-system';
@@ -65,7 +66,7 @@ function Lights({ level, mode, variant, move, retry }: BoardProps) {
               <span
                 key={i}
                 role="img"
-                aria-label={'Образец ' + (i + 1) + (targets.includes(i) ? ' свети' : '')}
+                aria-label={(english ? "Model " : 'Образец ') + (i + 1) + (targets.includes(i) ? (english ? " light on." : ' свети') : '')}
               >
                 {targets.includes(i) ? '✿' : '·'}
               </span>
@@ -79,11 +80,11 @@ function Lights({ level, mode, variant, move, retry }: BoardProps) {
               <button
                 key={i}
                 disabled={show || found.includes(i)}
-                aria-label={'Място ' + (i + 1) + (lit ? ' свети' : '')}
+                aria-label={(english ? "Place " : 'Място ') + (i + 1) + (lit ? (english ? " light on." : ' свети') : '')}
                 onClick={() => {
                   if (!targets.includes(i)) {
                     retry(
-                      mirror ? 'Виж петънцата на другото крило.' : 'Погледни пак светулките.',
+                      mirror ? (english ? "Check the spots on the other wing." : 'Виж петънцата на другото крило.') : (english ? "Look at the fireflies again." : 'Погледни пак светулките.'),
                     );
                     return;
                   }
@@ -99,7 +100,7 @@ function Lights({ level, mode, variant, move, retry }: BoardProps) {
       </div>
       {!mirror && (
         <Button variant="primary" onClick={() => setShow(!show)}>
-          {show ? 'Скрий звездите' : 'Покажи пак'}
+          {show ? (english ? "Hide the stars" : 'Скрий звездите') : (english ? "Show again." : 'Покажи пак')}
         </Button>
       )}
     </>
@@ -116,7 +117,7 @@ function Ride({ level, variant, move, retry, assets }: BoardProps) {
   const go = signals[step];
   function respond(answer: boolean) {
     if (answer !== go) {
-      retry(go ? 'Виж стрелката. Време е да тръгнеш.' : 'Виж дланта. Нека спрем.');
+      retry(go ? (english ? "Look at the arrow, it's time to go." : 'Виж стрелката. Време е да тръгнеш.') : (english ? "Look at the palm." : 'Виж дланта. Нека спрем.'));
       return;
     }
     set(step + 1);
@@ -127,7 +128,7 @@ function Ride({ level, variant, move, retry, assets }: BoardProps) {
       <div
         className={s.signal}
         role="img"
-        aria-label={go === undefined ? 'Пристигна' : go ? 'Стрелка' : 'Длан'}
+        aria-label={go === undefined ? (english ? "You made it!" : 'Пристигна') : go ? (english ? "Arrow" : 'Стрелка') : (english ? "Palm" : 'Длан')}
       >
         <span data-lit={go === false}>{go === false ? '✋' : ''}</span>
         <span data-lit={go === true}>{go ? '➜' : step === signals.length ? '✓' : ''}</span>
@@ -140,11 +141,11 @@ function Ride({ level, variant, move, retry, assets }: BoardProps) {
         ))}
       </div>
       <div className={s.drive}>
-        <button onClick={() => respond(false)} aria-label="Спри">
-          ✋ Спри
+        <button onClick={() => respond(false)} aria-label={(english ? "Stop." : "Спри")}>
+          {english ? "Stop." : "✋ Спри"}
         </button>
-        <button onClick={() => respond(true)} aria-label="Тръгни">
-          ➜ Тръгни
+        <button onClick={() => respond(true)} aria-label={(english ? "Go." : "Тръгни")}>
+          {english ? "Go." : "➜ Тръгни"}
         </button>
       </div>
     </>
@@ -160,7 +161,7 @@ function Balance({ level, move, retry }: BoardProps) {
   function change(next: number[]) {
     const value = next.reduce((a, b) => a + b, 0);
     if (value > target) {
-      retry('Ще натежи. Върни ход или опитай с по-малка топка.');
+      retry((english ? "Undo or try a smaller number." : 'Ще натежи. Върни ход или опитай с по-малка топка.'));
       return;
     }
     set(next);
@@ -184,13 +185,13 @@ function Balance({ level, move, retry }: BoardProps) {
       <div role="status">{target + (target === sum ? ' = ' : ' > ') + sum}</div>
       <div className={s.tools}>
         {steps.map((n) => (
-          <button key={n} aria-label={'Добави ' + n} onClick={() => change([...history, n])}>
+          <button key={n} aria-label={(english ? "Add " : 'Добави ') + n} onClick={() => change([...history, n])}>
             {n}
             <span>{dots(n)}</span>
           </button>
         ))}
         <button
-          aria-label="Върни ход"
+          aria-label={(english ? "Undo" : "Върни ход")}
           disabled={!history.length}
           onClick={() => change(history.slice(0, -1))}
         >
@@ -203,7 +204,7 @@ function Balance({ level, move, retry }: BoardProps) {
 
 function Hunt({ mode, level, variant, assets, move, retry }: BoardProps) {
   const safari = mode === 'safari';
-  const letters = ['А', 'М', 'О', 'Т', 'Б', 'Р'];
+  const letters = [(english ? "A" : 'А'), (english ? "M" : 'М'), (english ? "O" : 'О'), (english ? "T" : 'Т'), (english ? "B" : 'Б'), (english ? "R" : 'Р')];
   const options = (safari ? assets : letters).slice(0, level + 1);
   const [index, set] = useState(0);
   const target = options[(index + variant + level) % options.length]!;
@@ -229,7 +230,7 @@ function Hunt({ mode, level, variant, assets, move, retry }: BoardProps) {
             onClick={() => {
               if (id !== target) {
                 retry(
-                  safari ? 'Погледни внимателно сянката.' : 'Потърси буквата ' + target + '.',
+                  safari ? (english ? "Look closely at the shadow." : 'Погледни внимателно сянката.') : (english ? "Search for the letter " : 'Потърси буквата ') + target + '.',
                 );
                 return;
               }
@@ -281,7 +282,7 @@ function Bloom({ assets, level, move, variant }: BoardProps) {
           </button>
         ))}
         <button
-          aria-label="Изтрий печат"
+          aria-label={(english ? "Delete Print" : "Изтрий печат")}
           disabled={!prints.length}
           onClick={() => {
             set(prints.slice(0, -1));
@@ -303,7 +304,7 @@ function Share({ level, assets, move, retry, variant }: BoardProps) {
   const food = assets[0]!;
   return (
     <>
-      <div className={s.basket} aria-label={'Остават ' + (each * n - total)}>
+      <div className={s.basket} aria-label={(english ? "Time left " : 'Остават ') + (each * n - total)}>
         {range(each * n - total).map((i) => (
           <span key={i}>{art(food, 34)}</span>
         ))}
@@ -317,10 +318,10 @@ function Share({ level, assets, move, retry, variant }: BoardProps) {
           return (
             <button
               key={i}
-              aria-label={'Чиния ' + (i + 1) + ' · ' + qty}
+              aria-label={(english ? "Plate " : 'Чиния ') + (i + 1) + ' · ' + qty}
               onClick={() => {
                 if (qty >= each) {
-                  retry('Тук има достатъчно. Кой още чака?');
+                  retry((english ? "Who else is waiting?" : 'Тук има достатъчно. Кой още чака?'));
                   return;
                 }
                 set(plates.map((v, j) => (i === j ? qty + 1 : v)));
@@ -409,7 +410,7 @@ export function AdventureEngine({
       <div role="status">
         {done ? (
           <Button variant="primary" size="kid" onClick={finish}>
-            Готово
+            {english ? "Done" : "Готово"}
           </Button>
         ) : (
           hint

@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { playStyle } from '@/content/playStyle';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -152,7 +153,7 @@ function PairsEngine({
     <div className={shared.stage} data-habitat={theme}>
       {hunt ? (
         <div className={s.quest}>
-          <h2>{preview ? 'Запомни местата' : 'Открий и двете'}</h2>
+          <h2>{preview ? (english ? "Remember the positions." : 'Запомни местата') : (english ? "Find both." : 'Открий и двете')}</h2>
           {target && <Asset id={target} label={assetLabel(target)} size={70} />}
           <button
             type="button"
@@ -163,13 +164,13 @@ function PairsEngine({
               api.sfx('tap');
             }}
           >
-            {preview ? 'Скрий картите' : 'Погледни пак'}
+            {preview ? (english ? "Hide the cards." : 'Скрий картите') : (english ? "Look again." : 'Погледни пак')}
           </button>
         </div>
       ) : (
         <>
-          <h2>Открий {params.items.length} еднакви двойки</h2>
-          <p>Обръщай по две карти и запомняй местата им.</p>
+          <h2>{english ? "Discover" : "Открий"} {params.items.length} {english ? "identical pairs" : "еднакви двойки"}</h2>
+          <p>{english ? "Turn over two cards. Remember where they are." : "Обръщай по две карти и запомняй местата им."}</p>
         </>
       )}
       <div className={s.board} style={{ '--memory-columns': columns } as CSSProperties}>
@@ -188,7 +189,7 @@ function PairsEngine({
               className={cx(s.card, isOpen && s.cardOpen, isMatched && s.matched)}
               disabled={preview || isMatched}
               onClick={() => flip(card)}
-              aria-label={isOpen ? assetLabel(card.asset) : 'скрита карта'}
+              aria-label={isOpen ? assetLabel(card.asset) : (english ? "hidden card" : 'скрита карта')}
               aria-pressed={isOpen}
             >
               {isMatched ? (

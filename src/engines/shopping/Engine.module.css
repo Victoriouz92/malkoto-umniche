@@ -118,7 +118,7 @@
   opacity: 0.6;
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .shop {
     line-height: 1.15;
   }
@@ -213,7 +213,7 @@
   }
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .shop[data-studying='true'] .shelf,
   .shop[data-studying='true'] .message,
   .shop[data-studying='true'] .basket,

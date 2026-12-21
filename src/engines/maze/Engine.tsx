@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { keyCell } from './key';
 import { playStyle } from '@/content/playStyle';
@@ -109,7 +110,7 @@ export function MazeEngine({
     }
 
     if (key && !hasKey && target.x === maze.goal.x && target.y === maze.goal.y) {
-      api.announce('Първо намери ключа!');
+      api.announce((english ? "Find the key first!" : 'Първо намери ключа!'));
       api.sfx('soften');
       return;
     }
@@ -158,8 +159,8 @@ export function MazeEngine({
       {key && (
         <strong role="status">
           {hasKey
-            ? 'Отключено! Стигни до края.'
-            : 'Намери златния ключ, за да отключиш изхода.'}
+            ? (english ? "Unlocked, get to the end." : 'Отключено! Стигни до края.')
+            : (english ? "Find the gold key to unlock the exit." : 'Намери златния ключ, за да отключиш изхода.')}
         </strong>
       )}
       {/* Фокусът и клавишите живеят на обгръщащия DIV, не на SVG-то:
@@ -175,7 +176,7 @@ export function MazeEngine({
         className={m.frame}
         role="application"
         tabIndex={0}
-        aria-label={`лабиринт до ${assetLabel(params.goalAsset)}; движи се със стрелките`}
+        aria-label={(english ? `maze to ${assetLabel(params.goalAsset)}; moves with arrows` : `лабиринт до ${assetLabel(params.goalAsset)}; движи се със стрелките`)}
         onKeyDown={(e) => {
           const move = ARROWS[e.key];
           if (!move) return;
@@ -206,7 +207,7 @@ export function MazeEngine({
             className={m.key}
             viewBox="0 0 40 40"
             role="img"
-            aria-label={`Ключ на ред ${key.y + 1}, колона ${key.x + 1}`}
+            aria-label={(english ? `Key of row ${key.y + 1}, column ${key.x + 1}` : `Ключ на ред ${key.y + 1}, колона ${key.x + 1}`)}
             style={{
               left: ((key.x + 0.5) * 100) / maze.cols + '%',
               top: ((key.y + 0.5) * 100) / maze.rows + '%',
@@ -237,7 +238,7 @@ export function MazeEngine({
           }}
         >
           {key && !hasKey ? (
-            <svg viewBox="0 0 32 32" width="100%" aria-label="Заключено">
+            <svg viewBox="0 0 32 32" width="100%" aria-label={(english ? "Locked" : "Заключено")}>
               <path
                 d="M9 16V10a7 7 0 0 1 14 0v6"
                 stroke="var(--c-ink)"

@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 /**
  * Имената на формите и цветовете — БЕЗ React.
  *
@@ -37,29 +38,29 @@ export const SHAPE_COLORS = [
 export type ShapeColor = (typeof SHAPE_COLORS)[number];
 
 export const SHAPE_LABEL: Record<ShapeName, string> = {
-  circle: 'кръг',
-  square: 'квадрат',
-  triangle: 'триъгълник',
-  rectangle: 'правоъгълник',
-  oval: 'овал',
-  diamond: 'ромб',
-  star: 'звезда',
-  heart: 'сърце',
-  pentagon: 'петоъгълник',
-  hexagon: 'шестоъгълник',
+  circle: (english ? "circle" : 'кръг'),
+  square: (english ? "square" : 'квадрат'),
+  triangle: (english ? "triangle" : 'триъгълник'),
+  rectangle: (english ? "rectangle" : 'правоъгълник'),
+  oval: (english ? "oval" : 'овал'),
+  diamond: (english ? "rhombus" : 'ромб'),
+  star: (english ? "star" : 'звезда'),
+  heart: (english ? "heart" : 'сърце'),
+  pentagon: (english ? "pentagon" : 'петоъгълник'),
+  hexagon: (english ? "hexagon" : 'шестоъгълник'),
 };
 
 export const COLOR_LABEL: Record<ShapeColor, string> = {
-  red: 'червено',
-  orange: 'оранжево',
-  yellow: 'жълто',
-  green: 'зелено',
-  teal: 'синьо-зелено',
-  blue: 'синьо',
-  purple: 'лилаво',
-  pink: 'розово',
-  brown: 'кафяво',
-  grey: 'сиво',
+  red: (english ? "red" : 'червено'),
+  orange: (english ? "orange" : 'оранжево'),
+  yellow: (english ? "yellow" : 'жълто'),
+  green: (english ? "green" : 'зелено'),
+  teal: (english ? "blue-green" : 'синьо-зелено'),
+  blue: (english ? "blue" : 'синьо'),
+  purple: (english ? "purple" : 'лилаво'),
+  pink: (english ? "pink" : 'розово'),
+  brown: (english ? "brown" : 'кафяво'),
+  grey: (english ? "gray" : 'сиво'),
 };
 
 export function shapeLabel(shape: ShapeName, color: ShapeColor): string {

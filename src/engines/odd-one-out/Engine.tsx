@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playStyle } from '@/content/playStyle';
 import { cx } from '@/design-system';
@@ -82,7 +83,7 @@ export function OddOneOutEngine({
     if (crew && !outside && isOdd) {
       setOutside(true);
       api.sfx('correct');
-      api.announce('Сега събери останалите в отбор.');
+      api.announce((english ? "Now pick the pictures that belong together." : 'Сега събери останалите в отбор.'));
       return;
     }
     if (crew ? outside && !isOdd : isOdd) {
@@ -100,12 +101,12 @@ export function OddOneOutEngine({
 
   return (
     <div className={s.stage}>
-      <h2>{outside ? 'Събери останалите в отбор!' : 'Кое е различното?'}</h2>
+      <h2>{outside ? (english ? "Get the rest of the team together!" : 'Събери останалите в отбор!') : (english ? "What's different?" : 'Кое е различното?')}</h2>
       {outside && (
         <div
           className={o.podium}
           aria-live="polite"
-          aria-label={team.length + ' от ' + (target - 1)}
+          aria-label={team.length + (english ? " from " : ' от ') + (target - 1)}
         >
           {Array.from({ length: target - 1 }, (_, i) => {
             const player = items.find((item) => item.key === team[i]);

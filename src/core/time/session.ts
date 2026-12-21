@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useRef } from 'react';
 import { create } from 'zustand';
 import { useApp } from '@/core/store/app';
@@ -159,9 +160,9 @@ export function useSessionClock(): void {
 
 /** „14 мин“ / „под минута“ — за детето и за родителя. */
 export function formatRemaining(ms: number): string {
-  if (!Number.isFinite(ms)) return 'без ограничение';
+  if (!Number.isFinite(ms)) return (english ? "no limit" : 'без ограничение');
   const minutes = Math.ceil(ms / 60_000);
-  if (minutes <= 0) return 'изтече';
-  if (minutes === 1) return 'под минута';
-  return `${minutes} мин`;
+  if (minutes <= 0) return (english ? "Expired" : 'изтече');
+  if (minutes === 1) return (english ? "under a minute" : 'под минута');
+  return (english ? `${minutes} min` : `${minutes} мин`);
 }

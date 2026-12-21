@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playStyle } from '@/content/playStyle';
 import { Asset } from '@/assets/Asset';
@@ -157,14 +158,14 @@ export function PuzzleEngine({
       </div>
       <header className={p.guide}>
         <h2>{t(`puzzle.scene.${scene}`)}</h2>
-        <p>{lantern ? 'Кой е под прожектора? Докосни картинката.' : t('puzzle.instruction')}</p>
+        <p>{lantern ? (english ? "Whose shadow is it?" : 'Кой е под прожектора? Докосни картинката.') : t('puzzle.instruction')}</p>
       </header>
       <div className={p.holes} role="group" aria-label={t('puzzle.holes')}>
         {lantern && (
           <div
             className={p.light}
             role="img"
-            aria-label={'Сянка: ' + assetLabel(holes[placed.length] ?? holes[0]!)}
+            aria-label={(english ? "Shadow: " : 'Сянка: ') + assetLabel(holes[placed.length] ?? holes[0]!)}
           >
             <Asset
               id={holes[placed.length] ?? holes[0]!}

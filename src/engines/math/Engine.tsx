@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playStyle } from '@/content/playStyle';
 import { Asset } from '@/assets/Asset';
@@ -132,7 +133,7 @@ export function MathEngine({
 
       <p
         className={m.equation}
-        aria-label={`${round.a} ${params.op === 'add' ? 'плюс' : 'минус'} ${round.b}`}
+        aria-label={`${round.a} ${params.op === 'add' ? (english ? "plus" : 'плюс') : (english ? "minus" : 'минус')} ${round.b}`}
       >
         {round.a} {params.op === 'add' ? '+' : '−'} {round.b} ={' '}
         <span className={m.blank}>{answered ?? '?'}</span>
@@ -142,10 +143,10 @@ export function MathEngine({
         <div className={m.abacus}>
           <strong>
             {answered !== null
-              ? 'Точно така!'
+              ? (english ? "That's right!" : 'Точно така!')
               : retry
-                ? 'Преброй пак и премести мънистата.'
-                : 'Премести толкова мъниста вляво.'}
+                ? (english ? "Count again and move the beads." : 'Преброй пак и премести мънистата.')
+                : (english ? "Beads moved to the left" : 'Премести толкова мъниста вляво.')}
           </strong>
           <div className={m.rod} aria-hidden="true">
             {Array.from({ length: Math.max(10, result) }, (_, i) => (
@@ -155,7 +156,7 @@ export function MathEngine({
           <div className={s.row}>
             <button
               type="button"
-              aria-label="Върни мънисто"
+              aria-label={(english ? "Bring back the bead." : "Върни мънисто")}
               disabled={!beads || answered !== null}
               onClick={() => {
                 setRetry(false);
@@ -168,7 +169,7 @@ export function MathEngine({
             <strong aria-live="polite">{beads}</strong>
             <button
               type="button"
-              aria-label="Добави мънисто"
+              aria-label={(english ? "Add bead" : "Добави мънисто")}
               disabled={beads === Math.max(10, result) || answered !== null}
               onClick={() => {
                 setRetry(false);
@@ -179,7 +180,7 @@ export function MathEngine({
               +
             </button>
             <button type="button" disabled={answered !== null} onClick={() => answer(beads)}>
-              Провери
+              {english ? "Check" : "Провери"}
             </button>
           </div>
         </div>

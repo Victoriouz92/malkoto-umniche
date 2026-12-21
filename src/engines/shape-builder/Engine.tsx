@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { playStyle } from '@/content/playStyle';
@@ -55,18 +56,18 @@ export function ShapeBuilderEngine({
     if (finished.current) return;
     if (outline) {
       if (armed) place(id);
-      else setHint('Първо докосни очертанието.');
+      else setHint((english ? "First, touch the outline." : 'Първо докосни очертанието.'));
       return;
     }
     setSelected(id);
-    setHint('Сега докосни очертанието.');
+    setHint((english ? "Now touch the outline." : 'Сега докосни очертанието.'));
     api.sfx('pick');
   }
   function place(choice = selected) {
     if (finished.current || lock.current) return;
     if (outline && !choice) {
       setArmed(true);
-      setHint('Сега избери подходящата форма.');
+      setHint((english ? "Now pick the right shape." : 'Сега избери подходящата форма.'));
       api.sfx('pick');
       return;
     }
@@ -75,13 +76,13 @@ export function ShapeBuilderEngine({
       // изключен и не правеше нищо — дете, което започва от мястото,
       // вместо от формата, не получаваше никакъв отговор. Сега му се
       // казва какво липсва. Не е опит и не се брои за грешка.
-      setHint('Първо избери форма отдолу.');
+      setHint((english ? "First, choose a shape from below." : 'Първо избери форма отдолу.'));
       api.sfx('tap');
       return;
     }
     attempts.current += 1;
     if (choice !== expected) {
-      setHint(`Тук ни трябва ${assetLabel(expected).toLowerCase()}.`);
+      setHint((english ? `We need ${assetLabel(expected).toLowerCase()} here.` : `Тук ни трябва ${assetLabel(expected).toLowerCase()}.`));
       api.sfx('soften');
       return;
     }
@@ -92,7 +93,7 @@ export function ShapeBuilderEngine({
     setSelected(null);
     setHint('');
     api.sfx('snap');
-    api.announce(`Поставени ${next} от ${pieces.length} части.`);
+    api.announce((english ? `Placed ${next} of ${pieces.length} parts.` : `Поставени ${next} от ${pieces.length} части.`));
     if (next === pieces.length) {
       finished.current = true;
       api.celebrate();
@@ -113,25 +114,25 @@ export function ShapeBuilderEngine({
   return (
     <div className={s.workshop}>
       <div className={s.heading}>
-        <span className={s.eyebrow}>МАЛКА РАБОТИЛНИЦА</span>
+        <span className={s.eyebrow}>{english ? "LITTLE BUILDERS" : "МАЛКА РАБОТИЛНИЦА"}</span>
         <h2>
           {built === pieces.length
-            ? 'Виж какво построи!'
-            : `Да построим ${blueprint?.label ?? 'картинка'}!`}
+            ? (english ? "Look what you've built!" : 'Виж какво построи!')
+            : (english ? `Let's build a ${blueprint?.label ?? (english ? "image" : 'картинка')}!` : `Да построим ${blueprint?.label ?? 'картинка'}!`)}
         </h2>
         <p aria-live="polite">
           {hint ||
             (current
               ? outline
-                ? 'Докосни очертанието. После избери форма.'
-                : 'Избери форма долу. После я постави в очертанието.'
-              : 'Всички части са на мястото си.')}
+                ? (english ? "Touch the outline, then pick a shape." : 'Докосни очертанието. После избери форма.')
+                : (english ? "Pick a shape below and tap its outline." : 'Избери форма долу. После я постави в очертанието.')
+              : (english ? "All the parts are in place." : 'Всички части са на мястото си.'))}
         </p>
       </div>
       <div className={s.workspace}>
         <aside className={s.example}>
-          <span>Образец</span>
-          <svg viewBox="0 0 100 100" aria-label={blueprint?.label ?? 'Образец'} role="img">
+          <span>{english ? "Model" : "Образец"}</span>
+          <svg viewBox="0 0 100 100" aria-label={blueprint?.label ?? (english ? "Model" : 'Образец')} role="img">
             {params.blueprint === 'flower' && (
               <path d="M50 42V93" stroke="var(--crayon-green)" strokeWidth="5" />
             )}
@@ -176,7 +177,7 @@ export function ShapeBuilderEngine({
                     className={s.placeTarget}
                     aria-pressed={outline ? armed : undefined}
                     onClick={() => place()}
-                    aria-label={`Постави ${assetLabel(expected).toLowerCase()}`}
+                    aria-label={(english ? `Place ${assetLabel(expected).toLowerCase()}` : `Постави ${assetLabel(expected).toLowerCase()}`)}
                   />
                 )}
               </span>
@@ -184,12 +185,12 @@ export function ShapeBuilderEngine({
           })}
         </div>
       </div>
-      <div className={s.progress} aria-label={`${built} от ${pieces.length} части`}>
+      <div className={s.progress} aria-label={(english ? `${built} of ${pieces.length} parts` : `${built} от ${pieces.length} части`)}>
         {pieces.map((_, i) => (
           <span key={i} data-done={i < built} />
         ))}
       </div>
-      <div className={s.tray} role="group" aria-label="Избери форма">
+      <div className={s.tray} role="group" aria-label={(english ? "Choose a shape" : "Избери форма")}>
         {choices.map((id) => (
           <button
             key={id}

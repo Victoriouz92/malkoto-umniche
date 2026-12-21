@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { World } from './World';
 import { useMenuMusic } from './GameMusic';
 import { useNavigate } from 'react-router-dom';
@@ -105,7 +106,7 @@ export function KidHome() {
             <img src="/icons/icon-192.webp" alt="" aria-hidden="true" />
             {t('app.name')}
           </button>
-          <span className={s.ageRange}>{profile.age} г.</span>
+          <span className={s.ageRange}>{profile.age} {english ? "yrs" : "г."}</span>
         </Cluster>
 
         <Stack gap={2} className={s.homeIntro}>
@@ -152,7 +153,7 @@ export function KidHome() {
 
         <div className={s.homeActions}>
           <Button variant="primary" size="kid" onClick={() => void navigate('/next')}>
-            ✨ Какво да играя?
+            {english ? "✨ Pick a game" : "✨ Какво да играя?"}
           </Button>
           <Button variant="soft" size="kid" onClick={() => void navigate('/stickers')}>
             {t('kid.stickers.title')} · {profile.stickers.length}
@@ -176,7 +177,7 @@ const CATEGORY_ART: Record<Category, CategoryArt> = {
   puzzles: { glyph: '🧩' },
   memory: { glyph: '🧠' },
   numbers: { glyph: '123' },
-  letters: { glyph: 'АБВ' },
+  letters: { glyph: (english ? "ABC" : 'АБВ') },
   colors: { palette: true },
   shapes: { glyph: '△○□' },
   animals: { assets: ['animal.bear', 'animal.dog'] },
@@ -234,8 +235,8 @@ function CategoryTile({
       </span>
       <span className={s.tileLabel}>{t(`cat.${category}`)}</span>
       <span className={s.tileCount}>
-        {count} {count === 1 ? 'игра' : 'игри'}
-        {total !== count && ` за ${age} г. · ${total} общо`}
+        {count} {count === 1 ? (english ? "game" : 'игра') : (english ? "games" : 'игри')}
+        {total !== count && (english ? ` for age ${age} · ${total} total` : ` за ${age} г. · ${total} общо`)}
       </span>
     </button>
   );

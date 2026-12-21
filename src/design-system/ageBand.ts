@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect } from 'react';
 
 /**
@@ -11,9 +12,9 @@ import { useEffect } from 'react';
 export type AgeBand = 'toddler' | 'preschool' | 'school';
 
 export const AGE_BANDS: Record<AgeBand, { min: number; max: number; label: string }> = {
-  toddler: { min: 2, max: 4, label: '2–4 години' },
-  preschool: { min: 5, max: 6, label: '5–6 години' },
-  school: { min: 7, max: 8, label: '7–8 години' },
+  toddler: { min: 2, max: 4, label: (english ? "Ages 2–4" : '2–4 години') },
+  preschool: { min: 5, max: 6, label: (english ? "Ages 5–6" : '5–6 години') },
+  school: { min: 7, max: 8, label: (english ? "Ages 7–8" : '7–8 години') },
 };
 
 export function bandForAge(age: number): AgeBand {

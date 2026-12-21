@@ -1,6 +1,6 @@
 .scene {
   position: relative;
-  width: min(100%, 58rem);
+  width: min(100%, 58rem, max(19rem, calc((100dvh - 286px) * 1.5)));
   aspect-ratio: 3 / 2;
   overflow: hidden;
   border: 0.25rem solid var(--c-surface);

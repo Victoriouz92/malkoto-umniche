@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import { playStyle } from '@/content/playStyle';
 import { variantRandom } from '../shared/variant';
@@ -8,7 +9,7 @@ import type { EngineProps } from '../types';
 import { sameRhythm, type Beat, type RhythmParams } from './schema';
 import s from './Engine.module.css';
 
-const LABEL: Record<Beat, string> = { drum: 'Лиси', bell: 'Пип', rest: 'Пауза' };
+const LABEL: Record<Beat, string> = { drum: (english ? "Lissy" : 'Лиси'), bell: (english ? "Pip" : 'Пип'), rest: (english ? "Pause" : 'Пауза') };
 export function RhythmEngine({
   activity,
   params,
@@ -98,7 +99,7 @@ export function RhythmEngine({
     setSolved(correct);
     if (!correct) {
       setSelected(answer.findIndex((v, i) => v !== target[i]));
-      setMessage('Смени оградената картинка.');
+      setMessage((english ? "Change the circled picture." : 'Смени оградената картинка.'));
     }
     api.sfx(correct ? 'correct' : 'soften');
   };
@@ -129,20 +130,20 @@ export function RhythmEngine({
   const complete = !answer.includes(null);
   const instruction = playing
     ? playing === 'example'
-      ? 'Следи кой свири!'
-      : 'Твоята мелодия…'
+      ? (english ? "Watch who's playing!" : 'Следи кой свири!')
+      : (english ? "Your tune..." : 'Твоята мелодия…')
     : solved
-      ? 'Браво! Мелодиите са еднакви!'
+      ? (english ? "The melodies are the same!" : 'Браво! Мелодиите са еднакви!')
       : !heard
         ? sound
-          ? 'Чуй как свирят Лиси и Пип.'
-          : 'Виж кой е на ред.'
+          ? (english ? "Listen to Lissy and Pip play." : 'Чуй как свирят Лиси и Пип.')
+          : (english ? "Look who's next." : 'Виж кой е на ред.')
         : message ||
           (selected < 0
-            ? 'Докосни грешната картинка.'
+            ? (english ? "Touch the wrong picture." : 'Докосни грешната картинка.')
             : complete && !remix
-              ? 'Провери или смени картинка.'
-              : `Кой е на място ${selected + 1}?`);
+              ? (english ? "Check or change a picture." : 'Провери или смени картинка.')
+              : (english ? `Who is in spot ${selected + 1}?` : `Кой е на място ${selected + 1}?`));
 
   function choose(beat: Beat) {
     if (selected < 0 || busy.current || solved || !heard) return;
@@ -159,7 +160,7 @@ export function RhythmEngine({
     setAnswer(updated);
     const empty = updated.indexOf(null);
     if (empty >= 0) setSelected(empty);
-    setMessage(empty < 0 ? (sound ? 'Чуй и провери!' : 'Виж и провери!') : '');
+    setMessage(empty < 0 ? (sound ? (english ? "Listen and check!" : 'Чуй и провери!') : (english ? "Look and check!" : 'Виж и провери!')) : '');
   }
   return (
     <div className={s.stage}>
@@ -170,7 +171,7 @@ export function RhythmEngine({
           </span>
           <div className={s.lead}>
             <strong>
-              {remix ? 'Открий разликата' : 'Повтори песента'} · {round + 1}/
+              {remix ? (english ? "Find the Difference" : 'Открий разликата') : (english ? "Play it back" : 'Повтори песента')} · {round + 1}/
               {params.rounds.length}
             </strong>
             <button
@@ -179,7 +180,7 @@ export function RhythmEngine({
               disabled={!!playing}
               onClick={() => play('example')}
             >
-              <span aria-hidden="true">▶</span> {sound ? 'Чуй примера' : 'Виж примера'}
+              <span aria-hidden="true">▶</span> {sound ? (english ? "Play example" : 'Чуй примера') : (english ? "See an example" : 'Виж примера')}
             </button>
           </div>
           <span key={`pip-${step}`} data-live={live === 'bell'}>
@@ -189,7 +190,7 @@ export function RhythmEngine({
         <div
           className={s.score}
           role="group"
-          aria-label="Примерен ритъм"
+          aria-label={(english ? "Example rhythm" : "Примерен ритъм")}
           data-long={target.length > 5}
         >
           {target.map((beat, i) => {
@@ -198,7 +199,7 @@ export function RhythmEngine({
               <span
                 key={i}
                 role="img"
-                aria-label={`Удар ${i + 1}: ${reveal || active ? LABEL[beat] : 'скрит'}`}
+                aria-label={(english ? `Beat ${i + 1}: ${reveal || active ? LABEL[beat] : (english ? "hidden" : 'скрит')}` : `Удар ${i + 1}: ${reveal || active ? LABEL[beat] : 'скрит'}`)}
                 data-live={active}
               >
                 {reveal || active ? <Player beat={beat} /> : '♪'}
@@ -216,7 +217,7 @@ export function RhythmEngine({
               hints.current++;
             }}
           >
-            Покажи картинките
+            {english ? "Show the pictures" : "Покажи картинките"}
           </button>
         ) : (
           <div className={s.legend}>
@@ -237,7 +238,7 @@ export function RhythmEngine({
           className={s.slots}
           role="group"
           data-long={target.length > 5}
-          aria-label="Твоят ритъм"
+          aria-label={(english ? "Your rhythm" : "Твоят ритъм")}
         >
           {answer.map((beat, i) => (
             <button
@@ -245,7 +246,7 @@ export function RhythmEngine({
               key={i}
               data-live={playing === 'answer' && step === i}
               aria-pressed={selected === i && !solved}
-              aria-label={`Място ${i + 1}: ${beat ? LABEL[beat] : 'празно'}`}
+              aria-label={(english ? `Place ${i + 1}: ${beat ? LABEL[beat] : (english ? "empty" : 'празно')}` : `Място ${i + 1}: ${beat ? LABEL[beat] : 'празно'}`)}
               disabled={!!playing || solved || !heard}
               onClick={() => {
                 setSelected(i);
@@ -277,15 +278,15 @@ export function RhythmEngine({
             disabled={!!playing || !heard || !complete}
             onClick={() => play('answer')}
           >
-            {sound ? 'Чуй моя ритъм' : 'Виж моя ритъм'}
+            {sound ? (english ? "Play mine" : 'Чуй моя ритъм') : (english ? "Show mine" : 'Виж моя ритъм')}
           </button>
           {solved ? (
             <button type="button" disabled={!!playing} onClick={next}>
-              {round + 1 === params.rounds.length ? 'Готово!' : 'Следващ ритъм'}
+              {round + 1 === params.rounds.length ? (english ? "Done!" : 'Готово!') : (english ? "Next rhythm" : 'Следващ ритъм')}
             </button>
           ) : (
             <button type="button" disabled={!!playing || !heard || !complete} onClick={check}>
-              Провери
+              {english ? "Check" : "Провери"}
             </button>
           )}
         </div>

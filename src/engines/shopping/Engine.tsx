@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
 import { assetLabel } from '@/i18n';
@@ -32,13 +33,13 @@ export function ShoppingEngine({
     if (locked.current || (params.rememberList && !listHidden)) return;
     attempts.current++;
     if (!orderMatches(order, basket)) {
-      setMessage('Сравни кошницата със списъка.');
+      setMessage((english ? "Compare the basket with the list." : 'Сравни кошницата със списъка.'));
       api.sfx('soften');
       return;
     }
     locked.current = true;
     setReady(true);
-    setMessage('Всичко е точно!');
+    setMessage((english ? "It's all right!" : 'Всичко е точно!'));
     api.sfx('correct');
     timer.current = setTimeout(() => {
       if (round + 1 === params.orders.length) {
@@ -63,23 +64,23 @@ export function ShoppingEngine({
   return (
     <div className={s.shop} data-studying={params.rememberList && !listHidden}>
       <span className={s.eyebrow}>
-        МАЛКИЯТ ПАЗАР · {round + 1} / {params.orders.length}
+        {english ? "THE SMALL MARKET ·" : "МАЛКИЯТ ПАЗАР ·"} {round + 1} / {params.orders.length}
       </span>
       <h2>{order.title}</h2>
       <p>
         {params.rememberList
-          ? 'Запомни какво и колко ти трябва.'
-          : 'Напълни кошницата по списъка.'}
+          ? (english ? "Remember what you need and how much you need." : 'Запомни какво и колко ти трябва.')
+          : (english ? "Put the items on the list in your basket." : 'Напълни кошницата по списъка.')}
       </p>
       {(!params.rememberList || !listHidden) && (
-        <div className={s.list} aria-label="Списък за пазаруване">
+        <div className={s.list} aria-label={(english ? "Shopping list" : "Списък за пазаруване")}>
           {order.items.map((item) => (
             <div key={item.asset} className={s.listItem}>
               <Asset id={item.asset} size={48} />
               <strong>
                 {item.count} × {assetLabel(item.asset)}
               </strong>
-              <span aria-label={`${item.count} броя`}>
+              <span aria-label={(english ? `${item.count} items` : `${item.count} броя`)}>
                 {Array.from({ length: item.count }, (_, i) => (
                   <i key={i} />
                 ))}
@@ -97,15 +98,15 @@ export function ShoppingEngine({
             setListHidden(!listHidden);
           }}
         >
-          {listHidden ? 'Покажи списъка отново' : 'Запомних — скрий списъка'}
+          {listHidden ? (english ? "Show the list again" : 'Покажи списъка отново') : (english ? "I got it. Hide the list." : 'Запомних — скрий списъка')}
         </button>
       )}
-      <div className={s.shelf} role="group" aria-label="Продукти на пазара">
+      <div className={s.shelf} role="group" aria-label={(english ? "Products on the market" : "Продукти на пазара")}>
         {params.shelf.map((asset) => (
           <button
             key={asset}
             type="button"
-            aria-label={`Добави ${assetLabel(asset)}`}
+            aria-label={(english ? `Add ${assetLabel(asset)}` : `Добави ${assetLabel(asset)}`)}
             disabled={ready || (params.rememberList && !listHidden) || basket.length >= 18}
             onClick={() => {
               setBasket((items) => [...items, asset]);
@@ -117,16 +118,16 @@ export function ShoppingEngine({
           </button>
         ))}
       </div>
-      <div className={s.basket} data-ready={ready} role="group" aria-label="Твоята кошница">
+      <div className={s.basket} data-ready={ready} role="group" aria-label={(english ? "Your basket." : "Твоята кошница")}>
         {basket.length === 0 ? (
-          <span>Твоята кошница е тук</span>
+          <span>{english ? "Your basket is here." : "Твоята кошница е тук"}</span>
         ) : (
           [...new Set(basket)].map((asset) => (
             <button
               type="button"
               key={asset}
               disabled={ready}
-              aria-label={`Върни ${assetLabel(asset)}`}
+              aria-label={(english ? `Return ${assetLabel(asset)}` : `Върни ${assetLabel(asset)}`)}
               onClick={() => {
                 setBasket((items) => {
                   const index = items.indexOf(asset);
@@ -142,7 +143,7 @@ export function ShoppingEngine({
         )}
       </div>
       <p className={s.message} role="status">
-        {message || 'Докосни продукт, за да го върнеш.'}
+        {message || (english ? "Touch a product to get it back." : 'Докосни продукт, за да го върнеш.')}
       </p>
       <button
         className={s.checkout}
@@ -150,7 +151,7 @@ export function ShoppingEngine({
         disabled={ready || !basket.length || (params.rememberList && !listHidden)}
         onClick={checkout}
       >
-        {ready ? '✓ Кошницата е готова' : 'Провери кошницата'}
+        {ready ? (english ? "The basket is ready" : '✓ Кошницата е готова') : (english ? "Check the basket." : 'Провери кошницата')}
       </button>
     </div>
   );

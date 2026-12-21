@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
 import { Button } from '@/design-system';
@@ -14,10 +15,10 @@ import s from './Engine.module.css';
 
 const ARROW: Record<Direction, string> = { up: '↑', right: '→', down: '↓', left: '←' };
 const LABEL: Record<Direction, string> = {
-  up: 'Нагоре',
-  right: 'Надясно',
-  down: 'Надолу',
-  left: 'Наляво',
+  up: (english ? "Up" : 'Нагоре'),
+  right: (english ? "Right" : 'Надясно'),
+  down: (english ? "Down" : 'Надолу'),
+  left: (english ? "Left" : 'Наляво'),
 };
 
 export function RouteProgramEngine({
@@ -34,7 +35,7 @@ export function RouteProgramEngine({
   const [frame, setFrame] = useState(0);
   const [running, setRunning] = useState(false);
   const [solved, setSolved] = useState(false);
-  const [message, setMessage] = useState('Подреди стрелките.');
+  const [message, setMessage] = useState((english ? "Arrange the arrows." : 'Подреди стрелките.'));
   const [hint, setHint] = useState<Direction[] | null>(null);
   const attempts = useRef(0);
   const hints = useRef(0);
@@ -56,13 +57,13 @@ export function RouteProgramEngine({
       setSolved(playback.success);
       if (playback.success) {
         api.sfx('correct');
-        setMessage('Влакчето пристигна! Маршрутът ти работи.');
+        setMessage((english ? "The train has arrived, your route is working." : 'Влакчето пристигна! Маршрутът ти работи.'));
       } else {
         api.sfx('soften');
         setMessage(
           playback.blockedAt >= 0
-            ? `На стъпка ${playback.blockedAt + 1} няма път. Смени стрелката.`
-            : 'Провери гарата и спирката.',
+            ? (english ? `There's no way to move ${playback.blockedAt + 1}.` : `На стъпка ${playback.blockedAt + 1} няма път. Смени стрелката.`)
+            : (english ? "Check the stop and the station." : 'Провери гарата и спирката.'),
         );
       }
     }, 650);
@@ -75,7 +76,7 @@ export function RouteProgramEngine({
     setCommands(next);
     setPlayback(null);
     setFrame(0);
-    setMessage('Пусни влакчето.');
+    setMessage((english ? "Start the train." : 'Пусни влакчето.'));
   };
   const nextMission = () => {
     if (!solved || finished.current) return;
@@ -99,24 +100,24 @@ export function RouteProgramEngine({
       setFrame(0);
       setSolved(false);
       setHint(null);
-      setMessage('Нова гара! Подреди маршрут за влакчето.');
+      setMessage((english ? "New train station, set up a route for the train." : 'Нова гара! Подреди маршрут за влакчето.'));
     }
   };
 
   return (
     <div className={`${shared.stage} ${s.stage}`} data-long={commands.length > 5}>
       <p className={s.heading}>
-        Маршрут {missionIndex + 1} от {params.missions.length}
+        {english ? "Route" : "Маршрут"} {missionIndex + 1} {english ? "of" : "от"} {params.missions.length}
       </p>
       <p className={s.legend}>
-        ⚑ Гара · ▧ Преграда
-        {mission.stop !== undefined ? ' · Първо ★' : ''}
+        {english ? "⚑ Station · ▧ Barrier" : "⚑ Гара · ▧ Преграда"}
+        {mission.stop !== undefined ? (english ? " · ★ first" : ' · Първо ★') : ''}
       </p>
       <div
         className={s.board}
         style={{ gridTemplateColumns: `repeat(${mission.size}, 1fr)` }}
         role="img"
-        aria-label={`Карта ${mission.size} на ${mission.size}. Влакче: ред ${Math.floor(cell / mission.size) + 1}, колона ${(cell % mission.size) + 1}.`}
+        aria-label={(english ? `Map ${mission.size} of ${mission.size}. Train: row ${Math.floor(cell / mission.size) + 1}, column ${(cell % mission.size) + 1}.` : `Карта ${mission.size} на ${mission.size}. Влакче: ред ${Math.floor(cell / mission.size) + 1}, колона ${(cell % mission.size) + 1}.`)}
       >
         {Array.from({ length: mission.size ** 2 }, (_, i) => (
           <div
@@ -142,13 +143,13 @@ export function RouteProgramEngine({
         ))}
       </div>
       <details className={s.mapText} onToggle={() => setEditing(false)}>
-        <summary>Карта с думи</summary>
+        <summary>{english ? "Map description" : "Карта с думи"}</summary>
         {Array.from({ length: mission.size }, (_, row) => (
           <p key={row}>
-            Ред {row + 1}:{' '}
+            {english ? "Row" : "Ред"} {row + 1}:{' '}
             {Array.from({ length: mission.size }, (_, col) => {
               const i = row * mission.size + col;
-              return `${col + 1} — ${i === mission.start ? 'начало' : i === mission.goal ? 'гара' : i === mission.stop ? 'звезда' : mission.blocks.includes(i) ? 'препятствие' : 'свободно'}`;
+              return `${col + 1} — ${i === mission.start ? (english ? "Start" : 'начало') : i === mission.goal ? (english ? "Train station" : 'гара') : i === mission.stop ? (english ? "star" : 'звезда') : mission.blocks.includes(i) ? (english ? "obstacle" : 'препятствие') : (english ? "Free" : 'свободно')}`;
             }).join('; ')}
           </p>
         ))}
@@ -156,14 +157,14 @@ export function RouteProgramEngine({
       <div
         data-editing={editing && !running && !solved}
         className={s.commands}
-        aria-label="Твоите команди"
+        aria-label={(english ? "Your commands." : "Твоите команди")}
       >
-        {!commands.length && <span>Стрелките ще се подредят тук.</span>}
+        {!commands.length && <span>{english ? "The arrows will line up here." : "Стрелките ще се подредят тук."}</span>}
         {commands.length > 5 && !running && !solved && (
           <button
             className={s.edit}
             type="button"
-            aria-label={editing ? 'Към картата' : 'Промени стъпка'}
+            aria-label={editing ? (english ? "To the map" : 'Към картата') : (english ? "Change Step" : 'Промени стъпка')}
             aria-expanded={editing}
             onClick={() => setEditing(!editing)}
           >
@@ -185,7 +186,7 @@ export function RouteProgramEngine({
             type="button"
             disabled={running || solved}
             data-active={running && frame === i + 1}
-            aria-label={`Стъпка ${i + 1}: ${LABEL[dir]}. Натисни за премахване.`}
+            aria-label={(english ? `Step ${i + 1}: ${LABEL[dir]}. Press to remove.` : `Стъпка ${i + 1}: ${LABEL[dir]}. Натисни за премахване.`)}
             onClick={() => edit(commands.filter((_, index) => i !== index))}
           >
             <small>{i + 1}</small>
@@ -214,7 +215,7 @@ export function RouteProgramEngine({
       )}
       <p className={s.message} role="status">
         {commands.length >= params.maxCommands && !running && !solved && !playback
-          ? 'За нова стрелка махни една от старите.'
+          ? (english ? "For a new arrow, remove one of the old ones." : 'За нова стрелка махни една от старите.')
           : message}
       </p>
       {!solved && (
@@ -226,17 +227,17 @@ export function RouteProgramEngine({
               setPlayback(runRoute(mission, commands));
               setFrame(0);
               setRunning(true);
-              setMessage('Следваме твоите стрелки…');
+              setMessage((english ? "We follow your arrows..." : 'Следваме твоите стрелки…'));
             }}
           >
-            Пусни влакчето
+            {english ? "Go!" : "Пусни влакчето"}
           </Button>
           <Button
             variant="quiet"
             disabled={running || solved || !commands.length}
             onClick={() => edit(commands.slice(0, -1))}
           >
-            Върни стрелка
+            {english ? "Undo" : "Върни стрелка"}
           </Button>
           <Button
             variant="quiet"
@@ -246,21 +247,21 @@ export function RouteProgramEngine({
               setHint(routeSolution(mission));
             }}
           >
-            Покажи пример
+            {english ? "Show me" : "Покажи пример"}
           </Button>
         </div>
       )}
       {hint && !solved && (
         <p
           className={s.hint}
-          aria-label={`Пример: ${hint.map((dir) => LABEL[dir]).join(', ')}`}
+          aria-label={(english ? `Example: ${hint.map((dir) => LABEL[dir]).join(', ')}` : `Пример: ${hint.map((dir) => LABEL[dir]).join(', ')}`)}
         >
-          Пример: {hint.map((dir) => ARROW[dir]).join(' ')}
+          {english ? "Example:" : "Пример:"} {hint.map((dir) => ARROW[dir]).join(' ')}
         </p>
       )}
       {solved && (
         <Button variant="primary" onClick={nextMission}>
-          {missionIndex + 1 === params.missions.length ? 'Готово!' : 'Към следващата гара'}
+          {missionIndex + 1 === params.missions.length ? (english ? "Done!" : 'Готово!') : (english ? "To the next station" : 'Към следващата гара')}
         </Button>
       )}
     </div>

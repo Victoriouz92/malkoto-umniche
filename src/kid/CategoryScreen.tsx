@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { stages, stageMap, availableStage } from '@/core/adaptive/stages';
 import { useMenuMusic } from './GameMusic';
 import { mixGames } from '@/content/variety';
@@ -28,48 +29,48 @@ import s from './kid.module.css';
 
 const PLAY_TYPES: Record<string, string> = {
   ...styleNames,
-  puzzle: 'Пъзели',
-  memory: 'Двойки',
-  matching: 'Свързване',
-  sorting: 'Групиране',
-  coloring: 'Оцветяване',
-  counting: 'Броене',
-  pattern: 'Редици',
-  'odd-one-out': 'Открий различното',
-  compare: 'Сравняване',
-  sequencing: 'Подреждане',
-  maze: 'Лабиринти',
-  math: 'Смятане',
-  letters: 'Открий буквата',
-  drawing: 'Рисуване',
-  'sound-match': 'Звуци',
-  'spot-difference': 'Търсене',
-  tracing: 'Следвай линията',
-  'connect-dots': 'Свържи точките',
-  'shape-builder': 'Строене',
-  words: 'Думи',
-  'semantic-choice': 'Познай',
-  shopping: 'Пазаруване',
-  'road-builder': 'Построй път',
-  'route-program': 'Програмирай маршрут',
-  rhythm: 'Запомни и създай ритъм',
-  'adventure:turn': 'Завърти картината',
-  'adventure:glow': 'Светулки',
-  'adventure:balance': 'Везна',
-  'adventure:post': 'Буквена поща',
-  'adventure:bloom': 'Калейдоскоп',
-  'adventure:mirror': 'Огледало',
-  'adventure:safari': 'Фото сафари',
-  'adventure:ride': 'Точна спирка',
-  'adventure:share': 'Пикник',
-  garden: 'Отглеждане',
-  'discovery:match': 'Същата картинка',
-  'discovery:recall': 'Спомни си картинката',
-  'discovery:group': 'Намери семейството',
-  'memory:missing': 'Липсваща картинка',
-  'memory:sequence': 'Редица по памет',
-  'memory:reverse': 'Обратен ред',
-  'letters:initial': 'Първи звук',
+  puzzle: (english ? "Puzzles" : 'Пъзели'),
+  memory: (english ? "Pairs" : 'Двойки'),
+  matching: (english ? "Connect" : 'Свързване'),
+  sorting: (english ? "Group" : 'Групиране'),
+  coloring: (english ? "Colouring" : 'Оцветяване'),
+  counting: (english ? "Count" : 'Броене'),
+  pattern: (english ? "Patterns" : 'Редици'),
+  'odd-one-out': (english ? "Odd one out" : 'Открий различното'),
+  compare: (english ? "Comparison" : 'Сравняване'),
+  sequencing: (english ? "Arrange" : 'Подреждане'),
+  maze: (english ? "Mazes" : 'Лабиринти'),
+  math: (english ? "Math" : 'Смятане'),
+  letters: (english ? "Find the letter" : 'Открий буквата'),
+  drawing: (english ? "Drawing" : 'Рисуване'),
+  'sound-match': (english ? "Sounds" : 'Звуци'),
+  'spot-difference': (english ? "Search" : 'Търсене'),
+  tracing: (english ? "Trace" : 'Следвай линията'),
+  'connect-dots': (english ? "Connect the dots" : 'Свържи точките'),
+  'shape-builder': (english ? "Construction" : 'Строене'),
+  words: (english ? "Words" : 'Думи'),
+  'semantic-choice': (english ? "Guess what?" : 'Познай'),
+  shopping: (english ? "Shopping" : 'Пазаруване'),
+  'road-builder': (english ? "Build a path" : 'Построй път'),
+  'route-program': (english ? "Program a route" : 'Програмирай маршрут'),
+  rhythm: (english ? "Rhythm" : 'Запомни и създай ритъм'),
+  'adventure:turn': (english ? "Rotate" : 'Завърти картината'),
+  'adventure:glow': (english ? "Fireflies" : 'Светулки'),
+  'adventure:balance': (english ? "Scales" : 'Везна'),
+  'adventure:post': (english ? "Letter mail" : 'Буквена поща'),
+  'adventure:bloom': (english ? "Kaleidoscope" : 'Калейдоскоп'),
+  'adventure:mirror': (english ? "Mirror" : 'Огледало'),
+  'adventure:safari': (english ? "Photo safari" : 'Фото сафари'),
+  'adventure:ride': (english ? "Accurate stop" : 'Точна спирка'),
+  'adventure:share': (english ? "Picnic" : 'Пикник'),
+  garden: (english ? "Growing" : 'Отглеждане'),
+  'discovery:match': (english ? "Same picture." : 'Същата картинка'),
+  'discovery:recall': (english ? "Remember the picture." : 'Спомни си картинката'),
+  'discovery:group': (english ? "Find the family." : 'Намери семейството'),
+  'memory:missing': (english ? "Missing image" : 'Липсваща картинка'),
+  'memory:sequence': (english ? "Memory sequence" : 'Редица по памет'),
+  'memory:reverse': (english ? "Reversal" : 'Обратен ред'),
+  'letters:initial': (english ? "First sound" : 'Първи звук'),
 };
 
 function playType(activity: Activity): string {
@@ -169,11 +170,11 @@ function CategoryContent({ category }: { category: Category }) {
       >
         <Cluster between className={s.catalogueNav}>
           <Button variant="quiet" onClick={() => void navigate('/kid')}>
-            ← Всички светове
+            {english ? "← All worlds" : "← Всички светове"}
           </Button>
           <button type="button" className={s.miniBrand} onClick={() => void navigate('/')}>
             <img src="/icons/icon-192.webp" alt="" />
-            Малкото Умниче
+            {english ? "Little Whiz" : "Малкото Умниче"}
           </button>
         </Cluster>
         <header className={s.worldHero} data-category={category}>
@@ -187,11 +188,11 @@ function CategoryContent({ category }: { category: Category }) {
             <h1>{t(`cat.${category}`)}</h1>
             <p>{CATEGORY_IDENTITY[category].purpose}</p>
             <div className={s.worldFacts}>
-              <span>За {ageLabel(selectedAge, selectedAge)}</span>
+              <span>{english ? "Age" : "За"} {ageLabel(selectedAge, selectedAge)}</span>
               <span>
-                {fitting.length} {fitting.length === 1 ? 'игра' : 'игри'}
+                {fitting.length} {fitting.length === 1 ? (english ? "game" : 'игра') : (english ? "games" : 'игри')}
               </span>
-              {completed > 0 && <span>✓ {completed} открити</span>}
+              {completed > 0 && <span>✓ {completed} {english ? "found" : "открити"}</span>}
             </div>
           </div>
         </header>
@@ -214,8 +215,8 @@ function CategoryContent({ category }: { category: Category }) {
             ))}
           </div>
         ) : null}
-        <div className={s.playFilters} role="group" aria-label="Степен на трудност">
-          {['Всички степени', ...stages].map((label, i) =>
+        <div className={s.playFilters} role="group" aria-label={(english ? "Difficulty" : "Степен на трудност")}>
+          {[(english ? "All levels" : 'Всички степени'), ...stages].map((label, i) =>
             i > 0 && !fitting.some((g) => levels.get(g.id) === i - 1) ? null : (
               <button
                 type="button"
@@ -235,15 +236,15 @@ function CategoryContent({ category }: { category: Category }) {
         </div>
         <div className={s.catalogueToolbar}>
           <div>
-            <h2>С какво ти се играе?</h2>
-            {suggested !== undefined && <p>★ Предлагаме ти „{stages[suggested]}“.</p>}
+            <h2>{english ? "What shall we play?" : "С какво ти се играе?"}</h2>
+            {suggested !== undefined && <p>{english ? "★ Try “" : "★ Предлагаме ти „"}{stages[suggested]}{english ? "”" : "“"}.</p>}
           </div>
           <span className={s.catalogueCount}>
-            {visible.length} {visible.length === 1 ? 'игра' : 'игри'}
+            {visible.length} {visible.length === 1 ? (english ? "game" : 'игра') : (english ? "games" : 'игри')}
           </span>
         </div>
         {kinds.length > 1 && (
-          <div className={s.playFilters} role="group" aria-label="Вид игра">
+          <div className={s.playFilters} role="group" aria-label={(english ? "Game type" : "Вид игра")}>
             {['all', ...kinds].map((engine) => (
               <button
                 type="button"
@@ -254,7 +255,7 @@ function CategoryContent({ category }: { category: Category }) {
                   setLimit(PAGE_SIZE);
                 }}
               >
-                {engine === 'all' ? 'Всички' : PLAY_TYPES[engine]}
+                {engine === 'all' ? (english ? "All" : 'Всички') : PLAY_TYPES[engine]}
               </button>
             ))}
           </div>
@@ -292,9 +293,9 @@ function CategoryContent({ category }: { category: Category }) {
         {visible.length === 0 && <p className={s.emptyCategory}>{t('kid.category.empty')}</p>}
         <footer className={s.worldFooter}>
           <img src="/icons/icon-192.webp" alt="" />
-          <p>Всяко дете открива света със своето темпо.</p>
+          <p>{english ? "Every child discovers the world at its pace." : "Всяко дете открива света със своето темпо."}</p>
           <Button variant="quiet" onClick={() => void navigate('/kid')}>
-            Към друг свят →
+            {english ? "More worlds →" : "Към друг свят →"}
           </Button>
         </footer>
       </Stack>
@@ -324,7 +325,7 @@ function ActivityCard({
         <span className={s.gameCardMeta}>
           <span>{ageLabel(activity.ageMin, activity.ageMax)}</span>
           <span>{stages[level]}</span>
-          <span className={s.gameCardPlay} aria-label={played > 0 ? 'Вече изиграна' : 'Играй'}>
+          <span className={s.gameCardPlay} aria-label={played > 0 ? (english ? "Already played." : 'Вече изиграна') : (english ? "Play" : 'Играй')}>
             {played > 0 ? '✓' : '↗'}
           </span>
         </span>

@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import { playStyle } from '@/content/playStyle';
 import { Asset } from '@/assets/Asset';
@@ -62,17 +63,17 @@ export function WordsEngine({
       <p role="status">
         {retry
           ? spell
-            ? 'Потърси друга буква.'
-            : 'Потърси друга сричка.'
+            ? (english ? "Look for another letter." : 'Потърси друга буква.')
+            : (english ? "Try another part." : 'Потърси друга сричка.')
           : spell
-            ? 'Подреди буквите. Докосни картинката за подсказка.'
+            ? (english ? "Put the letters together, touch the picture for a clue." : 'Подреди буквите. Докосни картинката за подсказка.')
             : t('words.instruction')}
       </p>
       {spell ? (
         <button
           type="button"
           className={c.listen}
-          aria-label="Подсказка за думата"
+          aria-label={(english ? "Word hint" : "Подсказка за думата")}
           aria-pressed={peek}
           onClick={() => {
             if (!peek) hints.current++;

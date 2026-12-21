@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import { Button, Card, Cluster, Stack } from '@/design-system';
 import { activeProfile, useApp } from '@/core/store/app';
@@ -44,7 +45,7 @@ export function VoiceTab() {
       })
       .catch(() => {
         if (active)
-          setError('Записите не могат да се отворят. Проверете съхранението в браузъра.');
+          setError((english ? "Records cannot be opened. Check storage in the browser." : 'Записите не могат да се отворят. Проверете съхранението в браузъра.'));
       });
     return () => {
       active = false;
@@ -86,7 +87,7 @@ export function VoiceTab() {
             })
             .catch(() => {
               if (mounted.current)
-                setError('Записът не можа да се запази. Освободете място и опитайте отново.');
+                setError((english ? "The recording could not be saved. Clear space and try again." : 'Записът не можа да се запази. Освободете място и опитайте отново.'));
             });
         setRecording(null);
       });
@@ -111,7 +112,7 @@ export function VoiceTab() {
     try {
       await playPraise(profile.id, phraseId);
     } catch {
-      setError('Записът не може да се пусне. Опитайте да го запишете отново.');
+      setError((english ? "This recording could not be played. Try recording again." : 'Записът не може да се пусне. Опитайте да го запишете отново.'));
     }
   };
 
@@ -133,7 +134,7 @@ export function VoiceTab() {
           <p className={s.muted}>{t('parent.voice.optional')}</p>
           <p className={s.muted}>{t('parent.voice.privacy')}</p>
           <p className={s.muted}>
-            Всеки запис е до 10 секунди. Напускането на раздела спира микрофона и прослушването.
+            {english ? "Record up to 10 seconds. Leaving this tab stops recording and playback." : "Всеки запис е до 10 секунди. Напускането на раздела спира микрофона и прослушването."}
           </p>
           {error ? (
             <p className={s.danger} role="alert">
@@ -191,7 +192,7 @@ export function VoiceTab() {
                             });
                           })
                           .catch(() =>
-                            setError('Записът не можа да се изтрие. Опитайте отново.'),
+                            setError((english ? "The recording could not be deleted. Try again." : 'Записът не можа да се изтрие. Опитайте отново.')),
                           )
                       }
                     >

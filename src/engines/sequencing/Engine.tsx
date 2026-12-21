@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { playStyle } from '@/content/playStyle';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '@/design-system';
@@ -12,10 +13,10 @@ import s from '../shared/engine.module.css';
 import q from './Engine.module.css';
 
 const PROMPT: Record<SequencingParams['kind'], string> = {
-  story: 'Подреди по ред',
-  'size-asc': 'От най-малкото към най-голямото',
-  'size-desc': 'От най-голямото към най-малкото',
-  number: 'Подреди числата',
+  story: (english ? "Line up" : 'Подреди по ред'),
+  'size-asc': (english ? "From the smallest to the largest" : 'От най-малкото към най-голямото'),
+  'size-desc': (english ? "From largest to smallest" : 'От най-голямото към най-малкото'),
+  number: (english ? "Arrange the numbers" : 'Подреди числата'),
 };
 
 /**
@@ -103,7 +104,7 @@ export function SequencingEngine({
     return (
       <section className={s.stage}>
         <h2 className={s.prompt}>{PROMPT[params.kind]}</h2>
-        <p>Докосни две фигури, за да разменят местата си.</p>
+        <p>{english ? "Touch two figures to swap places." : "Докосни две фигури, за да разменят местата си."}</p>
         <div className={q.stairs}>
           {order.map((rank, index) => {
             const token = params.items[rank]!;
@@ -112,7 +113,7 @@ export function SequencingEngine({
                 key={index}
                 type="button"
                 aria-pressed={selected === index}
-                aria-label={tokenLabel(token) + ' · място ' + (index + 1)}
+                aria-label={tokenLabel(token) + (english ? " · Place " : ' · място ') + (index + 1)}
                 onClick={() => {
                   if (selected === null) {
                     select(index);

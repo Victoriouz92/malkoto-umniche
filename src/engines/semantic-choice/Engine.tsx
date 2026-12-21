@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
 import { assetLabel } from '@/i18n';
@@ -104,7 +105,7 @@ export function SemanticChoiceEngine({
         {answered ? round.explanation : '\u00a0'}
       </p>
       <Button variant="primary" onClick={nextRound} disabled={!answered}>
-        {roundIndex === params.rounds.length - 1 ? 'Готово!' : 'Следваща задача'}
+        {roundIndex === params.rounds.length - 1 ? (english ? "Done!" : 'Готово!') : (english ? "Next problem" : 'Следваща задача')}
       </Button>
     </div>
   );

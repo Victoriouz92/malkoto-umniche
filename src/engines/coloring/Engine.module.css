@@ -167,7 +167,7 @@
   margin-right: 0.6rem;
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .palette {
     padding: 2px;
     gap: 7px;
@@ -243,7 +243,7 @@
   }
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .palette {
     gap: 6px;
     padding: 0;
@@ -322,5 +322,17 @@
   }
   :global(.playful-game) div:has(> .canvas + details[open]) .actions {
     gap: 4px;
+  }
+}
+
+.palette + .actions {
+  display: grid;
+  width: min(100%, 24rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 48rem) and (min-height: 531px) {
+  .canvas {
+    max-width: max(170px, calc(100dvh - 478px));
   }
 }

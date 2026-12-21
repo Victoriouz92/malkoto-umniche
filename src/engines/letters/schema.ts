@@ -1,12 +1,15 @@
+import { english } from '../../i18n/language';
 import { z } from 'zod';
 import type { EngineSchema } from '../types';
 
 /** Българската азбука — 30 букви. */
 export const ALPHABET = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ'.split('');
 
-const letter = z.string().refine((v) => ALPHABET.includes(v), {
-  message: 'непозната буква за българската азбука',
-});
+const letter = z
+  .string()
+  .refine((v) => ALPHABET.includes(v) || (english && /^[A-Z]$/.test(v)), {
+    message: 'непозната буква за българската азбука',
+  });
 
 /**
  * „Намери буквата“ (m049) и „С какво започва“ (m051).

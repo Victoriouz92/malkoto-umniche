@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { studios, stamp } from './studio';
 import { useEffect, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
@@ -168,7 +169,7 @@ export function DrawingEngine({
             {studio.tool}
           </button>
           <button type="button" aria-pressed={!special} onClick={() => setSpecial(false)}>
-            Молив
+            {english ? "Pencil" : "Молив"}
           </button>
         </div>
       )}
@@ -212,7 +213,7 @@ export function DrawingEngine({
           onPointerUp={end}
           onPointerCancel={end}
           role="img"
-          aria-label="Рисувай със стрелките и интервал"
+          aria-label={(english ? "Draw with arrows and space" : "Рисувай със стрелките и интервал")}
         />
         <span
           className={d.cursor}
@@ -246,7 +247,7 @@ export function DrawingEngine({
           <button
             key={w}
             type="button"
-            aria-label={`дебелина ${w}`}
+            aria-label={(english ? `thickness ${w}` : `дебелина ${w}`)}
             aria-pressed={width === w}
             className={cx(d.width, width === w && d.widthOn)}
             onClick={() => setWidth(w)}

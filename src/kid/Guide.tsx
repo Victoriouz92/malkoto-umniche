@@ -1,3 +1,5 @@
+import { translatePrompt } from '@/i18n/boards';
+import { english } from '@/i18n/language';
 import { useApp } from '@/core/store/app';
 import { say, stopSpeech } from '@/core/audio/localVoice';
 import { lowerMusic } from '@/core/audio/music';
@@ -33,7 +35,8 @@ export function Guide({
   const [example, setExample] = useState('');
   const [failed, setFailed] = useState(false);
   const key = lesson(game);
-  const [text = 'Виж примера', ...steps] = lessons[key as keyof typeof lessons];
+  const [text = english ? 'See an example' : 'Виж примера', ...steps] =
+    lessons[key as keyof typeof lessons].map(translatePrompt);
   const [question, setQuestion] = useState<{ clip: string; text: string }>();
   const local = useApp((st) => st.settings.localVoice);
   const stop = () => {
@@ -43,7 +46,10 @@ export function Guide({
   function speak(clip: string, line: string) {
     stop();
     if (!sound) return;
-    if (local) say(line, () => recording(clip));
+    if (english) {
+      setFailed(false);
+      if (local !== false) say(line, () => setFailed(true));
+    } else if (local) say(line, () => recording(clip));
     else recording(clip);
   }
   function recording(clip: string) {
@@ -77,7 +83,7 @@ export function Guide({
       <button
         className={s.help}
         data-prompt={prompt}
-        aria-label="Покажи как се играе"
+        aria-label={english ? 'Show how to play' : 'Покажи как се играе'}
         onClick={() => {
           const prompt = document.querySelector<HTMLElement>('.playful-game [data-question]');
           const q = prompt?.dataset.question
@@ -97,7 +103,7 @@ export function Guide({
       <dialog
         ref={dialog}
         className={s.modal}
-        aria-label="Как се играе"
+        aria-label={english ? 'How to play' : 'Как се играе'}
         onClose={() => {
           stop();
           const target = document.querySelector<HTMLElement>(
@@ -112,7 +118,13 @@ export function Guide({
         <p>{question?.text ?? text}</p>
         {example && (
           <div className={s.example}>
-            <img src={example} alt="Пример от играта" width="74" height="74" /> 👆
+            <img
+              src={example}
+              alt={english ? 'Example of the game' : 'Пример от играта'}
+              width="74"
+              height="74"
+            />{' '}
+            👆
           </div>
         )}
         {!question && !example && (
@@ -124,14 +136,20 @@ export function Guide({
             ))}
           </div>
         )}
-        {failed && <p>Звукът не тръгна. Виж примера.</p>}
+        {failed && (
+          <p>
+            {english
+              ? 'No local voice. Follow the picture instead.'
+              : 'Звукът не тръгна. Виж примера.'}
+          </p>
+        )}
         <div className={s.actions}>
-          {sound && (
+          {sound && (!english || local !== false) && (
             <button onClick={() => speak(question?.clip ?? key, question?.text ?? text)}>
-              Чуй пак
+              {english ? 'Listen again' : 'Чуй пак'}
             </button>
           )}
-          <button onClick={() => dialog.current?.close()}>Играй</button>
+          <button onClick={() => dialog.current?.close()}>{english ? 'Play' : 'Играй'}</button>
         </div>
       </dialog>
       <audio

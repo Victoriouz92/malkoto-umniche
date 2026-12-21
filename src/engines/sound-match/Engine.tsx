@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playStyle } from '@/content/playStyle';
 import { Asset } from '@/assets/Asset';
@@ -186,13 +187,13 @@ export function SoundMatchEngine({
         </svg>
       </button>
 
-      <p className={m.hint}>{radio ? 'Кой звучи по радиото?' : t('action.listen')}</p>
+      <p className={m.hint}>{radio ? (english ? "Who's on the radio?" : 'Кой звучи по радиото?') : t('action.listen')}</p>
 
       {radio ? (
         <div className={m.radio}>
           <button
             type="button"
-            aria-label="Смени станцията"
+            aria-label={(english ? "Change the station" : "Смени станцията")}
             onClick={() => setStation((station + 1) % choices.length)}
             disabled={!!answered}
           >
@@ -203,7 +204,7 @@ export function SoundMatchEngine({
             <span>{choices.map((_, i) => (i === station ? '●' : '○')).join(' ')}</span>
           </div>
           <button type="button" onClick={() => pick(choices[station]!)} disabled={!!answered}>
-            Това е!
+            {english ? "That’s right!" : "Това е!"}
           </button>
         </div>
       ) : (

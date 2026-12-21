@@ -83,7 +83,7 @@
   filter: none;
 }
 
-@media (max-width: 48rem), (max-height: 48rem) {
+@media (max-width: 48rem), (max-height: 72rem) {
   .columns {
     gap: clamp(24px, 11vw, 72px);
   }

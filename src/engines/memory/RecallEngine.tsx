@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Asset } from '@/assets/Asset';
 import { assetLabel } from '@/i18n';
@@ -55,13 +56,13 @@ export function RecallEngine({
     attempts.current++;
     if (asset !== expected[answers.length]) {
       api.sfx('soften');
-      setMessage('Погледни пак и опитай.');
+      setMessage((english ? "Look again and try." : 'Погледни пак и опитай.'));
       return;
     }
     correct.current++;
     const next = [...answers, asset];
     setAnswers(next);
-    setMessage('Точно така!');
+    setMessage((english ? "That's right!" : 'Точно така!'));
     api.sfx('correct');
     if (next.length !== expected.length) return;
     locked.current = true;
@@ -90,25 +91,25 @@ export function RecallEngine({
   return (
     <div className={s.stage}>
       <span className={s.badge}>
-        Предизвикателство {task + 1} от {rounds}
+        {english ? "Challenge" : "Предизвикателство"} {task + 1} {english ? "from" : "от"} {rounds}
       </span>
       <h2>
         {params.mode === 'missing'
-          ? 'Кой се скри?'
+          ? (english ? "Who's hiding?" : 'Кой се скри?')
           : params.mode === 'reverse'
-            ? 'Отзад напред!'
-            : 'Запомни редицата'}
+            ? (english ? "Back to front!" : 'Отзад напред!')
+            : (english ? "Remember the sequence." : 'Запомни редицата')}
       </h2>
       <p>
         {studying
-          ? 'Разгледай спокойно. Натисни „Запомних“, когато си готов.'
+          ? (english ? "Tap Ready when you’ve memorized the pictures." : 'Разгледай спокойно. Натисни „Запомних“, когато си готов.')
           : params.mode === 'missing'
-            ? 'Една картинка изчезна. Коя беше тя?'
+            ? (english ? "A picture is missing." : 'Една картинка изчезна. Коя беше тя?')
             : params.mode === 'reverse'
-              ? 'Посочи картинките от последната към първата.'
-              : 'Посочи картинките в същия ред.'}
+              ? (english ? "Point out the pictures from the last one to the first." : 'Посочи картинките от последната към първата.')
+              : (english ? "Tap the pictures in the same order." : 'Посочи картинките в същия ред.')}
       </p>
-      <div className={s.row} aria-label={studying ? 'Картинки за запомняне' : 'Скрита задача'}>
+      <div className={s.row} aria-label={studying ? (english ? "Images to Remember" : 'Картинки за запомняне') : (english ? "Hidden task" : 'Скрита задача')}>
         {model.sequence.map((asset, i) => {
           const visible =
             studying || solved || (params.mode === 'missing' && i !== model.missing);
@@ -118,7 +119,7 @@ export function RecallEngine({
               {visible ? (
                 <Asset id={asset} size={64} />
               ) : (
-                <span aria-label="Скрита картинка">?</span>
+                <span aria-label={(english ? "Hidden Picture" : "Скрита картинка")}>?</span>
               )}
             </div>
           );
@@ -133,12 +134,12 @@ export function RecallEngine({
             setMessage('');
           }}
         >
-          Запомних →
+          {english ? "Ready →" : "Запомних →"}
         </button>
       ) : (
         <>
           {params.mode !== 'missing' && (
-            <div className={s.row} aria-label="Твоят отговор">
+            <div className={s.row} aria-label={(english ? "Your answer." : "Твоят отговор")}>
               {expected.map((_, i) => (
                 <div className={s.answer} key={i}>
                   {answers[i] ? <Asset id={answers[i]} size={48} /> : i + 1}
@@ -146,7 +147,7 @@ export function RecallEngine({
               ))}
             </div>
           )}
-          <div className={s.row} role="group" aria-label="Избери картинка">
+          <div className={s.row} role="group" aria-label={(english ? "Choose a picture" : "Избери картинка")}>
             {model.choices.map((asset) => (
               <button
                 className={s.choice}
@@ -171,7 +172,7 @@ export function RecallEngine({
               setMessage('');
             }}
           >
-            Покажи отново
+            {english ? "Show again" : "Покажи отново"}
           </button>
         </>
       )}

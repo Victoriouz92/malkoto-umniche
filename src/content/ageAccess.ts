@@ -1,3 +1,4 @@
+import { english } from '@/i18n/language';
 import type { Activity } from '@/content/schema/activity';
 import type { ChildProfile, ContentFilter } from '@/core/store/types';
 
@@ -28,5 +29,5 @@ export function matchesContentFilter(activity: Activity, filter: ContentFilter):
 }
 
 export function ageLabel(ageMin: number, ageMax: number): string {
-  return ageMin === ageMax ? `${ageMin} г.` : `${ageMin}–${ageMax} г.`;
+  return ageMin === ageMax ? (english ? `${ageMin}` : `${ageMin} г.`) : (english ? `${ageMin}–${ageMax}` : `${ageMin}–${ageMax} г.`);
 }
