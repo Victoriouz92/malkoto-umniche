@@ -150,14 +150,14 @@ export function KidHome() {
         </div>
         {categories.length === 0 ? <p>{t('kid.category.empty')}</p> : null}
 
-        <Cluster center gap={4}>
+        <div className={s.homeActions}>
           <Button variant="primary" size="kid" onClick={() => void navigate('/next')}>
             ✨ Какво да играя?
           </Button>
           <Button variant="soft" size="kid" onClick={() => void navigate('/stickers')}>
             {t('kid.stickers.title')} · {profile.stickers.length}
           </Button>
-        </Cluster>
+        </div>
 
         <Cluster center>
           <HoldButton

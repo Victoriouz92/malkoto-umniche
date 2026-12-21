@@ -1,7 +1,4 @@
-.launch,
-.row,
-.answers,
-.house form {
+.answers {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
@@ -90,7 +87,7 @@
 .map button {
   display: flex;
   align-items: center;
-  width: 90%;
+
   text-align: left;
   background: none;
   box-shadow: none;
@@ -103,7 +100,8 @@
   text-align: right;
 }
 .map img {
-  width: 53%;
+  width: 50%;
+  flex: none;
   min-height: 88px;
   aspect-ratio: 1.36;
   object-fit: cover;
@@ -116,9 +114,12 @@
   color: var(--c-ink);
   border-radius: 1.4rem;
   z-index: 1;
-  margin-inline: -7%;
-  padding: 0.55rem 0.85rem;
-  max-width: 54%;
+  margin-left: -10%;
+  padding: 0.55rem 0.5rem;
+  flex: none;
+  width: 60%;
+  text-align: center;
+  text-wrap: balance;
   line-height: 1.15;
   font-size: clamp(1rem, 4vw, 1.35rem);
 }
@@ -154,13 +155,84 @@
   background: var(--c-bg);
 }
 .house input {
-  width: 9rem;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
   background: var(--c-surface-2);
   color: var(--c-ink);
 }
-.row {
+
+.launch,
+.row,
+.house form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 0.7rem;
+  width: 100%;
 }
+.launch {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.launch:empty {
+  display: none;
+}
+.row[data-options='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.launch button,
+.house .row button,
+.house form button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.25rem;
+  min-width: 0;
+  min-height: 52px;
+  line-height: 1.2;
+  font-size: clamp(1rem, 4.35vw, 1.125rem);
+}
+.house .row button,
+.house form button {
+  overflow-wrap: normal;
+}
+.house .row button[aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 0 3px var(--c-primary-strong),
+    0 4px var(--c-border);
+}
+.row button span,
+.launch button span {
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+.house > button {
+  width: 100%;
+}
+.stop:nth-of-type(odd) button:not(.secret) span {
+  margin-left: 0;
+  margin-right: -10%;
+}
+@media (max-width: 32rem) {
+  .launch button,
+  .house .row[data-options='3'] button {
+    flex-direction: column;
+    gap: 0.22rem;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 22rem) {
+  .house .row button {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+}
+
 .garden {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -173,7 +245,7 @@
   font-size: clamp(1rem, 4vw, 1.75rem);
 }
 .house .mission {
-  width: 95%;
+  width: 100%;
   font-size: 1.25rem;
 }
 .house .mission:nth-child(even) {
@@ -346,9 +418,7 @@
   position: relative;
   width: calc(100% - 52px);
 }
-.stop:nth-of-type(odd) button:not(.secret) {
-  width: 90%;
-}
+
 .map .secret {
   position: absolute;
   top: 30%;

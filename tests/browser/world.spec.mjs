@@ -156,3 +156,31 @@ test('map shows per-age count and secrets and the category agrees', async ({ pag
   await dialog.getByRole('button', { name: /Замъкът на числата.*17 за 4 г.*68 общо/ }).click();
   await expect(page.getByText('17 игри', { exact: true }).first()).toBeVisible();
 });
+
+test('wardrobe choices stay aligned across screen sizes', async ({ page }) => {
+  await seed(page, { age: 4 });
+  await page.goto('/#/kid');
+  await page.getByRole('button', { name: '🐾 Рони' }).click();
+  const groups = page.getByRole('dialog').getByRole('group');
+  await expect(groups).toHaveCount(4);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 390, 430, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const aligned = await groups.evaluateAll((rows) =>
+      rows.every((row) => {
+        const buttons = [...row.querySelectorAll('button')];
+        return (
+          buttons.length >= 2 &&
+          buttons.every(
+            (button) =>
+              Math.abs(button.offsetWidth - buttons[0].offsetWidth) <= 1 &&
+              button.offsetHeight === buttons[0].offsetHeight &&
+              button.offsetHeight >= 48 &&
+              button.scrollWidth <= button.clientWidth + 1,
+          )
+        );
+      }),
+    );
+    expect(aligned, 'wardrobe at ' + width).toBe(true);
+  }
+});

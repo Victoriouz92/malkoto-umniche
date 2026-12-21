@@ -91,9 +91,21 @@ export function World({
   return (
     <>
       <div className={s.launch}>
-        {categories.length > 0 && <button onClick={() => open('map')}>🗺️ Карта</button>}
-        {mascot && <button onClick={() => open('home')}>🐾 {friend.name}</button>}
-        {unrestricted && <button onClick={() => open('play')}>🌱 Мисии</button>}
+        {categories.length > 0 && (
+          <button onClick={() => open('map')}>
+            <span>🗺️</span> Карта
+          </button>
+        )}
+        {mascot && (
+          <button onClick={() => open('home')}>
+            <span>🐾</span> {friend.name}
+          </button>
+        )}
+        {unrestricted && (
+          <button onClick={() => open('play')}>
+            <span>🌱</span> Мисии
+          </button>
+        )}
       </div>
       <dialog
         onClose={() => {
@@ -292,7 +304,15 @@ export function World({
               <button disabled={!name.trim()}>Запази име</button>
             </form>
             {(['coat', 'hat', 'room', 'decor'] as const).map((key) => (
-              <div key={key} className={s.row}>
+              <div
+                key={key}
+                className={s.row}
+                role="group"
+                data-options={choices[key].length}
+                aria-label={
+                  { coat: 'Дрешка', hat: 'Шапка', room: 'Място', decor: 'Украса' }[key]
+                }
+              >
                 {choices[key].map((label, i) => (
                   <button
                     key={label}
@@ -302,13 +322,15 @@ export function World({
                       playEffect('tap');
                     }}
                   >
-                    {key === 'coat'
-                      ? ['🟢', '🔴', '🟣', '🟠'][i]
-                      : key === 'hat'
-                        ? ['🐼', '🎀', '👑', '🧢'][i]
-                        : key === 'decor'
-                          ? decor[i]
-                          : ['🌷', '☁️', '🏮'][i]}{' '}
+                    <span aria-hidden="true">
+                      {key === 'coat'
+                        ? ['🟢', '🔴', '🟣', '🟠'][i]
+                        : key === 'hat'
+                          ? ['🐼', '🎀', '👑', '🧢'][i]
+                          : key === 'decor'
+                            ? decor[i] || '✖'
+                            : ['🌷', '☁️', '🏮'][i]}
+                    </span>
                     {label}
                   </button>
                 ))}

@@ -1,4 +1,4 @@
-import { Card, Cluster, Stack } from '@/design-system';
+import { Card, Stack } from '@/design-system';
 import { useApp, activeProfile } from '@/core/store/app';
 import type { Skill } from '@/content/schema/constants';
 import { skillLabel, t, tp } from '@/i18n';
@@ -101,7 +101,7 @@ export function StatsTab() {
           </Stack>
         </Card>
       ) : null}
-      <Cluster gap={3}>
+      <div className={s.stats}>
         <div className={s.stat}>
           <span className={s.statValue}>{minutes(todayMs)}</span>
           <span className={s.statLabel}>{t('parent.stats.today')} (мин)</span>
@@ -118,7 +118,7 @@ export function StatsTab() {
           <span className={s.statValue}>{profile.stickers.length}</span>
           <span className={s.statLabel}>{t('parent.stats.stickers')}</span>
         </div>
-      </Cluster>
+      </div>
 
       <Card variant="flat">
         <Stack gap={3}>

@@ -43,25 +43,30 @@
 }
 
 .tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: var(--sp-2);
-  overflow-x: auto;
   padding-block: var(--sp-2);
   margin-bottom: var(--sp-4);
   border-bottom: 2px solid var(--c-border);
-  scrollbar-width: thin;
 }
 
+@media (max-width: 30rem) {
+  .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .tab {
-  flex: none;
+  min-width: 0;
   min-height: var(--tap-min);
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) 0.25rem;
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   color: var(--c-ink-soft);
   border-radius: var(--r-lg) var(--r-lg) 0 0;
   border-bottom: 3px solid transparent;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .tabOn {
@@ -119,7 +124,20 @@
 
 /* ── Статистика ────────────────────────────────────────────────── */
 
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--sp-3);
+}
+@media (max-width: 46rem) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .stat {
+  text-align: center;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
