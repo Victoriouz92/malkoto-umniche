@@ -128,6 +128,7 @@ function ActivityScreen() {
       activity,
       ACTIVITIES.filter(
         (candidate) =>
+          (soundOn || !candidate.a11y.requiresAudio) &&
           (!guided || candidate.difficulty <= activity.difficulty) &&
           matchesContentFilter(candidate, filter) &&
           isActivityAllowed(candidate, { min: allowedMin, max: allowedMax }),
@@ -136,7 +137,7 @@ function ActivityScreen() {
       pass,
       history?.recentGames,
     );
-  }, [activity, allowedMin, allowedMax, filter, history, pass, guided]);
+  }, [activity, allowedMin, allowedMax, filter, history, pass, guided,soundOn]);
   const totalRounds = bonus ? 2 : 1;
   const roundActivity = round === 2 && bonus && !result ? bonus : activity;
   const roundVariant = pass;
@@ -156,6 +157,12 @@ function ActivityScreen() {
 
   const [helpNeeded, setHelpNeeded] = useState(false);
   const errors = useRef(0);
+  // A quiet invitation to ask for help, never a timed failure.
+  useEffect(()=>{
+    if(result||pendingRound||!roundActivity)return;
+    const timer=window.setTimeout(()=>{if(!document.hidden)setHelpNeeded(true)},35000);
+    return ()=>window.clearTimeout(timer);
+  },[roundActivity,result,pendingRound,attempt,progress]);
   const guidedApi = useMemo(
     () => ({
       ...api,

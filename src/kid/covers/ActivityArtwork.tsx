@@ -15,6 +15,7 @@ export function ActivityArtwork({ activity, index }: { activity: Activity; index
   const cover = describeCover(activity, index);
   const style = playStyle(activity);
   const coverHint = style ? {
+    magnet:'Включи магнита',mailbox:'Изпрати картинката',torch:'Освети спомена',
     remix:'Намери грешния звук',
     pond:'Прескочи до буквата',wheel:'Цветовете се сменят сами',radio:'Настрой радиото',outline:'Посочи място, после форма',
     lantern: 'Кой е под прожектора?', crew: 'Събери всички от един вид',

@@ -208,6 +208,13 @@ export async function solveGame(page, activity, variant, evidence) {
           }
           break;
         }
+        const magnet=game.getByRole('button',{name:/Включи магнита/});
+        if(await magnet.count()){
+          await activate(magnet);
+          await wrong(button(p.grid.find(c=>c!==p.target)).first());
+          for(const target of await button(p.target).all()){await activate(magnet);await activate(target)}
+          break;
+        }
         const other = p.grid.find((letter) => letter !== p.target);
         if (other) await wrong(button(other).first());
         if (await game.getByText('Скочи на листото с', { exact: false }).count()) {
@@ -376,9 +383,10 @@ export async function solveGame(page, activity, variant, evidence) {
           await activate(button(right ? 'Вдясно' : 'Вляво'));
         } else {
           await wrong(button(label(round.choices.find((item) => item !== round.answer))));
-          if (await button('Сервирай').count()) await activate(button('Сервирай'));
+          const submit=game.getByRole('button',{name:/^(Изпрати|Провери|Сервирай)$/});
+          if(await submit.count())await activate(submit);
           await activate(button(label(round.answer)));
-          if (await button('Сервирай').count()) await activate(button('Сервирай'));
+          if(await submit.count())await activate(submit);
         }
         await activate(game.getByRole('button', { name: /^(Продължи|Готово)$/ }));
       }

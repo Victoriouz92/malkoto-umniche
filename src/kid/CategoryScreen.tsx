@@ -1,4 +1,4 @@
-import { stages, stageMap, suggestedStage } from '@/core/adaptive/stages';
+import { stages, stageMap, availableStage } from '@/core/adaptive/stages';
 import { useMenuMusic } from './GameMusic';
 import { mixGames } from '@/content/variety';
 import { playStyle, styleNames } from '@/content/playStyle';
@@ -112,18 +112,30 @@ function CategoryContent({ category }: { category: Category }) {
     { length: range.max - range.min + 1 },
     (_, index) => range.min + index,
   );
-  const defaultAge = profile && ages.includes(profile.age) ? profile.age : range.min;
+  const availableAges = ages.filter((a) =>
+    list.some(
+      (g) => isActivityAllowed(g, { min: a, max: a }) && matchesContentFilter(g, filter),
+    ),
+  );
+  const defaultAge =
+    profile && availableAges.includes(profile.age)
+      ? profile.age
+      : (availableAges[0] ?? range.min);
   const selectedAge = age !== null && ages.includes(age) ? age : defaultAge;
   const fitting = list.filter(
     (activity) =>
       isActivityAllowed(activity, { min: selectedAge, max: selectedAge }) &&
       matchesContentFilter(activity, filter),
   );
-  const levels = stageMap(
-    list.filter((g) => g.ageMin <= selectedAge && g.ageMax >= selectedAge),
-    selectedAge,
+  const levels = useMemo(
+    () =>
+      stageMap(
+        list.filter((g) => g.ageMin <= selectedAge && g.ageMax >= selectedAge),
+        selectedAge,
+      ),
+    [list, selectedAge],
   );
-  const suggested = suggestedStage(profile, fitting);
+  const suggested = availableStage(profile, fitting, levels);
   const pool = stage < 0 ? fitting : fitting.filter((g) => levels.get(g.id) === stage);
   const kinds = [...new Set(pool.map(playType))];
   const selectedKind = kinds.includes(kind) ? kind : 'all';
@@ -185,7 +197,7 @@ function CategoryContent({ category }: { category: Category }) {
         </header>
         {ages.length > 1 ? (
           <div className={s.playFilters} role="group" aria-label={t('kid.category.age')}>
-            {ages.map((value) => (
+            {availableAges.map((value) => (
               <button
                 key={value}
                 type="button"
@@ -224,7 +236,7 @@ function CategoryContent({ category }: { category: Category }) {
         <div className={s.catalogueToolbar}>
           <div>
             <h2>С какво ти се играе?</h2>
-            <p>★ Предлагаме ти „{stages[suggested]}“.</p>
+            {suggested !== undefined && <p>★ Предлагаме ти „{stages[suggested]}“.</p>}
           </div>
           <span className={s.catalogueCount}>
             {visible.length} {visible.length === 1 ? 'игра' : 'игри'}

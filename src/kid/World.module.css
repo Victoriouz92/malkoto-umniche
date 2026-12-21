@@ -97,13 +97,14 @@
   padding: 0;
   margin: 0.35rem 0;
 }
-.map button:nth-of-type(even) {
+.stop:nth-of-type(odd) button:not(.secret) {
   margin-left: auto;
   flex-direction: row-reverse;
   text-align: right;
 }
 .map img {
   width: 53%;
+  min-height: 88px;
   aspect-ratio: 1.36;
   object-fit: cover;
   border-radius: 44% 56% 61% 39% / 49% 34% 66% 51%;
@@ -214,4 +215,201 @@
   left: 8%;
   font-size: 2rem;
   pointer-events: none;
+}
+
+.map small {
+  display: block;
+  font-size: 0.86rem;
+  margin-top: 0.25rem;
+  color: var(--c-secondary-ink);
+}
+.quest {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  align-items: center;
+  text-align: center;
+  padding: 0.65rem;
+  gap: 0.6rem;
+}
+.quest h2 {
+  font-size: clamp(1.08rem, 4vw, 1.45rem);
+  line-height: 1.15;
+  outline: none;
+}
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.prompt .picture {
+  font-size: clamp(1.55rem, 7vw, 2.4rem);
+}
+.quest .answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 0.6rem;
+}
+.quest .answers button {
+  padding: 0.35rem;
+  min-width: 0;
+  font-size: clamp(1.6rem, 6vw, 2.25rem);
+  min-height: 64px;
+}
+.quest button[data-icon] {
+  font-size: 1.06rem;
+}
+.quest button[data-icon]::before {
+  content: attr(data-icon);
+  display: block;
+  font-size: 1.4rem;
+}
+.quest .answers .hear {
+  justify-self: center;
+  min-height: 46px;
+  min-width: 62px;
+  font-size: 1.2rem;
+  background: var(--c-surface);
+}
+.quest p:empty {
+  display: none;
+}
+.quest .back {
+  font-size: 1rem;
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .world:has(.quest) {
+    max-height: 99dvh;
+  }
+  .world:has(.quest) header {
+    padding: 0 0.8rem;
+    font-size: 1rem;
+  }
+  .quest {
+    grid-template-columns: 39% 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 0.25rem 0.6rem;
+    padding: 0.45rem;
+  }
+  .prompt {
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 1/3;
+    gap: 0.25rem;
+  }
+  .quest h2,
+  .quest section {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 1rem;
+  }
+  .quest .answers {
+    grid-column: 2;
+    grid-row: 2;
+    gap: 0.35rem;
+  }
+  .quest .answers button {
+    min-height: 52px;
+    font-size: 1.35rem;
+  }
+  .quest .answers button[data-icon] {
+    font-size: 1rem;
+    line-height: 1.1;
+  }
+  .quest .back {
+    grid-column: 1;
+    grid-row: 3;
+    padding: 0.25rem 0.45rem;
+    font-size: 0.9rem;
+  }
+  .quest p[role] {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .quest section {
+    grid-row: 1/4;
+    line-height: 1.25;
+  }
+  .quest section h2 {
+    margin-bottom: 0.4rem;
+  }
+}
+
+.map {
+  padding: 3rem 1rem 1rem;
+}
+.stop {
+  position: relative;
+}
+.map button:not(.secret) {
+  position: relative;
+  width: calc(100% - 52px);
+}
+.stop:nth-of-type(odd) button:not(.secret) {
+  width: 90%;
+}
+.map .secret {
+  position: absolute;
+  top: 30%;
+  right: -2%;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  transform: translateY(-28%);
+  font-size: 1.75rem;
+  background: var(--c-surface);
+  z-index: 2;
+}
+.map .secret[aria-pressed='true'] {
+  background: var(--friend-sand);
+}
+.clouds {
+  position: absolute;
+  top: 0.2rem;
+  left: 8%;
+  white-space: nowrap;
+  font-size: 1.65rem;
+}
+.treasure {
+  position: relative;
+  border-radius: 1rem;
+  padding: 0.7rem;
+  background: var(--c-bg);
+  text-align: center;
+  font-weight: 900;
+}
+.window button.decor {
+  margin: 0;
+  pointer-events: auto;
+  height: 52px;
+  width: 52px;
+  font-size: 2rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .world[data-still='false'] .ripples {
+    animation: river 4s linear infinite;
+  }
+  .world[data-still='false'] .clouds {
+    animation: sail 12s ease-in-out infinite alternate;
+  }
+  .world[data-still='false'] .secret:not([aria-pressed='true']) {
+    animation: peek 3s ease-in-out infinite;
+  }
+}
+@keyframes sail {
+  to {
+    transform: translateX(20%);
+  }
+}
+@keyframes river {
+  to {
+    stroke-dashoffset: -98;
+  }
+}
+@keyframes peek {
+  50% {
+    rotate: 12deg;
+  }
 }

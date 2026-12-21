@@ -33,6 +33,8 @@ export function DiscoveryEngine({
   const locate = style === 'locate';
   const position = (index + variant + round.answer.length) % 2;
   const garage = style === 'garage';
+  const post = style === 'mailbox';
+  const torch = style === 'torch';
   const kitchen = style === 'serve';
   const letters = category === 'letters';
   const habitat =
@@ -88,27 +90,36 @@ export function DiscoveryEngine({
       className={s.scene}
       data-mode={params.mode}
       data-place={category}
+      data-tool={style}
       data-theme={theme}
     >
-      <h2 data-question={phase==='choose'&&round.clue?index:undefined} ref={heading} tabIndex={-1}>
+      <h2
+        data-question={!post && !torch && phase === 'choose' && round.clue ? index : undefined}
+        ref={heading}
+        tabIndex={-1}
+      >
         {phase === 'found'
           ? t('discovery.found', { item: assetLabel(round.answer) })
-          : locate
-            ? phase === 'look'
-              ? 'Запомни къде е.'
-              : 'Къде се скри?'
-            : phase === 'look'
-              ? t('discovery.look')
-              : recall
-                ? t('discovery.remember')
-                : (round.clue ??
-                  (garage
-                    ? 'Кой да потегли?'
-                    : kitchen
-                      ? 'Сложи същото в чинията.'
-                      : letters
-                        ? 'Коя картинка е за буквата?'
-                        : 'Намери приятеля.'))}
+          : post
+            ? 'Избери картинка и я изпрати.'
+            : torch && phase === 'choose'
+              ? 'Освети картинката и я провери.'
+              : locate
+                ? phase === 'look'
+                  ? 'Запомни къде е.'
+                  : 'Къде се скри?'
+                : phase === 'look'
+                  ? t('discovery.look')
+                  : recall
+                    ? t('discovery.remember')
+                    : (round.clue ??
+                      (garage
+                        ? 'Кой да потегли?'
+                        : kitchen
+                          ? 'Сложи същото в чинията.'
+                          : letters
+                            ? 'Коя картинка е за буквата?'
+                            : 'Намери приятеля.'))}
       </h2>
       {locate && phase !== 'found' ? (
         <div className={s.doors}>
@@ -221,11 +232,11 @@ export function DiscoveryEngine({
                     key={item}
                     className={s.choice}
                     type="button"
-                    data-guide={item===round.answer||undefined}
+                    data-guide={item === round.answer || undefined}
                     aria-label={assetLabel(item)}
-                    aria-pressed={kitchen ? picked === item : undefined}
+                    aria-pressed={kitchen || post || torch ? picked === item : undefined}
                     onClick={() => {
-                      if (kitchen) {
+                      if (kitchen || post || torch) {
                         setPicked(item);
                         setWrong(false);
                         api.sfx('pick');
@@ -236,15 +247,21 @@ export function DiscoveryEngine({
                   </button>
                 ))}
               </div>
-              {kitchen && (
+              {(kitchen || post || torch) && (
                 <button
                   type="button"
                   className={s.plate}
                   disabled={!picked}
                   onClick={() => choose(picked)}
-                  aria-label="Сервирай"
+                  aria-label={post ? 'Изпрати' : torch ? 'Провери' : 'Сервирай'}
                 >
-                  {picked ? <Asset id={picked} size={54} /> : <span>＋</span>} Сервирай
+                  {post ? (
+                    '📮 Изпрати'
+                  ) : torch ? (
+                    '🔦 Провери'
+                  ) : (
+                    <>{picked ? <Asset id={picked} size={54} /> : <span>＋</span>} Сервирай</>
+                  )}
                 </button>
               )}
             </>

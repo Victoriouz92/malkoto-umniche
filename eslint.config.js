@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dev-dist', 'node_modules', 'public/icons'] },
+  { ignores: ['dist', 'dev-dist', 'outputs', 'node_modules', 'public/icons'] },
 
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommendedTypeChecked],

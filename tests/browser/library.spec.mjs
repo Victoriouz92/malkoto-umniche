@@ -251,7 +251,7 @@ test('first memory game can reveal the picture again and finish by keyboard', as
     });
   }
   await continueGame.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Кой беше тук?', exact: true })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Освети картинката и я провери.', exact: true })).toBeFocused();
   await page.getByRole('button', { name: 'Покажи пак' }).press('Enter');
   await expect(page.getByRole('heading', { name: 'Виж кой е тук.' })).toBeFocused();
   for (const round of game.params.rounds) {
@@ -260,6 +260,7 @@ test('first memory game can reveal the picture again and finish by keyboard', as
       .locator('.playful-game section button')
       .nth(round.choices.indexOf(round.answer))
       .press('Enter');
+    await page.getByRole('button',{name:'Провери',exact:true}).press('Enter');
     await expect(page.getByRole('heading', { name: /^Откри:/ })).toBeVisible();
     await page.getByRole('button', { name: /^(Продължи|Готово)$/ }).press('Enter');
   }

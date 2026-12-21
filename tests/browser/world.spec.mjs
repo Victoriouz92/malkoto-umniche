@@ -101,3 +101,58 @@ test('family missions respect sound and parent limits', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Здравей, Мими!' })).toBeAttached();
   await expect(page.getByRole('button', { name: 'Карта' })).toHaveCount(0);
 });
+
+for (const age of [2, 3, 4, 5, 6]) {
+  test('all mission controls fit before scrolling at age ' + age, async ({ page }) => {
+    test.setTimeout(150000);
+    await seed(page, { age });
+    await page.goto('/#/kid');
+    await page.getByRole('button', { name: 'Мисии' }).click();
+    const d = page.getByRole('dialog', { name: 'Приключения' });
+    for (const [width, height] of [
+      [320, 568],
+      [568, 320],
+      [390, 844],
+      [844, 390],
+      [768, 1024],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (let i = 1; i <= 8; i++) {
+        await d.locator('button').nth(i).click();
+        await expect(d.locator('[data-answer]')).toHaveCount(2);
+        await expect
+          .poll(
+            () =>
+              d.evaluate((dialog) => {
+                const top = dialog.querySelector('header').getBoundingClientRect().bottom;
+                const bottom = dialog.getBoundingClientRect().bottom;
+                return (
+                  dialog.scrollHeight <= dialog.clientHeight + 1 &&
+                  dialog.scrollWidth <= dialog.clientWidth + 1 &&
+                  [...dialog.querySelectorAll('h2,button')]
+                    .filter((el) => !el.closest('header'))
+                    .every((el) => {
+                      const r = el.getBoundingClientRect();
+                      return r.top >= top - 1 && r.bottom <= bottom + 1;
+                    })
+                );
+              }),
+            { message: age + ' years, mission ' + i + ' at ' + width },
+          )
+          .toBe(true);
+        await d.getByRole('button', { name: 'Към градината' }).click();
+      }
+    }
+  });
+}
+test('map shows per-age count and secrets and the category agrees', async ({ page }) => {
+  await seed(page, { age: 4, ageOverride: { min: 2, max: 6 } });
+  await page.goto('/#/kid');
+  await page.getByRole('button', { name: 'Карта' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Приключения' });
+  for (const secret of await dialog.getByRole('button', { name: /Горски приятел/ }).all())
+    await secret.click();
+  await expect(dialog.getByText('Откри всички приятели!')).toBeVisible();
+  await dialog.getByRole('button', { name: /Замъкът на числата.*17 за 4 г.*68 общо/ }).click();
+  await expect(page.getByText('17 игри', { exact: true }).first()).toBeVisible();
+});

@@ -55,10 +55,15 @@ export function StatsTab() {
 
   const rated = Object.entries(profile.skillRatings) as [Skill, number][];
   const sorted = [...rated].sort((a, b) => b[1] - a[1]);
-  const strongest = sorted.slice(0, 3);
-  const weakest = [...sorted].reverse().slice(0, 3);
-
-  const week = profile.practice?.filter((p) => Date.now() - p.at < 7 * 86400000) ?? [];
+  const split = Math.min(3, Math.floor(sorted.length / 2));
+  const compare =
+    split > 0 &&
+    Math.round(sorted[split - 1]![1] * 100) >
+      Math.round(sorted[sorted.length - split]![1] * 100);
+  const strongest = compare ? sorted.slice(0, split) : sorted;
+  const weakest = compare ? sorted.slice(-split).reverse() : [];
+  const week =
+    profile.practice?.filter((p) => days.some((d) => d.key === dayKey(new Date(p.at)))) ?? [];
   const minutes = (ms: number) => Math.round(ms / 60_000);
 
   if (completedCount === 0 && weekMs === 0) {
@@ -76,8 +81,8 @@ export function StatsTab() {
           <Stack gap={2}>
             <strong>Последните 7 дни</strong>
             <p>Завършени игри сред последните 80 опита: {week.length}</p>
-            <p>Различни игри за седмицата: {new Set(week.map((p) => p.id)).size}</p>
-            {profile.practice.slice(0, 3).some((p) => p.skills.length && p.score < 0.6) ? (
+            <p>Различни игри сред тези опити: {new Set(week.map((p) => p.id)).size}</p>
+            {week.slice(0, 3).some((p) => p.skills.length && p.score < 0.6) ? (
               <p>
                 Опитайте отново заедно. Покажете първата стъпка и оставете детето да продължи.
               </p>
@@ -143,18 +148,20 @@ export function StatsTab() {
             <strong>{t('parent.stats.bySkill')}</strong>
 
             <Stack gap={1}>
-              <span className={s.muted}>{t('parent.stats.strongest')}</span>
+              {compare && <span className={s.muted}>{t('parent.stats.strongest')}</span>}
               {strongest.map(([skill, value]) => (
                 <SkillBar key={skill} skill={skill} value={value} />
               ))}
             </Stack>
 
-            <Stack gap={1}>
-              <span className={s.muted}>{t('parent.stats.weakest')}</span>
-              {weakest.map(([skill, value]) => (
-                <SkillBar key={skill} skill={skill} value={value} />
-              ))}
-            </Stack>
+            {compare && (
+              <Stack gap={1}>
+                <span className={s.muted}>{t('parent.stats.weakest')}</span>
+                {weakest.map(([skill, value]) => (
+                  <SkillBar key={skill} skill={skill} value={value} />
+                ))}
+              </Stack>
+            )}
           </Stack>
         </Card>
       ) : null}

@@ -1,6 +1,9 @@
 import type { Activity } from './schema/activity';
 
 export const styleNames = {
+  mailbox:'Поща за букви',
+  torch:'С фенерче',
+  magnet:'Буквен магнит',
   remix: 'Поправи ритъма',
   pond: 'Скокове по листата',
   wheel: 'Цветна въртележка',
@@ -52,6 +55,7 @@ export function playStyle(activity: Activity): keyof typeof styleNames | undefin
     case 'sequencing':
       return expedition && ageMin >= 5 ? 'swap' : undefined;
     case 'letters':
+      if(['letters-find-r','expedition-letters-5-43','letters-find-d'].includes(id)&&params.mode==='find')return 'magnet';
       if (
         id.startsWith('early-letters') &&
         ['А', 'В', 'Д', 'К', 'О', 'С'].includes(String(params.target))
@@ -79,6 +83,8 @@ export function playStyle(activity: Activity): keyof typeof styleNames | undefin
     case 'matching':
       return params.rightMode === 'silhouette' ? 'shadow' : expedition ? 'halves' : undefined;
     case 'discovery':
+      if(category==='letters'&&['garden','forest'].includes(themes[0]!)&&params.mode==='match')return 'mailbox';
+      if(category==='memory'&&themes[0]==='forest'&&params.mode==='recall')return 'torch';
       if (category === 'memory' && ['vehicles', 'food'].includes(themes[0]!)) return 'locate';
       if (category === 'vehicles') return 'garage';
       if (

@@ -33,11 +33,24 @@ export function KidHome() {
   useMenuMusic('home');
 
   const range = allowedAgeRange(profile, filter);
-  const categories = populatedCategories().map((category) => ({
-    category,
-    count: activitiesInCategory(category).filter((activity) =>
-      isActivityAllowed(activity, range) && matchesContentFilter(activity, filter)).length,
-  })).filter(({ count }) => count > 0);
+  const firstAge =
+    profile && profile.age >= range.min && profile.age <= range.max ? profile.age : range.min;
+  const categories = populatedCategories()
+    .map((category) => {
+      const allowed = activitiesInCategory(category).filter(
+        (g) => isActivityAllowed(g, range) && matchesContentFilter(g, filter),
+      );
+      const first = allowed.some((g) => isActivityAllowed(g, { min: firstAge, max: firstAge }))
+        ? firstAge
+        : Math.min(...allowed.map((g) => Math.max(range.min, g.ageMin)));
+      return {
+        category,
+        age: first,
+        total: allowed.length,
+        count: allowed.filter((g) => isActivityAllowed(g, { min: first, max: first })).length,
+      };
+    })
+    .filter((c) => c.total > 0);
 
   // Първо пускане: детето не може да си направи профил само.
   if (!profile) {
@@ -73,10 +86,18 @@ export function KidHome() {
 
       <Stack gap={6} className={s.homeContent}>
         <div className={s.homeDecor} aria-hidden="true">
-          <span><Asset id="nature.sun" size="100%" /></span>
-          <span><Asset id="nature.cloud" size="100%" /></span>
-          <span><Asset id="animal.bear" size="100%" /></span>
-          <span><Asset id="nature.flower" size="100%" /></span>
+          <span>
+            <Asset id="nature.sun" size="100%" />
+          </span>
+          <span>
+            <Asset id="nature.cloud" size="100%" />
+          </span>
+          <span>
+            <Asset id="animal.bear" size="100%" />
+          </span>
+          <span>
+            <Asset id="nature.flower" size="100%" />
+          </span>
         </div>
 
         <Cluster between>
@@ -109,13 +130,17 @@ export function KidHome() {
           </Cluster>
         ) : null}
 
-        {time.status!=='over'&&<World key={profile.id} profile={profile} categories={categories}/>}
+        {time.status !== 'over' && (
+          <World key={profile.id} profile={profile} categories={categories} />
+        )}
         <div className={s.tiles}>
-          {categories.map(({ category, count }) => (
+          {categories.map(({ category, count, age, total }) => (
             <CategoryTile
               key={category}
               category={category}
               count={count}
+              age={age}
+              total={total}
               onOpen={() => {
                 playEffect('tap');
                 void navigate(`/c/${category}`);
@@ -135,7 +160,10 @@ export function KidHome() {
         </Cluster>
 
         <Cluster center>
-          <HoldButton label={t('stop.parentUnlock')} onComplete={() => void navigate('/parent')} />
+          <HoldButton
+            label={t('stop.parentUnlock')}
+            onComplete={() => void navigate('/parent')}
+          />
         </Cluster>
       </Stack>
     </Page>
@@ -159,10 +187,14 @@ const CATEGORY_ART: Record<Category, CategoryArt> = {
 function CategoryTile({
   category,
   count,
+  age,
+  total,
   onOpen,
 }: {
   category: Category;
   count: number;
+  age: number;
+  total: number;
   onOpen: () => void;
 }) {
   const art = CATEGORY_ART[category];
@@ -203,6 +235,7 @@ function CategoryTile({
       <span className={s.tileLabel}>{t(`cat.${category}`)}</span>
       <span className={s.tileCount}>
         {count} {count === 1 ? 'игра' : 'игри'}
+        {total !== count && ` за ${age} г. · ${total} общо`}
       </span>
     </button>
   );

@@ -5,9 +5,10 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/core/store/app';
 import type { ChildProfile } from '@/core/store/types';
 import type { Category } from '@/content/schema/constants';
+import { NEUTRAL, type Pose } from '@/mascot/engine/poses';
 import { PandaRig } from '@/mascot/PandaRig';
 import { playEffect } from '@/core/audio';
-import { t } from '@/i18n';
+
 import { Missions } from './Missions';
 import s from './World.module.css';
 
@@ -26,6 +27,14 @@ const defaults = { name: 'Рони', coat: 0, hat: 0, room: 0, decor: 0 };
 const seasons = ['❄️', '🌷', '🌻', '🍂'];
 const seasonIndex = Math.floor(((new Date().getMonth() + 1) % 12) / 3);
 const season = seasons[seasonIndex];
+const greetings: Partial<Pose>[] = [
+  {},
+  { eyes: 'happy', armL: 105, armR: 110, blush: 0.8, mouth: 'grin' },
+  { eyes: 'wide', headRot: -10, armR: 140, mouth: 'o' },
+  { eyes: 'squeeze', armL: 57, headRot: 9, tail: 22, mouth: 'grin' },
+  { eyes: 'happy', blush: 1, armL: 148, armR: 42 },
+];
+const secrets = ['🐟', '🦋', '🐢', '🐿️', '🦉'];
 const decor = ['', '🪴', '🧸', '🎁'];
 const choices = {
   decor: ['Без украса', 'Цвете', 'Мече', 'Подарък'],
@@ -38,7 +47,7 @@ export function World({
   categories,
 }: {
   profile: ChildProfile;
-  categories: { category: Category; count: number }[];
+  categories: { category: Category; count: number; age: number; total: number }[];
 }) {
   const nav = useNavigate();
   const ref = useRef<HTMLDialogElement>(null);
@@ -68,6 +77,7 @@ export function World({
       'Листото кацна на нослето на ' + friend.name + '!',
     ],
   ][seasonIndex]!;
+  const [found, discover] = useState<number[]>([]);
   const [pet, setPet] = useState(0);
   const unrestricted = !filter.skills.length && !filter.themes.length && !filter.ageOverride;
   const open = (v: NonNullable<typeof view>) => {
@@ -112,6 +122,41 @@ export function World({
           <div className={s.map}>
             <svg viewBox="0 0 320 800" preserveAspectRatio="none" aria-hidden="true">
               <path
+                fill="var(--cat-animals-accent)"
+                opacity=".32"
+                d="M0 50 Q90 15 180 95T320 120V800H0Z"
+              />
+              <path
+                stroke="var(--cat-vehicles-accent)"
+                strokeLinecap="round"
+                strokeWidth="52"
+                fill="none"
+                d="M300 -15 Q95 120 165 205 T85 390 T144 565 T240 815"
+              />
+              <path
+                className={s.ripples}
+                stroke="var(--c-surface)"
+                strokeWidth="3"
+                strokeDasharray="2 12 7 28"
+                strokeLinecap="round"
+                fill="none"
+                d="M300 -15 Q95 120 165 205 T85 390 T144 565 T240 815"
+              />
+              <g transform="translate(67 375) rotate(-24)">
+                <rect width="99" height="41" rx="8" fill="var(--friend-trail)" />
+                {Array.from({ length: 8 }, (_, i) => (
+                  <rect
+                    key={i}
+                    x={i * 12 + 3}
+                    y="4"
+                    width="9"
+                    height="33"
+                    rx="2"
+                    fill="var(--friend-sand)"
+                  />
+                ))}
+              </g>
+              <path
                 d="M75 30 Q320 75 153 160 T153 320 T153 480 T153 640 T153 800"
                 stroke="var(--friend-sand)"
                 strokeWidth="26"
@@ -125,19 +170,50 @@ export function World({
                 fill="none"
               />
             </svg>
-            {categories.map(({ category, count }) => (
-              <button
-                key={category}
-                aria-label={t(('cat.' + category) as never) + ' · ' + count + ' игри'}
-                onClick={() => {
-                  close();
-                  void nav('/c/' + category);
-                }}
-              >
-                <img src={'/page-art/' + category + '-600.webp'} alt="" />
-                <span>{places[category]}</span>
-              </button>
+            <div className={s.clouds} aria-hidden="true">
+              ☁️ ☀️ ☁️
+            </div>
+            {categories.map(({ category, count, age, total }, i) => (
+              <div key={category} className={s.stop}>
+                <button
+                  key={category}
+                  aria-label={`${places[category]} · ${count} за ${age} г. · ${total} общо`}
+                  onClick={() => {
+                    close();
+                    void nav('/c/' + category);
+                  }}
+                >
+                  <img src={'/page-art/' + category + '-600.webp'} alt="" />
+                  <span>
+                    {places[category]}
+                    <small>
+                      {count} за {age} г.{total !== count && ' · ' + total + ' общо'}
+                    </small>
+                  </span>
+                </button>
+                {i % 2 === 0 && (
+                  <button
+                    className={s.secret}
+                    aria-label={'Горски приятел ' + (i / 2 + 1)}
+                    aria-pressed={found.includes(i)}
+                    onClick={() => {
+                      discover((old) => (old.includes(i) ? old : [...old, i]));
+                      playEffect('chime');
+                    }}
+                  >
+                    {found.includes(i) ? '🌟' : secrets[i / 2]}
+                  </button>
+                )}
+              </div>
             ))}
+            <p className={s.treasure} aria-live="polite">
+              {found.length === Math.ceil(categories.length / 2)
+                ? 'Откри всички приятели!'
+                : 'Потърси животинките · ' +
+                  found.length +
+                  ' / ' +
+                  Math.ceil(categories.length / 2)}
+            </p>
           </div>
         )}
         {view === 'home' && (
@@ -161,9 +237,26 @@ export function World({
                   playEffect('tap');
                 }}
               >
-                <PandaRig outfit={friend} />
+                <PandaRig
+                  outfit={friend}
+                  pose={{ ...NEUTRAL, ...greetings[pet ? 1 + ((pet - 1) % 4) : 0] }}
+                />
               </button>
-              <span className={s.decor}>{decor[friend.decor ?? 0]}</span>
+              {friend.decor ? (
+                <button
+                  className={s.decor}
+                  aria-label="Играй с украсата"
+                  onClick={() => {
+                    playEffect('chime');
+                    setPet((p) => p + 1);
+                    update(profile.id, {
+                      companion: { ...friend, decor: 1 + (friend.decor! % 3) },
+                    });
+                  }}
+                >
+                  {decor[friend.decor]}
+                </button>
+              ) : null}
               <b aria-live="polite">
                 {pet
                   ? ['Хи-хи!', 'Гуш!', 'Пак!', 'Боц!'][pet % 4]

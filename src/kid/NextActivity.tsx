@@ -1,4 +1,4 @@
-import { stageMap, suggestedStage } from '@/core/adaptive/stages';
+import { stageMap, availableStage } from '@/core/adaptive/stages';
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -37,7 +37,7 @@ export function NextActivity() {
   const { min, max } = allowedAgeRange(profile, filter);
   useSessionClock();
   const weak = useMemo(() => (profile ? weakestSkills(profile, SKILLS, 3) : []), [profile]);
-  const recommendation = useMemo(() => {
+  const selection = useMemo(() => {
     if (!profile) return null;
     const ageRange = { min, max };
     const eligible = ACTIVITIES.filter(
@@ -47,23 +47,38 @@ export function NextActivity() {
         matchesContentFilter(activity, filter),
     );
     const preferred = new Set<string>();
-    for (const category of new Set(eligible.map((g) => g.category))) {
-      const group = eligible.filter((g) => g.category === category);
-      const levels = stageMap(group, profile.age);
-      const target = suggestedStage(profile, group);
-      for (const game of group) if (levels.get(game.id) === target) preferred.add(game.id);
-    }
+    const guidedIds = new Set<string>();
+    const ages = Array.from({ length: max - min + 1 }, (_, i) => min + i).sort(
+      (a, b) => Math.abs(a - profile.age) - Math.abs(b - profile.age),
+    );
+    const seen = new Set<string>();
+    for (const age of ages)
+      for (const category of new Set(eligible.map((g) => g.category))) {
+        const fits = (g: (typeof ACTIVITIES)[number]) =>
+          g.category === category && g.ageMin <= age && g.ageMax >= age;
+        const group = eligible.filter(fits);
+        const levels = stageMap(ACTIVITIES.filter(fits), age);
+        const target = availableStage(profile, group, levels);
+        for (const game of group) {
+          if (seen.has(game.id)) continue;
+          seen.add(game.id);
+          if (levels.get(game.id) === target) preferred.add(game.id);
+          if (levels.get(game.id) === 0) guidedIds.add(game.id);
+        }
+      }
     const available = eligible.filter((g) => g.id !== excluded);
     const fresh = available.filter((g) => !profile.completed[g.id]);
     const pool = fresh.length ? fresh : available;
     const matched = pool.filter((g) => preferred.has(g.id));
-    return pickNext(matched.length ? matched : pool, profile, {
+    const game = pickNext(matched.length ? matched : pool, profile, {
       preferSkills: weak,
       ageRange,
       exclude: excluded ? [excluded] : [],
     });
+    return game ? { game, guided: guidedIds.has(game.id) } : null;
   }, [excluded, filter, max, min, profile, sound, weak]);
 
+  const recommendation = selection?.game;
   if (!profile || !recommendation)
     return (
       <Page centered>
@@ -103,15 +118,7 @@ export function NextActivity() {
             onClick={() =>
               void navigate(`/play/${recommendation.id}`, {
                 state: {
-                  guided:
-                    suggestedStage(
-                      profile,
-                      ACTIVITIES.filter(
-                        (g) =>
-                          g.category === recommendation.category &&
-                          isActivityAllowed(g, { min, max }),
-                      ),
-                    ) === 0,
+                  guided: selection.guided,
                 },
               })
             }

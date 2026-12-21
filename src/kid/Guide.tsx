@@ -30,6 +30,7 @@ export function Guide({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const player = useRef<HTMLAudioElement>(null);
+  const [example, setExample] = useState('');
   const [failed, setFailed] = useState(false);
   const key = lesson(game);
   const [text = 'Виж примера', ...steps] = lessons[key as keyof typeof lessons];
@@ -82,6 +83,10 @@ export function Guide({
           const q = prompt?.dataset.question
             ? { clip: game.id + '-' + prompt.dataset.question, text: prompt.innerText }
             : undefined;
+          const live = document.querySelector<HTMLElement>(
+            '.playful-game [data-guide="true"]:not(:disabled)',
+          );
+          setExample(live?.querySelector('img')?.src ?? '');
           setQuestion(q);
           dialog.current?.showModal();
           speak(q?.clip ?? key, q?.text ?? text);
@@ -105,7 +110,12 @@ export function Guide({
         }}
       >
         <p>{question?.text ?? text}</p>
-        {!question && (
+        {example && (
+          <div className={s.example}>
+            <img src={example} alt="Пример от играта" width="74" height="74" /> 👆
+          </div>
+        )}
+        {!question && !example && (
           <div className={s.example} aria-hidden="true">
             {steps.map((step, i) => (
               <span key={i} style={{ animationDelay: i * 0.8 + 's' }}>

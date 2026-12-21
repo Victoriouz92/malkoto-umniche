@@ -10,7 +10,7 @@
 }
 
 .scene[data-mode='recall'] {
-  border-radius: 46% 46% 1.6rem 1.6rem / 16% 16% 1.6rem 1.6rem;
+  border-radius: 2rem 2rem 1.6rem 1.6rem;
   box-shadow: inset 0 0.4rem var(--activity-accent);
 }
 
@@ -337,5 +337,45 @@ button.sign {
   }
   .scene .feedback:empty {
     display: none;
+  }
+}
+
+.scene:is([data-tool='mailbox'], [data-tool='torch']) .plate {
+  min-height: 48px;
+  height: 50px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--c-secondary-soft);
+  color: var(--c-secondary-ink);
+}
+.scene[data-tool='mailbox'] .choice {
+  border-radius: 8% 8% 25% 25%;
+  border-bottom: 7px solid var(--cat-letters-accent);
+}
+.scene[data-tool='mailbox'] .choice[aria-pressed='true'] {
+  transform: rotate(-8deg) translateY(-4px);
+  background: var(--cat-food-bg);
+}
+.scene[data-tool='torch'] .choices {
+  border-radius: 3rem;
+  background: var(--cat-memory-ink);
+  padding: 0.3rem;
+}
+.scene[data-tool='torch'] .choice {
+  border-radius: 50%;
+  opacity: 0.78;
+}
+.scene[data-tool='torch'] .choice[aria-pressed='true'] {
+  opacity: 1;
+  box-shadow: 0 0 15px 6px var(--friend-crown);
+  background: var(--friend-sand);
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .scene[data-tool='torch'] .feedback {
+    grid-row: 4;
+  }
+  .scene[data-tool='torch'] > button:last-child {
+    grid-column: 1;
+    grid-row: 5;
   }
 }

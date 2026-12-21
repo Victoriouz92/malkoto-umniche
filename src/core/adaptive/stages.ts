@@ -1,3 +1,4 @@
+import { rule } from '../../content/variety';
 import type { Activity } from '../../content/schema/activity';
 import type { ChildProfile } from '../store/types';
 
@@ -46,12 +47,65 @@ function demand(game: Activity, age: number) {
   }
 }
 export function stageMap(games: readonly Activity[], age: number) {
-  const sorted = [...games].sort(
-    (a, b) => demand(a, age) - demand(b, age) || a.id.localeCompare(b.id),
-  );
-  return new Map(
-    sorted.map((g, i) => [g.id, Math.min(2, Math.floor((i * 3) / sorted.length))]),
-  );
+  const score = (g: Activity) =>
+    Math.log1p(Math.max(0, demand(g, age))) +
+    g.difficulty * 0.48 +
+    (demand(g, age) >= 20 ? 1.5 : 0);
+  const sorted = [...games].sort((a, b) => score(a) - score(b) || a.id.localeCompare(b.id));
+  // Exchange nearby games when a single rule would force adjacent repeats.
+  // Keep the size of each tier and minimise changes to the demand ranking.
+  const tiers = sorted.map((_, i) => Math.floor((i * 3) / sorted.length));
+  const keys = sorted.map(rule);
+  const penalty = () => {
+    let repeats = 0;
+    for (const level of [0, 1, 2]) {
+      const group = keys.filter((_, i) => tiers[i] === level);
+      const counts = new Map<string, number>();
+      for (const key of group) counts.set(key, (counts.get(key) ?? 0) + 1);
+      repeats += Math.max(0, 2 * Math.max(0, ...counts.values()) - group.length - 1);
+    }
+    return repeats;
+  };
+  const swap = (i: number, j: number) => {
+    [tiers[i], tiers[j]] = [tiers[j]!, tiers[i]!];
+  };
+  for (let cost = penalty(); cost > 0;) {
+    let best = cost,
+      distance = Infinity,
+      pair: [number, number] | undefined;
+    for (let i = 0; i < tiers.length; i++)
+      for (let j = i + 1; j < tiers.length; j++) {
+        if (
+          (tiers[i] === 0 || tiers[j] === 0) &&
+          Math.max(demand(sorted[i]!, age), demand(sorted[j]!, age)) >= 20
+        )
+          continue;
+        if (tiers[i] === tiers[j] || keys[i] === keys[j]) continue;
+        swap(i, j);
+        const next = penalty();
+        swap(i, j);
+        const delta = Math.abs(score(sorted[i]!) - score(sorted[j]!)) + (j - i) / sorted.length;
+        if (next < cost && (next < best || (next === best && delta < distance))) {
+          pair = [i, j];
+          best = next;
+          distance = delta;
+        }
+      }
+    if (!pair) break;
+    swap(...pair);
+    cost = best;
+  }
+  return new Map(sorted.map((g, i) => [g.id, tiers[i]!]));
+}
+
+export function availableStage(
+  profile: ChildProfile | null,
+  games: readonly Activity[],
+  levels: Map<string, number>,
+) {
+  const target = suggestedStage(profile, games);
+  const valid = [...new Set(games.map((g) => levels.get(g.id) ?? 0))];
+  return valid.sort((a, b) => Math.abs(a - target) - Math.abs(b - target) || a - b)[0];
 }
 // Require two observations. Never penalise slow play or lower the age filter.
 export function needsSupport(profile: ChildProfile | null, game: Activity) {

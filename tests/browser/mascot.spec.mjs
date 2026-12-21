@@ -36,7 +36,8 @@ async function settled(page, { stayIdle = true } = {}) {
     .poll(
       async () => {
         const s = await snap(page);
-        return s && (s.state === 'idle' || (s.mode === 'tucked' && s.state === 'hidden'));
+        // Before frame one the placeholder zone is tucked on every viewport.
+        return s && s.frames > 0 && (s.state === 'idle' || (s.mode === 'tucked' && s.state === 'hidden'));
       },
       { timeout: 12000 },
     )

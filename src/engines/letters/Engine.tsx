@@ -49,6 +49,8 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
   const finished = useRef(false);
 
   const style = playStyle(activity);
+  const magnet = style === 'magnet';
+  const [armed, setArmed] = useState(false);
   const balloon = style === 'balloon';
   const pond = style === 'pond';
   const leaves = [...new Set(params.grid)];
@@ -108,6 +110,18 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
         <strong>{params.target}</strong>
       </p>
 
+      {magnet && (
+        <button
+          className={l.magnet}
+          aria-pressed={armed}
+          onClick={() => {
+            api.sfx('pick');
+            setArmed(true);
+          }}
+        >
+          🧲 {armed ? 'Избери буква' : 'Включи магнита'}
+        </button>
+      )}
       <output className={l.tally} aria-live="polite">
         {retry ? 'Потърси пак ' + params.target : found.length + ' / ' + total}
       </output>
@@ -132,7 +146,12 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
               const char =
                 leaves[(i + found.length + params.target.charCodeAt(0)) % leaves.length]!;
               return (
-                <button type="button" key={i} data-guide={char===params.target||undefined} onClick={() => tap(found.length, char)}>
+                <button
+                  type="button"
+                  key={i}
+                  data-guide={char === params.target || undefined}
+                  onClick={() => tap(found.length, char)}
+                >
                   {char}
                 </button>
               );
@@ -176,9 +195,13 @@ function FindLetter({ params, activity, api, onComplete, onProgress }: Props<'fi
               key={index}
               type="button"
               className={cx(l.letter, found.includes(index) && l.found)}
-              data-guide={char===params.target&&!found.includes(index)||undefined}
+              data-guide={(char === params.target && !found.includes(index)) || undefined}
               aria-label={char}
-              onClick={() => tap(index, char)}
+              disabled={magnet && (!armed || found.includes(index))}
+              onClick={() => {
+                tap(index, char);
+                if (magnet) setArmed(false);
+              }}
             >
               {char}
             </button>
@@ -267,7 +290,7 @@ function InitialSound({ params, api, onComplete, onProgress }: Props<'initial'>)
             key={char}
             type="button"
             className={cx(l.letter, answered === char && l.choiceRight)}
-            data-guide={char===round.letter||undefined}
+            data-guide={char === round.letter || undefined}
             aria-label={char}
             onClick={() => pick(char)}
           >
