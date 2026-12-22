@@ -20,7 +20,7 @@ type Step = 'enter' | 'setup-enter' | 'setup-confirm' | 'setup-recovery' | 'reco
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 30_000;
 
-type Props = { onUnlocked: () => void; onCancel: () => void };
+type Props = { changePin?: boolean; onUnlocked: () => void; onCancel: () => void };
 
 /**
  * Вратата към родителския режим.
@@ -29,13 +29,13 @@ type Props = { onUnlocked: () => void; onCancel: () => void };
  * пет грешни опита е срещу най-вероятния нападател — по-голямото дете,
  * което налучква.
  */
-export function PinGate({ onUnlocked, onCancel }: Props) {
+export function PinGate({ onUnlocked, onCancel, changePin = false }: Props) {
   const pin = useApp((st) => st.pin);
   const setPin = useApp((st) => st.setPin);
   const registerPinFailure = useApp((st) => st.registerPinFailure);
   const clearPinFailures = useApp((st) => st.clearPinFailures);
 
-  const [step, setStep] = useState<Step>(pin.hash ? 'enter' : 'setup-enter');
+  const [step, setStep] = useState<Step>(pin.hash && !changePin ? 'enter' : 'setup-enter');
   const [first, setFirst] = useState('');
   const [shake, setShake] = useState(0);
   const [message, setMessage] = useState('');
@@ -81,7 +81,11 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
           })
           .catch(() => {
             setBusy(false);
-            fail((english ? "The PIN couldn't be checked. Try again." : 'PIN-ът не можа да се провери. Опитайте отново.'));
+            fail(
+              english
+                ? "The PIN couldn't be checked. Try again."
+                : 'PIN-ът не можа да се провери. Опитайте отново.',
+            );
           });
         return;
       }
@@ -117,7 +121,11 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
           })
           .catch(() => {
             setBusy(false);
-            fail((english ? "The PIN couldn't be saved. Try again." : 'PIN-ът не можа да се запази. Опитайте отново.'));
+            fail(
+              english
+                ? "The PIN couldn't be saved. Try again."
+                : 'PIN-ът не можа да се запази. Опитайте отново.',
+            );
           });
       }
     },
@@ -161,7 +169,11 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
       })
       .catch(() => {
         setBusy(false);
-        setMessage((english ? "The code couldn't be checked." : 'Кодът не можа да се провери. Опитайте отново.'));
+        setMessage(
+          english
+            ? "The code couldn't be checked."
+            : 'Кодът не можа да се провери. Опитайте отново.',
+        );
       });
   };
 
@@ -169,7 +181,9 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
     step === 'enter'
       ? t('parent.gate.title')
       : step === 'setup-enter'
-        ? t('parent.gate.setup')
+        ? changePin
+          ? t('parent.gate.newPin')
+          : t('parent.gate.setup')
         : step === 'setup-confirm'
           ? t('parent.gate.confirm')
           : step === 'setup-recovery'
@@ -182,7 +196,13 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
         <PageArtwork scene="parent-gate" className={s.gateScene} />
         <Stack gap={2}>
           <h1>{title}</h1>
-          <p className={s.muted}>{t('parent.gate.hint')}</p>
+          <p className={s.muted}>
+            {changePin && step !== 'setup-recovery'
+              ? english
+                ? 'Choose a four-digit PIN for all profiles. You’ll get a new recovery code.'
+                : 'Избери четирицифрен PIN за всички профили. Ще получиш нов код за възстановяване.'
+              : t('parent.gate.hint')}
+          </p>
         </Stack>
 
         {step === 'setup-recovery' ? (
@@ -196,7 +216,13 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
                   onClick={() =>
                     void navigator.clipboard
                       ?.writeText(recoveryCode)
-                      .catch(() => setMessage((english ? "Copying failed." : 'Копирането не успя. Запишете показания код.')))
+                      .catch(() =>
+                        setMessage(
+                          english
+                            ? 'Copying failed.'
+                            : 'Копирането не успя. Запишете показания код.',
+                        ),
+                      )
                   }
                 >
                   {t('action.copy')}
@@ -235,12 +261,16 @@ export function PinGate({ onUnlocked, onCancel }: Props) {
             {message ? (
               <p className={s.error} role="alert">
                 {message}
-                {locked ? (english ? `(${Math.ceil((lockedUntil - Date.now()) / 1000)} sec)` : ` (${Math.ceil((lockedUntil - Date.now()) / 1000)} сек)`) : ''}
+                {locked
+                  ? english
+                    ? `(${Math.ceil((lockedUntil - Date.now()) / 1000)} sec)`
+                    : ` (${Math.ceil((lockedUntil - Date.now()) / 1000)} сек)`
+                  : ''}
               </p>
             ) : null}
 
             <Cluster center>
-              <Button variant="quiet" size="sm" onClick={onCancel}>
+              <Button variant="quiet" size="sm" disabled={busy} onClick={onCancel}>
                 {t('action.back')}
               </Button>
               {step === 'enter' && pin.recoveryHash ? (

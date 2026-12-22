@@ -53,21 +53,15 @@ for (const age of [2, 3, 4, 5, 6]) {
   });
 }
 
-test('Bulgarian guide plays and points to a step without scoring', async ({ page }) => {
+test('Bulgarian guide stays silent and points to a step without scoring', async ({ page }) => {
   await seed(page, { age: 2 });
   await page.goto('/#/play/expedition-letters-2-02');
   await page.locator('.playful-game [data-guide]').first().waitFor();
   await page.getByRole('button', { name: 'Покажи как се играе' }).click();
   const dialog = page.getByRole('dialog', { name: 'Как се играе' });
   await expect(dialog).toBeVisible();
-  await expect
-    .poll(() =>
-      page
-        .locator('audio[preload=none]')
-        .first()
-        .evaluate((a) => a.currentTime),
-    )
-    .toBeGreaterThan(0);
+  await expect(dialog.getByRole('button')).toHaveCount(1);
+  await expect(page.locator('audio[src*="guides/"]')).toHaveCount(0);
   await dialog.getByText('Играй').click();
   await expect(page.locator('[data-example=true]')).toBeVisible();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');

@@ -9,7 +9,7 @@ import { t } from '@/i18n';
 import '@/engines/shared/playful.css';
 
 const silentApi: EngineApi = { ageBand: 'preschool', noFail: true,
-  sfx: () => {}, haptic: () => {}, celebrate: () => {}, speak: () => {}, announce: () => {} };
+  sfx: () => {}, haptic: () => {}, celebrate: () => {}, announce: () => {} };
 
 /** Development-only isolated review: never updates child profiles or screen time. */
 export function GameReview() {

@@ -87,8 +87,10 @@ export function LandingPage() {
             <button className={s.primary} type="button" onClick={start}>
               {profile ? (english ? `Continue as ${profile.name}` : `Продължи като ${profile.name}`) : (english ? "Start for free" : 'Започнете безплатно')}
             </button>
-            <button className={s.howButton} type="button" onClick={() => scrollTo('parents')}>
-              {english ? "How does it work?" : "Как работи?"}
+            <button className={s.howButton} type="button" onClick={() => profile ? void navigate('/parent?tab=profiles') : scrollTo('parents')}>
+              {profile
+                ? (english ? 'Profiles & PIN' : 'Профили и PIN')
+                : (english ? 'How does it work?' : 'Как работи?')}
             </button>
           </div>
           <div className={s.trust}>

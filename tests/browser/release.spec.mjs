@@ -478,10 +478,7 @@ test('all twenty actual recordings decode and play in the browser', async ({ pag
     ...new Set([...assets.matchAll(/assets\/[a-z]+-[\w-]+\.mp3/g)].map((m) => m[0])),
   ];
   expect(names).toHaveLength(20);
-  const guides = [...new Set([...assets.matchAll(/guides\/[\w-]+\.mp3/g)].map(m=>m[0]))];
-  expect(guides.filter(path=>!/^guides\/(mission|choice)-/.test(path))).toHaveLength(104);
-  expect(guides.filter(path=>path.startsWith('guides/mission-'))).toHaveLength(48);
-  expect(guides.filter(path=>path.startsWith('guides/choice-'))).toHaveLength(50);
+  expect(assets).not.toContain('guides/');
   const decoded = await page.evaluate(async (names) => {
     const context = new AudioContext();
     const result = [];
@@ -497,10 +494,10 @@ test('all twenty actual recordings decode and play in the browser', async ({ pag
       await context.close();
     }
     return result;
-  }, [...names,...guides]);
+  }, names);
   for (const item of decoded) {
     expect(item.duration).toBeGreaterThan(0.1);
-    expect(item.duration).toBeLessThan(item.name.startsWith('guides/')?15:4);
+    expect(item.duration).toBeLessThan(4);
     expect(item.peak).toBeGreaterThan(0.005);
   }
 });

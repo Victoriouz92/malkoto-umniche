@@ -33,15 +33,6 @@ export function SettingsTab() {
             onChange={(on) => updateSettings({ sound: on })}
           />
           <Toggle
-            label={
-              english
-                ? 'Use a local device voice when available'
-                : 'Български глас от устройството, ако е наличен'
-            }
-            checked={settings.localVoice ?? english}
-            onChange={(on) => updateSettings({ localVoice: on })}
-          />
-          <Toggle
             label={t('parent.settings.music')}
             hint={
               english

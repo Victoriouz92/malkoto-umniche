@@ -55,7 +55,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,webp,svg,woff2,json,mp3,ogg}'],
         // Originals remain available for social previews, but not in offline downloads.
         // The old sprite atlases stay as design references; the menus now use the SVG rig.
-        globIgnores: ['hero-malkoto-umniche.png', 'slide-*-wide.png', 'mascot/*.webp'],
+        globIgnores: ['guides/**', 'hero-malkoto-umniche.png', 'slide-*-wide.png', 'mascot/*.webp'],
         // Активностите и графиката растат; вдигаме тавана от 2MB.
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         cleanupOutdatedCaches: true,

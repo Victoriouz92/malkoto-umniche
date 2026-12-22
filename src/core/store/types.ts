@@ -59,7 +59,6 @@ export type Limits = {
 
 export type Settings = {
   sound: boolean;
-  localVoice?: boolean | undefined;
   music: boolean;
   voice: boolean;
   reducedMotion: boolean;

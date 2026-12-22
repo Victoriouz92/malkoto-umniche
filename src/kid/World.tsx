@@ -1,6 +1,5 @@
 import { english } from '@/i18n/language';
 import { useSession, useTimeState } from '@/core/time/session';
-import { stopSpeech, say } from '@/core/audio/localVoice';
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/core/store/app';
@@ -76,10 +75,9 @@ export function World({
   const warned = useSession((st) => st.warned);
   useEffect(() => {
     if (warning && !warned) ref.current?.close();
-    return stopSpeech;
   }, [warning, warned]);
   const update = useApp((st) => st.updateProfile);
-  const { mascot, reducedMotion, filter, sound, localVoice } = useApp((st) => st.settings);
+  const { mascot, reducedMotion, filter } = useApp((st) => st.settings);
   const friend = profile.companion ?? defaults;
   const [name, setName] = useState(friend.name);
   const [story, setStory] = useState(0);
@@ -141,7 +139,6 @@ export function World({
       </div>
       <dialog
         onClose={() => {
-          stopSpeech();
           setView(null);
         }}
         ref={ref}
@@ -291,16 +288,6 @@ export function World({
                 aria-label={english ? 'Pet the panda' : 'Погали пандата'}
                 onClick={() => {
                   setPet((p) => p + 1);
-                  if (sound && (localVoice ?? english))
-                    say(
-                      [
-                        english ? 'Hug!' : 'Гуш!',
-                        english ? 'Again!' : 'Пак!',
-                        english ? 'Boop!' : 'Боц!',
-                        english ? 'Hee-hee!' : 'Хи-хи!',
-                      ][pet % 4]!,
-                      () => {},
-                    );
                   playEffect('tap');
                 }}
               >
@@ -345,7 +332,6 @@ export function World({
               onClick={() => {
                 const next = story % 3;
                 setStory(next + 1);
-                if (sound && (localVoice ?? english)) say(storyLines[next]!, () => {});
               }}
             >
               {season}{' '}

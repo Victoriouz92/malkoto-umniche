@@ -56,10 +56,6 @@
   padding: 8px 18px;
   font-size: 1.1rem;
 }
-.actions button:first-child:not(:only-child) {
-  background: var(--activity-bg);
-  color: var(--activity-ink);
-}
 @media (prefers-reduced-motion: no-preference) {
   :global(html:not([data-reduced-motion])) .example span {
     animation: point 0.8s ease both;

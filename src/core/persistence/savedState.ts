@@ -61,7 +61,6 @@ const stateSchema = z.object({
   activeProfileId: z.string().nullable(),
   settings: z.object({
     sound: z.boolean(),
-    localVoice: z.boolean().optional(),
     music: z.boolean(),
     voice: z.boolean(),
     reducedMotion: z.boolean(),

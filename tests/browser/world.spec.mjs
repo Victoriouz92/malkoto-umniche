@@ -60,24 +60,12 @@ for (const age of [2, 6]) {
         .locator('button')
         .nth(i + 1)
         .click();
-      await button('🔊 Чуй').click();
-      await expect
-        .poll(() => dialog.locator('audio').evaluate((a) => a.currentTime))
-        .toBeGreaterThan(0);
-      const wrong = dialog
-        .locator('button')
-        .nth((await dialog.locator('button').nth(2).innerText()) === answer ? 3 : 2);
-      await wrong.click();
+      await expect(dialog.locator('audio')).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: /Чуй/ })).toHaveCount(0);
+      await dialog.locator('[data-answer]').filter({hasNotText: answer}).first().click();
       await expect(dialog.getByRole('status')).toContainText('Опитай');
       await button(answer).click();
-      await button('🔊 Чуй').click();
-      await expect
-        .poll(() =>
-          dialog
-            .locator('audio')
-            .evaluate((a) => a.currentSrc.includes('family') && a.currentTime > 0),
-        )
-        .toBe(true);
+      await expect(dialog.getByRole('heading', { name: /Заедно/ })).toBeVisible();
       await button('← Към градината').click();
     }
     await page.reload();

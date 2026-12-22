@@ -54,7 +54,6 @@ export function SemanticChoiceEngine({
     setAnswered(choice);
     api.sfx('correct');
     api.haptic('success');
-    api.speak(round.explanation);
   };
 
   const nextRound = () => {

@@ -8,7 +8,7 @@ import { t } from '@/i18n';
 import s from '../parent.module.css';
 
 /** Профили на децата. Няколко деца на едно устройство е нормалният случай. */
-export function ProfilesTab() {
+export function ProfilesTab({ onChangePin }: { onChangePin: () => void }) {
   const profiles = useApp((st) => st.profiles);
   const activeProfileId = useApp((st) => st.activeProfileId);
   const addProfile = useApp((st) => st.addProfile);
@@ -28,11 +28,56 @@ export function ProfilesTab() {
 
   return (
     <div className={s.section}>
+      <Cluster between>
+        <strong>
+          {english ? 'Parent PIN for all profiles' : 'Родителски PIN за всички профили'}
+        </strong>
+        <Button variant="soft" onClick={onChangePin}>
+          {english ? 'Change PIN' : 'Смени PIN'}
+        </Button>
+      </Cluster>
       {error ? (
         <p role="alert" className={s.error}>
           {error}
         </p>
       ) : null}
+      <Card variant="flat">
+        <Stack gap={4}>
+          <strong>{t('parent.profiles.add')}</strong>
+
+          <TextInput
+            label={t('parent.profiles.name')}
+            hint={t('parent.profiles.nameHint')}
+            value={name}
+            maxLength={20}
+            onChange={(e) => setName(e.target.value)}
+          />
+
+          <Stepper
+            label={t('parent.profiles.age')}
+            value={age}
+            min={2}
+            max={6}
+            format={(v) => (english ? `${v} years` : `${v} години`)}
+            onChange={setAge}
+          />
+
+          <Cluster>
+            <Button
+              variant="primary"
+              disabled={!canAdd}
+              onClick={() => {
+                const id = addProfile({ name, age });
+                setActiveProfile(id);
+                setName('');
+                setAge(5);
+              }}
+            >
+              {t('action.add')}
+            </Button>
+          </Cluster>
+        </Stack>
+      </Card>
       {profiles.length === 0 ? (
         <p className={s.muted}>{t('parent.profiles.none')}</p>
       ) : (
@@ -49,9 +94,17 @@ export function ProfilesTab() {
                     ) : null}
                   </span>
                   <span className={s.muted}>
-                    {profile.age} {english ? "yrs ·" : "г. ·"} {AGE_BANDS[bandForAge(profile.age)].label} ·{' '}
-                    {Object.keys(profile.completed).length} {english ? "completed ·" : "завършени ·"}{' '}
-                    {profile.stickers.length} {profile.stickers.length === 1 ? (english ? "sticker" : "стикер") : (english ? "stickers" : "стикера")}
+                    {profile.age} {english ? 'yrs ·' : 'г. ·'}{' '}
+                    {AGE_BANDS[bandForAge(profile.age)].label} ·{' '}
+                    {Object.keys(profile.completed).length}{' '}
+                    {english ? 'completed ·' : 'завършени ·'} {profile.stickers.length}{' '}
+                    {profile.stickers.length === 1
+                      ? english
+                        ? 'sticker'
+                        : 'стикер'
+                      : english
+                        ? 'stickers'
+                        : 'стикера'}
                   </span>
                 </div>
 
@@ -92,7 +145,13 @@ export function ProfilesTab() {
                       removeProfile(id);
                       setConfirming(null);
                     })
-                    .catch(() => setError((english ? "Delete failed. Try again." : 'Изтриването не успя. Опитайте отново.')))
+                    .catch(() =>
+                      setError(
+                        english
+                          ? 'Delete failed. Try again.'
+                          : 'Изтриването не успя. Опитайте отново.',
+                      ),
+                    )
                     .finally(() => setDeleting(false));
                 }}
               >
@@ -105,44 +164,6 @@ export function ProfilesTab() {
           </Stack>
         </Card>
       ) : null}
-
-      <Card variant="flat">
-        <Stack gap={4}>
-          <strong>{t('parent.profiles.add')}</strong>
-
-          <TextInput
-            label={t('parent.profiles.name')}
-            hint={t('parent.profiles.nameHint')}
-            value={name}
-            maxLength={20}
-            onChange={(e) => setName(e.target.value)}
-          />
-
-          <Stepper
-            label={t('parent.profiles.age')}
-            value={age}
-            min={2}
-            max={6}
-            format={(v) => (english ? `${v} years` : `${v} години`)}
-            onChange={setAge}
-          />
-
-          <Cluster>
-            <Button
-              variant="primary"
-              disabled={!canAdd}
-              onClick={() => {
-                const id = addProfile({ name, age });
-                setActiveProfile(id);
-                setName('');
-                setAge(5);
-              }}
-            >
-              {t('action.add')}
-            </Button>
-          </Cluster>
-        </Stack>
-      </Card>
 
       {/* Смяна на възрастта на активния профил — единственото, което се
           променя често, затова е отделно и близо. */}

@@ -238,18 +238,6 @@ export function stopMusic(): void {
   }, 220);
 }
 
-export function lowerMusic(quiet: boolean) {
-  const a = bus && audio();
-  if (!bus || !a) return;
-  const gain = bus.gain;
-  gain.cancelScheduledValues(a.ctx.currentTime);
-  gain.setTargetAtTime(
-    quiet ? 0.12 : currentMood === 'home' ? 1 : 0.72,
-    a.ctx.currentTime,
-    0.07,
-  );
-}
-
 export function activeMood(): Mood | null {
   return currentMood;
 }

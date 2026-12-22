@@ -245,7 +245,6 @@ function InitialSound({ params, api, onComplete, onProgress }: Props<'initial'>)
     setAnswered(char);
     api.sfx('correct');
     api.haptic('success');
-    api.speak(word);
 
     window.setTimeout(() => {
       const next = roundIndex + 1;

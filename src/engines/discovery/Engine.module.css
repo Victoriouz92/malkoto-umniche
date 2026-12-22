@@ -155,12 +155,12 @@
   box-shadow: 0 6px var(--cat-letters-accent);
   gap: 20px;
 }
-button.sign {
+.scene .sign {
   font-weight: 900;
   border-radius: 30%;
   padding: 10px;
   background: var(--c-surface);
-  box-shadow: 0 4px var(--cat-letters-accent);
+
 }
 .scene[data-place='letters'] .choice {
   border-radius: 50% 50% 10px 10px;

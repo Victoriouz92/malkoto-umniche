@@ -1,13 +1,11 @@
 import { english } from '@/i18n/language';
-import { say, stopSpeech } from '@/core/audio/localVoice';
-import { lowerMusic } from '@/core/audio/music';
 import { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/core/store/app';
 import type { ChildProfile } from '@/core/store/types';
 import { playEffect } from '@/core/audio';
 import s from './World.module.css';
 
-import { missions, taskFor, spoken, pictures, clipFor, answerWords } from './missionData';
+import { missions, taskFor, pictures } from './missionData';
 
 export function Missions({ profile }: { profile: ChildProfile }) {
   const [index, select] = useState(-1);
@@ -15,25 +13,11 @@ export function Missions({ profile }: { profile: ChildProfile }) {
   const [state, set] = useState<'ready' | 'again' | 'done'>('ready');
   const update = useApp((st) => st.updateProfile);
   const m = missions[index];
-  const audio = useRef<HTMLAudioElement>(null);
-  const { sound, localVoice } = useApp((st) => st.settings);
-  useEffect(() => {
-    const player = audio.current;
-    const stop = () => {
-      player?.pause();
-      stopSpeech();
-      lowerMusic(false);
-    };
-    window.addEventListener('blur', stop);
-    return () => {
-      stop();
-      window.removeEventListener('blur', stop);
-    };
-  }, [index, state, sound]);
+  const quest = useRef<HTMLDivElement>(null);
   const finished = state === 'done';
   useEffect(() => {
     if (index >= 0) {
-      const dialog = audio.current?.closest('dialog');
+      const dialog = quest.current?.closest('dialog');
       dialog?.scrollTo(0, 0);
       dialog?.querySelector('h2')?.focus({ preventScroll: true });
     }
@@ -66,45 +50,13 @@ export function Missions({ profile }: { profile: ChildProfile }) {
       </div>
     );
   const [picture, question, answer, other] = taskFor(profile.age, index);
-  function listen(text: string, clip: string) {
-    const player = audio.current;
-    if (!sound || !player) return;
-    player.pause();
-    const play = () => {
-      player.src = '/guides/' + clip + '.mp3';
-      player.volume = 0.65;
-      void player.play().catch(() => lowerMusic(false));
-    };
-    if (english) {
-      if (localVoice !== false) say(text, () => lowerMusic(false));
-    } else if (localVoice) say(text, play);
-    else play();
-  }
   const done = state === 'done';
   const options = flip ? [other, answer] : [answer, other];
   return (
-    <div className={s.quest} data-done={done}>
+    <div ref={quest} className={s.quest} data-done={done}>
       <div className={s.prompt}>
         <div className={s.picture}>{picture}</div>
-        {sound && (!english || localVoice !== false) && (
-          <button
-            onClick={() =>
-              listen(
-                done ? m[6] : question,
-                'mission-' + index + '-' + (done ? 'family' : clipFor(profile.age)),
-              )
-            }
-          >
-            {english ? '🔊 Listen' : '🔊 Чуй'}
-          </button>
-        )}
       </div>
-      <audio
-        ref={audio}
-        onPlaying={() => lowerMusic(true)}
-        onEnded={() => lowerMusic(false)}
-        onPause={() => lowerMusic(false)}
-      />
       {state === 'done' ? (
         <section aria-live="polite">
           <h2 tabIndex={-1}>
@@ -132,23 +84,6 @@ export function Missions({ profile }: { profile: ChildProfile }) {
                 {choice}
               </button>
             ))}
-            {sound &&
-              (!english || localVoice !== false) &&
-              options.map((choice) => (
-                <button
-                  key={'hear' + choice}
-                  className={s.hear}
-                  aria-label={
-                    (english ? 'Listen to the answer ' : 'Чуй отговора ') +
-                    (options.indexOf(choice) + 1)
-                  }
-                  onClick={() =>
-                    listen(spoken[choice] ?? choice, 'choice-' + answerWords.indexOf(choice))
-                  }
-                >
-                  🔊
-                </button>
-              ))}
           </div>
           <p role="status">
             {state === 'again'

@@ -337,13 +337,6 @@
   display: block;
   font-size: 1.4rem;
 }
-.quest .answers .hear {
-  justify-self: center;
-  min-height: 46px;
-  min-width: 62px;
-  font-size: 1.2rem;
-  background: var(--c-surface);
-}
 .quest p:empty {
   display: none;
 }

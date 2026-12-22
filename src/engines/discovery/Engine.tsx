@@ -55,7 +55,6 @@ export function DiscoveryEngine({
       setWrong(true);
       return;
     }
-    if (letters) api.speak(assetLabel(item));
     setWrong(false);
     moved.current = true;
     api.sfx('correct');
@@ -165,17 +164,7 @@ export function DiscoveryEngine({
             </span>
           )}
           {round.sign ? (
-            <button
-              type="button"
-              className={s.sign}
-              aria-label={(english ? "Letter " : 'Буква ') + round.sign + (english ? " · Listen to the word" : ' · чуй думата')}
-              onClick={() => {
-                api.sfx('tap');
-                api.speak(assetLabel(round.answer));
-              }}
-            >
-              {round.sign}
-            </button>
+            <span className={s.sign}>{round.sign}</span>
           ) : null}
           {phase === 'found' ? (
             <Asset id={round.answer} label={assetLabel(round.answer)} size={106} />

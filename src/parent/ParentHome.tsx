@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Cluster, Page, Stack, cx } from '@/design-system';
 import { useApp } from '@/core/store/app';
 import { t } from '@/i18n';
@@ -37,11 +37,25 @@ const TABS: { id: TabId; labelKey: Parameters<typeof t>[0] }[] = [
 export function ParentHome() {
   const navigate = useNavigate();
   const profiles = useApp((st) => st.profiles);
+  const [params] = useSearchParams();
+  const [changingPin, setChangingPin] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
-  const [tab, setTab] = useState<TabId>(profiles.length === 0 ? 'profiles' : 'stats');
+  const [tab, setTab] = useState<TabId>(
+    profiles.length === 0 || params.get('tab') === 'profiles' ? 'profiles' : 'stats',
+  );
 
   if (!unlocked) {
     return <PinGate onUnlocked={() => setUnlocked(true)} onCancel={() => void navigate('/')} />;
+  }
+
+  if (changingPin) {
+    return (
+      <PinGate
+        changePin
+        onUnlocked={() => setChangingPin(false)}
+        onCancel={() => setChangingPin(false)}
+      />
+    );
   }
 
   return (
@@ -49,7 +63,11 @@ export function ParentHome() {
       <Stack gap={4}>
         <Cluster between>
           <h1>{t('parent.title')}</h1>
-          <Button variant="quiet" size="sm" onClick={() => void navigate(profiles.length ? '/kid' : '/')}>
+          <Button
+            variant="quiet"
+            size="sm"
+            onClick={() => void navigate(profiles.length ? '/kid' : '/')}
+          >
             {t('parent.exit')}
           </Button>
         </Cluster>
@@ -91,7 +109,7 @@ export function ParentHome() {
 
         <div role="tabpanel" id="parent-panel" aria-labelledby={`parent-tab-${tab}`}>
           <PageArtwork scene={`parent-${tab}`} className={s.tabScene} />
-          {tab === 'profiles' ? <ProfilesTab /> : null}
+          {tab === 'profiles' ? <ProfilesTab onChangePin={() => setChangingPin(true)} /> : null}
           {tab === 'limits' ? <LimitsTab /> : null}
           {tab === 'content' ? <ContentTab /> : null}
           {tab === 'stats' ? <StatsTab /> : null}

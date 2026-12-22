@@ -387,7 +387,6 @@ function ActivityScreen() {
             <Guide
               key={playedActivity.id + attempt}
               game={playedActivity}
-              sound={soundOn}
               prompt={helpNeeded || guided}
             />
           )}
