@@ -45,7 +45,7 @@ export function VoiceTab() {
       })
       .catch(() => {
         if (active)
-          setError((english ? "Records cannot be opened. Check storage in the browser." : 'Записите не могат да се отворят. Проверете съхранението в браузъра.'));
+          setError((english ? "Unable to open recordings. Check your browser’s storage settings." : 'Записите не могат да се отворят. Проверете съхранението в браузъра.'));
       });
     return () => {
       active = false;

@@ -30,7 +30,7 @@ export function ContentTab() {
   const unlockedAgeMax = Math.max(profile?.age ?? 2, profile?.unlockedAgeMax ?? profile?.age ?? 2);
 
   return (
-    <div className={s.section}><p>{english ? "With age limits, subject or skill, family missions are hidden." : "При ограничение по възраст, тема или умение семейните мисии се скриват."}</p>
+    <div className={s.section}><p>{english ? "Age, topic or skill restrictions hide family missions." : "При ограничение по възраст, тема или умение семейните мисии се скриват."}</p>
       {profile ? (
         <Card variant="flat">
           <Stack gap={4}>

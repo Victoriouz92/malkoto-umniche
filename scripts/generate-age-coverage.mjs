@@ -90,7 +90,7 @@ for (const plan of plans) {
       };
       writeFileSync(join(activitiesDir, `${id}.json`), `${JSON.stringify(activity, null, 2)}\n`);
       translations[`act.${id}`] = `Преброй до ${count}`;
-      translations[`note.${id}`] = `Детето преброява ${count} познати предмета и свързва количеството с цифра.`;
+      translations[`note.${id}`] = `Детето преброява ${count === 1 ? 'един познат предмет' : count + ' познати предмета'} и свързва количеството с цифра.`;
       continue;
     }
 

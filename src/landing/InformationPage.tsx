@@ -24,7 +24,7 @@ export function InformationPage({ section }: { section: string }) {
         <Link to={profile ? '/kid' : '/parent'}>
           {profile
             ? english
-              ? 'To the Games'
+              ? 'Go to games'
               : 'Към игрите'
             : english
               ? 'Create a profile'
@@ -41,17 +41,17 @@ export function InformationPage({ section }: { section: string }) {
           className={s.scene}
         />
         <span className={s.eyebrow}>
-          {english ? 'For a peaceful family game' : 'За спокойна семейна игра'}
+          {english ? 'Playing together' : 'За спокойна семейна игра'}
         </span>
         <h1>{titles[section] ?? titles['missing']}</h1>
         {section === 'help' ? (
           <>
             <p className={s.lead}>
               {english
-                ? 'A short game, a little discovery, then an adventure outside the screen.'
+                ? 'A short game, a little discovery, then an adventure away from the screen.'
                 : 'Кратка игра, малко откритие, после — приключение извън екрана.'}
             </p>
-            <h2>{english ? '1. The adult prepares' : '1. Възрастният подготвя'}</h2>
+            <h2>{english ? '1. Set up a profile' : '1. Възрастният подготвя'}</h2>
             <p>
               {english
                 ? 'Choose Start for free. Set a four-digit parent PIN and keep the recovery code somewhere safe. Add a nickname and an age from 2 to 6. No email or registration is needed.'
@@ -63,7 +63,7 @@ export function InformationPage({ section }: { section: string }) {
                 ? 'Each of the nine categories shows games for your child’s age. Tap to play or use Tab and Enter. In puzzles, start with either the picture or its matching space.'
                 : 'Всяка от деветте категории показва подходящите за избраната възраст игри. Може да докосвате елементите или да използвате Tab и Enter. В пъзелите можете да изберете първо картинката или първо мястото ѝ. При лабиринтите работят и стрелките на клавиатурата.'}
             </p>
-            <h2>{english ? '3. Play calmly' : '3. Играете спокойно'}</h2>
+            <h2>{english ? '3. Play at your own pace' : '3. Играете спокойно'}</h2>
             <p>
               {english
                 ? 'Play at your own pace. There are hints, no leaderboards and no penalties for mistakes. Finish a game to reveal part of a picture. Music is optional. Turn on sound for listening games.'
@@ -72,7 +72,7 @@ export function InformationPage({ section }: { section: string }) {
             <h2>{english ? 'Choosing games by age' : 'За всяка възраст'}</h2>
             <p>
               {english
-                ? 'At the age of 2, look and try with an adult. At the age of 4, add rows, counting and paths. At the age of 5, there are words, calculus, memory and planning. Age is a guide: follow the interest of the particular child without comparing it with others.'
+                ? 'At age 2, explore together. At 4, try patterns, counting and paths. At 5, try word games, simple sums and challenges that involve memory and planning. Use age as a guide and follow your child’s interests.'
                 : 'На 2–3 години разглеждайте и пробвайте заедно с възрастен. На 4 години добавете редици, броене и пътечки. На 5–6 години има думи, смятане, памет и планиране. Възрастта е ориентир: следвайте интереса на конкретното дете, без да го сравнявате с други.'}
             </p>
             <h2>{english ? 'Time and rest' : 'Време и почивка'}</h2>
@@ -109,7 +109,7 @@ export function InformationPage({ section }: { section: string }) {
                 : 'Опитайте отново с актуален браузър. Ако дадена игра ви затруднява, пишете на'}{' '}
               <a href="mailto:support@vvlabs.eu">support@vvlabs.eu</a>{' '}
               {english
-                ? "with the name of the game and the model of the device. Do not send children's names, photos or voice records."
+                ? "with the name of the game and the model of the device. Do not send children's names, photos or voice recordings."
                 : 'с името на играта и модела на устройството. Не изпращайте детски имена, снимки или гласови записи.'}
             </p>
           </>
@@ -137,7 +137,7 @@ export function InformationPage({ section }: { section: string }) {
             </h2>
             <p>
               {english
-                ? "On the first visit and update, the browser downloads the files on the HTTPS site. As with each site, the hosting provider processes technical data on requests, such as IP address and browser information. Local children's profiles and records are not sent with these requests."
+                ? "Your browser downloads files over HTTPS on your first visit and when the site updates. Our hosting provider processes technical information such as your IP address and browser details. Your child’s profile and voice recordings stay on your device."
                 : 'При първото посещение и обновяване браузърът изтегля файловете на сайта по HTTPS. Както при всеки сайт, доставчикът на хостинг обработва технически данни за заявките, например IP адрес и сведения за браузъра. Локалните детски профили и записи не се изпращат с тези заявки.'}
             </p>
             <h2>{english ? 'Storage and backups' : 'Съхранение и резервни копия'}</h2>
@@ -155,7 +155,7 @@ export function InformationPage({ section }: { section: string }) {
             <h2>{english ? 'External connections and contact' : 'Външни връзки и контакт'}</h2>
             <p>
               {english
-                ? 'External information links and email are in the adult part. Opening them is of your choice and the rules of the relevant service apply. For questions:'
+                ? 'The adult section includes optional links to other sites and email. If you follow a link, the other service’s policies apply. For questions, contact'
                 : 'Външните информационни връзки и имейлът са в частта за възрастни. Отварянето им е по ваш избор и важат правилата на съответната услуга. За въпроси:'}{' '}
               <a href="mailto:support@vvlabs.eu">support@vvlabs.eu</a>.
             </p>
@@ -169,13 +169,13 @@ export function InformationPage({ section }: { section: string }) {
           <>
             <p className={s.lead}>
               {english
-                ? 'We thank the authors of free materials that make this free library possible.'
+                ? 'Thank you to the creators who make this free library possible.'
                 : 'Благодарим на авторите на свободни материали, които правят тази безплатна библиотека възможна.'}
             </p>
             <h2>{english ? 'Pictures' : 'Картинки'}</h2>
             <p>
               {english
-                ? 'The animals, food, vehicles and part of the contour drawings are adapted from'
+                ? 'The animals, food, vehicles and some of the line drawings are adapted from'
                 : 'Животните, храните, превозните средства и част от контурните рисунки са адаптирани от'}{' '}
               <a
                 href="https://github.com/jdecked/twemoji"
@@ -195,7 +195,7 @@ export function InformationPage({ section }: { section: string }) {
                 Creative Commons Attribution 4.0
               </a>
               {english
-                ? '. Adaptations include scaling, field around drawings and contours with coloring areas. The license refers to these materials and not to the entire website.'
+                ? '. Adaptations include resizing images, adding space around them and creating outlines for coloring. The license applies only to these materials.'
                 : '. Адаптациите включват мащабиране, поле около рисунките и контури със зони за оцветяване. Лицензът се отнася до тези материали, а не до целия сайт.'}
             </p>
             <h2>{english ? 'Font' : 'Шрифт'}</h2>
@@ -205,7 +205,7 @@ export function InformationPage({ section }: { section: string }) {
                 : 'Използваме Nunito от The Nunito Project Authors под'}{' '}
               <a href="/licenses/Nunito-OFL.txt">SIL Open Font License 1.1</a>
               {english
-                ? '. Files are loaded from our site, without request to Google Fonts.'
+                ? '. Files are loaded from our site, without contacting Google Fonts.'
                 : '. Файловете се зареждат от нашия сайт, без заявка към Google Fonts.'}
             </p>
             <h2>{english ? 'Sounds and music' : 'Звуци и музика'}</h2>

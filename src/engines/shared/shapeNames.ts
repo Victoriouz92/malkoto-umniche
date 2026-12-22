@@ -43,7 +43,7 @@ export const SHAPE_LABEL: Record<ShapeName, string> = {
   triangle: (english ? "triangle" : 'триъгълник'),
   rectangle: (english ? "rectangle" : 'правоъгълник'),
   oval: (english ? "oval" : 'овал'),
-  diamond: (english ? "rhombus" : 'ромб'),
+  diamond: (english ? "diamond" : 'ромб'),
   star: (english ? "star" : 'звезда'),
   heart: (english ? "heart" : 'сърце'),
   pentagon: (english ? "pentagon" : 'петоъгълник'),

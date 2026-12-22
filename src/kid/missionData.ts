@@ -17,12 +17,12 @@ export const missions = [
     '🧼',
     '🧸',
     english
-      ? 'Show together how you make soap bubbles.'
+      ? 'Show each other how to blow soap bubbles.'
       : 'Покажете заедно как правите сапунени мехурчета.',
   ],
   [
     '🌱',
-    english ? 'Little scientist.' : 'Малък учен',
+    english ? 'Little scientist' : 'Малък учен',
     '🌱',
     english ? 'What shall we give the flower?' : 'Какво да дадем на цветето?',
     '💧',
@@ -44,7 +44,7 @@ export const missions = [
   ],
   [
     '🚦',
-    english ? 'On the street.' : 'На улицата',
+    english ? 'On the street' : 'На улицата',
     '🔴',
     english ? 'What do we do at a red light?' : 'Какво правим на червено?',
     '✋',
@@ -55,7 +55,7 @@ export const missions = [
   ],
   [
     '🎨',
-    english ? 'Atelier' : 'Ателие',
+    english ? 'Art studio' : 'Ателие',
     '🍓',
     english ? 'What color is the strawberry?' : 'Кой цвят има ягодката?',
     '🔴',
@@ -66,13 +66,13 @@ export const missions = [
   ],
   [
     '🤝',
-    english ? 'Two by two.' : 'По двама',
+    english ? 'Two by two' : 'По двама',
     '👏',
     english ? 'Which hands are clapping?' : 'Кои ръчички пляскат?',
     '👏',
     '👋',
     english
-      ? 'Clap slowly, let the other one repeat.'
+      ? 'Clap slowly. Ask your partner to copy you, then swap roles.'
       : 'Пляскай бавно. Нека другият повтори. Разменете ролите.',
   ],
   [
@@ -184,7 +184,7 @@ const middle: Record<number, Task[]> = {
     [
       '🌱 🌤️',
       english
-        ? 'From what does the plant get light?'
+        ? 'Where does the plant get its light?'
         : 'От какво растението получава светлина?',
       '☀️',
       '🪨',
@@ -207,7 +207,7 @@ const middle: Record<number, Task[]> = {
     ['👏 👋', english ? 'Repeat the moves.' : 'Повтори движенията.', '👏👋', '👋👏'],
     [
       '🦘',
-      english ? 'What does the kangaroo bounce off with?' : 'С какво отскача кенгуруто?',
+      english ? 'What does a kangaroo use to jump?' : 'С какво отскача кенгуруто?',
       '🦶',
       '👃',
     ],
@@ -216,7 +216,7 @@ const middle: Record<number, Task[]> = {
     [
       '😢 💛',
       english
-        ? 'Which person offers comfort to a friend?'
+        ? 'Which face shows a hug?'
         : 'Кое лице предлага утеха на приятел?',
       '🤗',
       '😝',
@@ -237,7 +237,7 @@ const middle: Record<number, Task[]> = {
     ],
     [
       '🤖 ⬜ 🏠',
-      english ? 'Which program leads to home?' : 'Коя програма води до дома?',
+      english ? 'Which arrows lead home?' : 'Коя програма води до дома?',
       '➡️➡️',
       '➡️⬅️',
     ],
@@ -260,7 +260,7 @@ const middle: Record<number, Task[]> = {
     [
       '👋 👏 👋',
       english
-        ? 'Which movement follows if they take turns?'
+        ? 'Which move comes next in the pattern?'
         : 'Кое движение следва, ако се редуват?',
       '👏',
       '👋',

@@ -1,4 +1,4 @@
-import { translatePrompt } from '@/i18n/boards';
+import { lessonSteps } from '@/i18n/boards';
 import { english } from '@/i18n/language';
 import { useApp } from '@/core/store/app';
 import { say, stopSpeech } from '@/core/audio/localVoice';
@@ -36,7 +36,7 @@ export function Guide({
   const [failed, setFailed] = useState(false);
   const key = lesson(game);
   const [text = english ? 'See an example' : 'Виж примера', ...steps] =
-    lessons[key as keyof typeof lessons].map(translatePrompt);
+    lessonSteps(key, lessons[key as keyof typeof lessons]);
   const [question, setQuestion] = useState<{ clip: string; text: string }>();
   const local = useApp((st) => st.settings.localVoice);
   const stop = () => {
@@ -120,7 +120,7 @@ export function Guide({
           <div className={s.example}>
             <img
               src={example}
-              alt={english ? 'Example of the game' : 'Пример от играта'}
+              alt={english ? 'How to play' : 'Пример от играта'}
               width="74"
               height="74"
             />{' '}
@@ -139,7 +139,7 @@ export function Guide({
         {failed && (
           <p>
             {english
-              ? 'No local voice. Follow the picture instead.'
+              ? 'Voice unavailable. Follow the pictures.'
               : 'Звукът не тръгна. Виж примера.'}
           </p>
         )}

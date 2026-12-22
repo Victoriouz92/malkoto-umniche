@@ -18,12 +18,12 @@ export function ActivityArtwork({ activity, index }: { activity: Activity; index
   const coverHint = style ? {
     magnet:(english ? "Turn on the magnet." : 'Включи магнита'),mailbox:(english ? "Send the picture" : 'Изпрати картинката'),torch:(english ? "Shine a light" : 'Освети спомена'),
     remix:(english ? "Find the wrong sound." : 'Намери грешния звук'),
-    pond:(english ? "Skip to the letter" : 'Прескочи до буквата'),wheel:(english ? "Colors change themselves" : 'Цветовете се сменят сами'),radio:(english ? "Tune the radio" : 'Настрой радиото'),outline:(english ? "Point a spot, then form" : 'Посочи място, после форма'),
-    lantern: (english ? "Whose shadow is it?" : 'Кой е под прожектора?'), crew: (english ? "Gather all of the same kind" : 'Събери всички от един вид'),
+    pond:(english ? "Jump to the letter" : 'Прескочи до буквата'),wheel:(english ? "Watch the colors change" : 'Цветовете се сменят сами'),radio:(english ? "Tune the radio" : 'Настрой радиото'),outline:(english ? "Tap an outline, then a shape" : 'Посочи място, после форма'),
+    lantern: (english ? "Whose shadow is it?" : 'Кой е под прожектора?'), crew: (english ? "Find all the matches" : 'Събери всички от един вид'),
     spell: (english ? "Arrange the letters" : 'Подреди буквите'), beads: (english ? "Move the beads." : 'Премести мънистата'), keys: (english ? "Unlock the exit" : 'Отключи изхода'),
-    hunt: (english ? "Remember where the two are." : 'Запомни къде са двете'), swap: (english ? "Choose two figures" : 'Избери две фигури'), balloon: (english ? "Pop the right balloon." : 'Спукай правилния балон'),
-    train: (english ? "Stop the letter." : 'Спри на буквата'), halves: (english ? "Choose a picture" : 'Събери картинката'), garage: (english ? "Change Arrows" : 'Смени със стрелките'),
-    serve: (english ? "Serve on the plate" : 'Поднеси в чинията'), collect: (english ? "Add and return" : 'Добавяй и връщай'), print: (english ? "Points, waves or squares" : 'Точки, вълни или каре'),
+    hunt: (english ? "Remember where the pair is." : 'Запомни къде са двете'), swap: (english ? "Pick two shapes" : 'Избери две фигури'), balloon: (english ? "Pop the right balloon." : 'Спукай правилния балон'),
+    train: (english ? "Stop at the letter." : 'Спри на буквата'), halves: (english ? "Choose a picture" : 'Събери картинката'), garage: (english ? "Change the arrows" : 'Смени със стрелките'),
+    serve: (english ? "Serve on the plate" : 'Поднеси в чинията'), collect: (english ? "Add or take away" : 'Добавяй и връщай'), print: (english ? "Dots, waves or checks" : 'Точки, вълни или каре'),
     locate: (english ? "Left or right?" : 'Вляво или вдясно?'), shadow: (english ? "Whose shadow is it?" : 'Чия е сянката?'),
   }[style] : cover.caption;
   const color = PALETTES[index % PALETTES.length]!;

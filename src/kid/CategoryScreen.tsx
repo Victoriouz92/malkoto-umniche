@@ -33,7 +33,7 @@ const PLAY_TYPES: Record<string, string> = {
   memory: (english ? "Pairs" : 'Двойки'),
   matching: (english ? "Connect" : 'Свързване'),
   sorting: (english ? "Group" : 'Групиране'),
-  coloring: (english ? "Colouring" : 'Оцветяване'),
+  coloring: (english ? "Coloring" : 'Оцветяване'),
   counting: (english ? "Count" : 'Броене'),
   pattern: (english ? "Patterns" : 'Редици'),
   'odd-one-out': (english ? "Odd one out" : 'Открий различното'),
@@ -57,20 +57,20 @@ const PLAY_TYPES: Record<string, string> = {
   'adventure:turn': (english ? "Rotate" : 'Завърти картината'),
   'adventure:glow': (english ? "Fireflies" : 'Светулки'),
   'adventure:balance': (english ? "Scales" : 'Везна'),
-  'adventure:post': (english ? "Letter mail" : 'Буквена поща'),
+  'adventure:post': (english ? "Letter delivery" : 'Буквена поща'),
   'adventure:bloom': (english ? "Kaleidoscope" : 'Калейдоскоп'),
   'adventure:mirror': (english ? "Mirror" : 'Огледало'),
   'adventure:safari': (english ? "Photo safari" : 'Фото сафари'),
-  'adventure:ride': (english ? "Accurate stop" : 'Точна спирка'),
+  'adventure:ride': (english ? "Traffic lights" : 'Точна спирка'),
   'adventure:share': (english ? "Picnic" : 'Пикник'),
   garden: (english ? "Growing" : 'Отглеждане'),
-  'discovery:match': (english ? "Same picture." : 'Същата картинка'),
-  'discovery:recall': (english ? "Remember the picture." : 'Спомни си картинката'),
-  'discovery:group': (english ? "Find the family." : 'Намери семейството'),
+  'discovery:match': (english ? "Match the picture" : 'Същата картинка'),
+  'discovery:recall': (english ? "Remember the picture" : 'Спомни си картинката'),
+  'discovery:group': (english ? "Find the family" : 'Намери семейството'),
   'memory:missing': (english ? "Missing image" : 'Липсваща картинка'),
   'memory:sequence': (english ? "Memory sequence" : 'Редица по памет'),
-  'memory:reverse': (english ? "Reversal" : 'Обратен ред'),
-  'letters:initial': (english ? "First sound" : 'Първи звук'),
+  'memory:reverse': (english ? "Reverse order" : 'Обратен ред'),
+  'letters:initial': (english ? "First letter" : 'Първи звук'),
 };
 
 function playType(activity: Activity): string {
@@ -293,7 +293,7 @@ function CategoryContent({ category }: { category: Category }) {
         {visible.length === 0 && <p className={s.emptyCategory}>{t('kid.category.empty')}</p>}
         <footer className={s.worldFooter}>
           <img src="/icons/icon-192.webp" alt="" />
-          <p>{english ? "Every child discovers the world at its pace." : "Всяко дете открива света със своето темпо."}</p>
+          <p>{english ? "Every child learns at their own pace." : "Всяко дете открива света със своето темпо."}</p>
           <Button variant="quiet" onClick={() => void navigate('/kid')}>
             {english ? "More worlds →" : "Към друг свят →"}
           </Button>

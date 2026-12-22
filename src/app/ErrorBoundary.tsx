@@ -21,7 +21,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error((english ? "[Little Whiz] Unsubstantiated error:" : '[Малкото Умниче] Необработена грешка:'), error, info.componentStack);
+    console.error((english ? "[Little Whiz] Unexpected error:" : '[Малкото Умниче] Необработена грешка:'), error, info.componentStack);
   }
 
   override render(): ReactNode {

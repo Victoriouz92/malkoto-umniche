@@ -21,7 +21,7 @@ export const worlds = {
   },
   post: {
     category: 'letters',
-    name: english ? 'Letter mail' : 'Буквена поща',
+    name: english ? 'Letter delivery' : 'Буквена поща',
     goal: english
       ? 'Post the letter in the box with the same letter.'
       : 'Пусни писмото в кутията със същата буква.',

@@ -99,7 +99,7 @@ export function World({
     [
       english ? 'A firefly is looking for a friend.' : 'Една светулка търси приятел.',
       english ? 'Blink like her.' : 'Примигни като нея.',
-      english ? "Look, you're two fireflies now!" : 'Виж, вече сте две светулки!',
+      english ? "Look! Now there are two fireflies!" : 'Виж, вече сте две светулки!',
     ],
     [
       english ? 'The wind turned a yellow leaf.' : 'Вятърът завъртя жълт лист.',
@@ -164,7 +164,7 @@ export function World({
           </strong>
           <button
             onClick={close}
-            aria-label={english ? 'Close the Adventures' : 'Затвори приключенията'}
+            aria-label={english ? 'Close adventures' : 'Затвори приключенията'}
           >
             ✕
           </button>

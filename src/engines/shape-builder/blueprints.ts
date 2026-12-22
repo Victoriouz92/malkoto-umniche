@@ -10,7 +10,7 @@ export type BuildingPiece = {
 };
 export const BLUEPRINTS = {
   'expedition-shapes-4-22': {
-    label: (english ? "Basket balloon" : 'балон с кош'),
+    label: (english ? "hot-air balloon" : 'балон с кош'),
     pieces: [
       { shape: 'heart', color: 'pink', x: 50, y: 34, size: 66 },
       { shape: 'square', color: 'orange', x: 50, y: 75, size: 28 },
@@ -18,7 +18,7 @@ export const BLUEPRINTS = {
     ],
   },
   'expedition-shapes-5-06': {
-    label: (english ? "Starfish" : 'звездна рибка'),
+    label: (english ? "starfish" : 'звездна рибка'),
     pieces: [
       { shape: 'triangle', color: 'orange', x: 20, y: 53, size: 35, rotation: 90 },
       { shape: 'circle', color: 'teal', x: 56, y: 52, size: 60 },
@@ -27,7 +27,7 @@ export const BLUEPRINTS = {
     ],
   },
   'expedition-shapes-5-18': {
-    label: (english ? "wagon with gift" : 'вагонче с подарък'),
+    label: (english ? "wagon with a gift" : 'вагонче с подарък'),
     pieces: [
       { shape: 'heart', color: 'red', x: 50, y: 29, size: 49 },
       { shape: 'square', color: 'blue', x: 50, y: 56, size: 47 },
@@ -36,7 +36,7 @@ export const BLUEPRINTS = {
     ],
   },
   'expedition-shapes-6-02': {
-    label: (english ? "Castle of Love" : 'замък на обичта'),
+    label: (english ? "heart castle" : 'замък на обичта'),
     pieces: [
       { shape: 'triangle', color: 'purple', x: 29, y: 23, size: 45 },
       { shape: 'square', color: 'pink', x: 29, y: 59, size: 39 },
@@ -46,7 +46,7 @@ export const BLUEPRINTS = {
     ],
   },
   'expedition-shapes-6-07': {
-    label: (english ? "night town" : 'нощен град'),
+    label: (english ? "town at night" : 'нощен град'),
     pieces: [
       { shape: 'square', color: 'blue', x: 28, y: 64, size: 42 },
       { shape: 'square', color: 'teal', x: 70, y: 68, size: 34 },
@@ -56,7 +56,7 @@ export const BLUEPRINTS = {
     ],
   },
   'expedition-shapes-6-15': {
-    label: (english ? "Magic crown" : 'вълшебна корона'),
+    label: (english ? "magic crown" : 'вълшебна корона'),
     pieces: [
       { shape: 'star', color: 'orange', x: 21, y: 36, size: 33 },
       { shape: 'star', color: 'yellow', x: 50, y: 21, size: 37 },

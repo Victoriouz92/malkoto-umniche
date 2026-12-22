@@ -104,7 +104,7 @@ export function SequencingEngine({
     return (
       <section className={s.stage}>
         <h2 className={s.prompt}>{PROMPT[params.kind]}</h2>
-        <p>{english ? "Touch two figures to swap places." : "Докосни две фигури, за да разменят местата си."}</p>
+        <p>{english ? "Tap two shapes to swap them." : "Докосни две фигури, за да разменят местата си."}</p>
         <div className={q.stairs}>
           {order.map((rank, index) => {
             const token = params.items[rank]!;

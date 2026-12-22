@@ -255,7 +255,7 @@ function memoryGame(age, { pick, sample }, style) {
   const length = mode === 'pairs' || mode === 'missing' ? count : count - 1;
   const title = { pairs: 'Двойки', missing: 'Кой се скри?', sequence: 'Запомни реда', reverse: 'Отзад напред' }[mode];
   return make('memory', mode === 'pairs' ? 'm009' : mode === 'missing' ? 'm010' : 'm012',
-    title + ': ' + items.slice(0, 3).map(name).join(', '),
+    title + (mode === 'missing' ? ' · ' : ': ') + items.slice(0, 3).map(name).join(', '),
     { items, mode, length, flipBackMs: age === 3 ? 2400 : 1700 }, items, skills.memory,
     'Оставете време за разглеждане. Назоваването на картинките може да помогне.');
 }
@@ -398,7 +398,7 @@ function railwayGame(age, { sample }) {
   }
   if (missions.length < 3) return null;
   const first = missions[0];
-  return make('route-program', 'm105', 'Влак до гара ' + (first.goal + 1) + ' от ' + (first.start + 1),
+  return make('route-program', 'm105', 'Влак от гара ' + (first.start + 1) + ' до гара ' + (first.goal + 1),
     { maxCommands, missions }, ['vehicle.train'], ['sequencing', 'spatial-reasoning', 'problem-solving'],
     'Посочете маршрута, преди да наредите стрелките. Ако влакът спре, поправете първата неподходяща команда.', ['vehicles', 'city']);
 }

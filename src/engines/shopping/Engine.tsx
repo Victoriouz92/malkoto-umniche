@@ -101,7 +101,7 @@ export function ShoppingEngine({
           {listHidden ? (english ? "Show the list again" : 'Покажи списъка отново') : (english ? "I got it. Hide the list." : 'Запомних — скрий списъка')}
         </button>
       )}
-      <div className={s.shelf} role="group" aria-label={(english ? "Products on the market" : "Продукти на пазара")}>
+      <div className={s.shelf} role="group" aria-label={(english ? "Items for sale" : "Продукти на пазара")}>
         {params.shelf.map((asset) => (
           <button
             key={asset}
@@ -143,7 +143,7 @@ export function ShoppingEngine({
         )}
       </div>
       <p className={s.message} role="status">
-        {message || (english ? "Touch a product to get it back." : 'Докосни продукт, за да го върнеш.')}
+        {message || (english ? "Tap an item to put it back." : 'Докосни продукт, за да го върнеш.')}
       </p>
       <button
         className={s.checkout}

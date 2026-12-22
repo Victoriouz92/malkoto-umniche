@@ -38,6 +38,7 @@ function lastSevenDays(): { key: string; label: string; isToday: boolean }[] {
 
 export function StatsTab() {
   const profile = useApp(activeProfile);
+  const gameCount = Object.keys(profile?.completed ?? {}).length;
   const usage = useApp((st) => st.usage);
 
   if (!profile) {
@@ -90,9 +91,7 @@ export function StatsTab() {
               {week.length}
             </p>
             <p>
-              {english
-                ? 'Various games among these attempts:'
-                : 'Различни игри сред тези опити:'}{' '}
+              {english ? 'Different games played:' : 'Различни игри сред тези опити:'}{' '}
               {new Set(week.map((p) => p.id)).size}
             </p>
             {week.slice(0, 3).some((p) => p.skills.length && p.score < 0.6) ? (
@@ -104,7 +103,7 @@ export function StatsTab() {
             ) : (
               <p>
                 {english
-                  ? 'Let the child show you how to play his favorite game with objects from home.'
+                  ? 'Ask your child to show you how to play their favorite game with things you have at home.'
                   : 'Нека детето ви покаже как се играе любимата му игра с предмети от дома.'}
               </p>
             )}
@@ -120,10 +119,14 @@ export function StatsTab() {
               <h2>{english ? 'Certificate of Curiosity' : 'Грамота за любопитство'}</h2>
               <strong>{profile.name}</strong>
               <p>
-                {english ? 'For exploring' : 'За'} {Object.keys(profile.completed).length}{' '}
+                {english ? 'For exploring' : 'За'} {gameCount}{' '}
                 {english
-                  ? 'games and making bold discoveries!'
-                  : 'изследвани игри и смели открития!'}
+                  ? gameCount === 1
+                    ? 'game and making bold discoveries!'
+                    : 'games and making bold discoveries!'
+                  : gameCount === 1
+                    ? 'изследвана игра и смели открития!'
+                    : 'изследвани игри и смели открития!'}
               </p>
             </div>
           </Stack>

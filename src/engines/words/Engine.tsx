@@ -66,7 +66,7 @@ export function WordsEngine({
             ? (english ? "Look for another letter." : 'Потърси друга буква.')
             : (english ? "Try another part." : 'Потърси друга сричка.')
           : spell
-            ? (english ? "Put the letters together, touch the picture for a clue." : 'Подреди буквите. Докосни картинката за подсказка.')
+            ? (english ? "Put the letters together. Tap the picture for a clue." : 'Подреди буквите. Докосни картинката за подсказка.')
             : t('words.instruction')}
       </p>
       {spell ? (

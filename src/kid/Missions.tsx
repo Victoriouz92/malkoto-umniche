@@ -47,7 +47,7 @@ export function Missions({ profile }: { profile: ChildProfile }) {
         </div>
         <p>
           {english
-            ? 'Play with an adult, every mission gives you a flower.'
+            ? 'Play with an adult. Earn a flower for each mission.'
             : 'Играй с възрастен. Всяка мисия подарява цвете.'}
         </p>
         {missions.map(([icon, title], i) => (

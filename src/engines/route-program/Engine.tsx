@@ -57,7 +57,7 @@ export function RouteProgramEngine({
       setSolved(playback.success);
       if (playback.success) {
         api.sfx('correct');
-        setMessage((english ? "The train has arrived, your route is working." : 'Влакчето пристигна! Маршрутът ти работи.'));
+        setMessage((english ? "The train made it! Your route works." : 'Влакчето пристигна! Маршрутът ти работи.'));
       } else {
         api.sfx('soften');
         setMessage(
@@ -100,7 +100,7 @@ export function RouteProgramEngine({
       setFrame(0);
       setSolved(false);
       setHint(null);
-      setMessage((english ? "New train station, set up a route for the train." : 'Нова гара! Подреди маршрут за влакчето.'));
+      setMessage((english ? "Plan a route to the new station." : 'Нова гара! Подреди маршрут за влакчето.'));
     }
   };
 
@@ -215,7 +215,7 @@ export function RouteProgramEngine({
       )}
       <p className={s.message} role="status">
         {commands.length >= params.maxCommands && !running && !solved && !playback
-          ? (english ? "For a new arrow, remove one of the old ones." : 'За нова стрелка махни една от старите.')
+          ? (english ? "Remove an arrow to make room for a new one." : 'За нова стрелка махни една от старите.')
           : message}
       </p>
       {!solved && (
@@ -227,7 +227,7 @@ export function RouteProgramEngine({
               setPlayback(runRoute(mission, commands));
               setFrame(0);
               setRunning(true);
-              setMessage((english ? "We follow your arrows..." : 'Следваме твоите стрелки…'));
+              setMessage((english ? "Following your arrows…" : 'Следваме твоите стрелки…'));
             }}
           >
             {english ? "Go!" : "Пусни влакчето"}

@@ -51,7 +51,7 @@ export function ProfilesTab() {
                   <span className={s.muted}>
                     {profile.age} {english ? "yrs ·" : "г. ·"} {AGE_BANDS[bandForAge(profile.age)].label} ·{' '}
                     {Object.keys(profile.completed).length} {english ? "completed ·" : "завършени ·"}{' '}
-                    {profile.stickers.length} {english ? "stickers" : "стикера"}
+                    {profile.stickers.length} {profile.stickers.length === 1 ? (english ? "sticker" : "стикер") : (english ? "stickers" : "стикера")}
                   </span>
                 </div>
 

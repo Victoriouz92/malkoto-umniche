@@ -117,7 +117,7 @@ function Ride({ level, variant, move, retry, assets }: BoardProps) {
   const go = signals[step];
   function respond(answer: boolean) {
     if (answer !== go) {
-      retry(go ? (english ? "Look at the arrow, it's time to go." : 'Виж стрелката. Време е да тръгнеш.') : (english ? "Look at the palm." : 'Виж дланта. Нека спрем.'));
+      retry(go ? (english ? "Look at the arrow, it's time to go." : 'Виж стрелката. Време е да тръгнеш.') : (english ? "The hand means stop." : 'Виж дланта. Нека спрем.'));
       return;
     }
     set(step + 1);
@@ -142,10 +142,10 @@ function Ride({ level, variant, move, retry, assets }: BoardProps) {
       </div>
       <div className={s.drive}>
         <button onClick={() => respond(false)} aria-label={(english ? "Stop." : "Спри")}>
-          {english ? "Stop." : "✋ Спри"}
+          {english ? "✋ Stop" : "✋ Спри"}
         </button>
         <button onClick={() => respond(true)} aria-label={(english ? "Go." : "Тръгни")}>
-          {english ? "Go." : "➜ Тръгни"}
+          {english ? "➜ Go" : "➜ Тръгни"}
         </button>
       </div>
     </>

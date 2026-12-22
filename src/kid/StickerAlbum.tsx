@@ -44,8 +44,8 @@ export function StickerAlbum() {
 
         <div className={s.albumIntro}>
           <PageArtwork scene="album" className={s.albumScene} />
-          <strong>{earned} {english ? "pieces found" : "открити парчета"}</strong>
-          <p>{english ? "Each new finished game reveals part of the next picture." : "Всяка нова завършена игра разкрива част от следващата картина."}</p>
+          <strong>{earned} {earned === 1 ? (english ? "piece found" : "открито парче") : (english ? "pieces found" : "открити парчета")}</strong>
+          <p>{english ? "Each new game you finish reveals part of the next picture." : "Всяка нова завършена игра разкрива част от следващата картина."}</p>
         </div>
 
         <div className={s.puzzleGallery}>

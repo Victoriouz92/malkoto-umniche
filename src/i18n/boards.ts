@@ -8,6 +8,14 @@ export function translatePrompt(value: string) {
   return english ? (phrases[value] ?? value) : value;
 }
 
+// Picture examples need the initial of the English word, independent of board mappings.
+export function lessonSteps(key: string, lines: readonly string[]) {
+  const result = lines.map(translatePrompt);
+  if (english && key === 'initial') result[2] = 'A'; // apple
+  if (english && key === 'mailbox') result[1] = 'P'; // pineapple
+  return result;
+}
+
 const parts: Record<string, string[]> = {
   БАНАН: ['BA', 'NA', 'NA'],
   КОТЕ: ['KIT', 'TEN'],

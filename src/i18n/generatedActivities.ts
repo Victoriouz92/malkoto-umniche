@@ -1,7 +1,7 @@
 /** Генерирано от scripts/generate-age-coverage.mjs. */
 export const generatedActivityBg = {
   "act.early-numbers-01": "Преброй до 1",
-  "note.early-numbers-01": "Детето преброява 1 познати предмета и свързва количеството с цифра.",
+  "note.early-numbers-01": "Детето преброява един познат предмет и свързва количеството с цифра.",
   "act.early-numbers-02": "Преброй до 2",
   "note.early-numbers-02": "Детето преброява 2 познати предмета и свързва количеството с цифра.",
   "act.early-numbers-03": "Преброй до 3",

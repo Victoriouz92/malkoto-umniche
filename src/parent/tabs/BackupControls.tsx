@@ -15,7 +15,7 @@ export function BackupControls() {
       <Stack gap={3}>
         <h2>{english ? "Backup" : "Резервно копие"}</h2>
         <p className={s.muted}>
-          {english ? "Save profiles, progress, settings and parental PIN in a file. Keep it personal. Voice records are not included. The data is not sent to a server." : "Запазете профилите, напредъка, настройките и родителския PIN във файл. Пазете го лично. Гласовите записи не се включват. Данните не се изпращат към сървър."}
+          {english ? "Save profiles, progress, settings and your parent PIN in a private file. The backup excludes voice recordings and stays on your device." : "Запазете профилите, напредъка, настройките и родителския PIN във файл. Пазете го лично. Гласовите записи не се включват. Данните не се изпращат към сървър."}
         </p>
         <Cluster>
           <Button
@@ -36,7 +36,7 @@ export function BackupControls() {
             {english ? "Download backup" : "Изтегли резервно копие"}
           </Button>
           <label className={s.backupFile}>
-            {english ? "Restore from File" : "Възстанови от файл"}
+            {english ? "Restore from file" : "Възстанови от файл"}
             <input
               type="file"
               accept=".json,application/json"
@@ -68,7 +68,7 @@ export function BackupControls() {
                   })
                   .catch(() =>
                     setMessage(
-                      (english ? "This file is not a valid backup. Current data is saved." : 'Този файл не е валидно резервно копие. Текущите данни са запазени.'),
+                      (english ? "This file is not a valid backup. Your current data is unchanged." : 'Този файл не е валидно резервно копие. Текущите данни са запазени.'),
                     ),
                   );
               }}
@@ -87,11 +87,11 @@ export function BackupControls() {
                   useApp.setState(pending);
                   setPending(null);
                   setMessage(
-                    (english ? "The backup copy is restored. Use the PIN on the next entry." : 'Резервното копие е възстановено. При следващ вход използвайте PIN-а от копието.'),
+                    (english ? "Backup restored. Use the restored PIN next time." : 'Резервното копие е възстановено. При следващ вход използвайте PIN-а от копието.'),
                   );
                 }}
               >
-                {english ? "Confirm recovery" : "Потвърди възстановяването"}
+                {english ? "Confirm restore" : "Потвърди възстановяването"}
               </Button>
               <Button variant="quiet" onClick={() => setPending(null)}>
                 {english ? "Cancel" : "Отказ"}

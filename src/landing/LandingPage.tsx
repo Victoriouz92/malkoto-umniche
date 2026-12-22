@@ -73,7 +73,7 @@ export function LandingPage() {
           width="1536"
           height="1024"
           {...{ fetchpriority: 'high' }}
-          alt={(english ? "Merry Red Panda plays with puzzle and shapes" : "Весела червена панда играе с пъзел и форми")}
+          alt={(english ? "A cheerful red panda plays with a puzzle and shapes" : "Весела червена панда играе с пъзел и форми")}
         />
         <div className={s.heroCopy}>
           <span className={s.eyebrow}>{english ? "For ages 2 to 6" : "За деца от 2 до 6 години"}</span>
@@ -162,9 +162,9 @@ export function LandingPage() {
             </article>
             <article>
               <span>🔒</span>
-              <h3>{english ? "The data stays at home" : "Данните остават у дома"}</h3>
+              <h3>{english ? "Your data stays on your device" : "Данните остават у дома"}</h3>
               <p>
-                {english ? "Profiles, progress and recorded parental voice are kept only on the device." : "Профилите, прогресът и записаният родителски глас се пазят само на устройството."}
+                {english ? "Profiles, progress and voice recordings are stored locally." : "Профилите, прогресът и записаният родителски глас се пазят само на устройството."}
               </p>
             </article>
             <article>
@@ -181,7 +181,7 @@ export function LandingPage() {
           <span className={s.kicker}>{english ? "Let’s grow together" : "Нека го развиваме заедно"}</span>
           <h2>{english ? "We’d love to hear from you" : "Ще се радваме да ни пишете"}</h2>
           <p>
-            {english ? "If you have an idea, a suggestion, a remark or just want to support us, you can contact us." : "Ако имате идея, предложение, забележка или просто искате да ни подкрепите, можете да се свържете с нас."}
+            {english ? "Have an idea or want to support the project? Get in touch." : "Ако имате идея, предложение, забележка или просто искате да ни подкрепите, можете да се свържете с нас."}
           </p>
           <a
             className={s.contactButton}
@@ -191,7 +191,7 @@ export function LandingPage() {
               ✉
             </span>
             <span>
-              <small>{english ? "Write to us." : "Пишете ни на"}</small>
+              <small>{english ? "Write to us" : "Пишете ни на"}</small>
               <strong>support@vvlabs.eu</strong>
             </span>
           </a>
@@ -205,7 +205,7 @@ export function LandingPage() {
             height="941"
             loading="lazy"
             decoding="async"
-            alt={(english ? "Forest animals play in large colored letters" : "Горски животни играят с големи цветни букви")}
+            alt={(english ? "Forest animals play among colorful letters" : "Горски животни играят с големи цветни букви")}
           />
         </div>
       </section>
@@ -215,7 +215,7 @@ export function LandingPage() {
           <img src="/icons/icon-192.webp" alt="" aria-hidden="true" />
           <div>
             <strong>{t('app.name')}</strong>
-            <span>{english ? "Created with care for the small discoverers in Bulgaria." : "Създадено с грижа за малките откриватели в България."}</span>
+            <span>{english ? "Created with care for the little explorers in Bulgaria." : "Създадено с грижа за малките откриватели в България."}</span>
           </div>
         </div>
         <button type="button" onClick={() => void navigate('/parent')}>

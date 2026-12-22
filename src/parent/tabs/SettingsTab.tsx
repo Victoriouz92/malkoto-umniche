@@ -45,7 +45,7 @@ export function SettingsTab() {
             label={t('parent.settings.music')}
             hint={
               english
-                ? "Plays in the children's menu, album and games. Stops at listening tasks."
+                ? "Plays in the children's menu, album and games. Pauses during listening games."
                 : 'Свири в детското меню, албума и игрите. Спира при задачите за слушане.'
             }
             checked={settings.music}
